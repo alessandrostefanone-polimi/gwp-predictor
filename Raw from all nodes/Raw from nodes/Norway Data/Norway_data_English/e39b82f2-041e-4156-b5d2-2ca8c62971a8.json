@@ -1,0 +1,3182 @@
+{
+  "processInformation": {
+    "dataSetInformation": {
+      "UUID": "e39b82f2-041e-4156-b5d2-2ca8c62971a8",
+      "name": {
+        "baseName": [
+          {
+            "value": "Kebony Clear (SYP)",
+            "lang": "en"
+          }
+        ]
+      },
+      "classificationInformation": {
+        "classification": [
+          {
+            "class": [
+              {
+                "value": "Bygg",
+                "level": 0,
+                "classId": "f0167df9-d436-462f-9969-0234c152f514"
+              },
+              {
+                "value": "Heltreprodukter",
+                "level": 1,
+                "classId": "689ab03a-6320-42cf-9b5b-d5040b6cc918"
+              }
+            ],
+            "name": "EPDNorge"
+          }
+        ]
+      },
+      "generalComment": [
+        {
+          "value": "Data quality:\nUpstream:\nSpecific data was acquired by sending questionnaires to suppliers. The yearly averages for 2014 are referred to in this life cycle analysis. When suppliers did not provide specific data, generic data was used.\nCore process:\nSpecific data was acquired by using measurable consumption and emission data from Kebony\u2019s facilities for 2014. The yearly averages for 2014 are referred to. Only specific data was used to analyse the core process of the LCA.\nDownstream:\nScenarios were developed and generic data was used.\nConversion to process flows and LCI:\nConversion to primary flows and environmental effects were carried out via OpenLCA (version 1.4.2), which uses datasets from to EcoInvent v3.1. Datasets were selected according to their technological, geographical and time related representativeness for the process assessed.\n\nImpact assessment:\nOpen LCA software (version 1.4.2) was used to carry out the impact assessment of this LCA, the later refers to the CML baseline method for all impact assessment factors with the exception of the \u201cglobal warming potential\u201d which is analysed using IPCC 2013.\n\nCut-off criteria:\nAll major raw materials and all the essential energy is included. The production process for raw materials and energy flows that are included with very small amounts (<1%) are not included. This cut-off rule does not apply for hazardous materials and substances.\n\nBiogenic carbon uptake:\nThe biogenic carbon uptake of the wood is estimated according to NS-EN 16449:2014. The mass of the green\nwood is 575 kg/m3, and the moisture content is assumed to be 12% as recommended by the standard. The biogenic CO2 uptake from the wood is thus 941,22 kg CO2.The biogenic carbon uptake in the furfuryl alcohol is calculated based on the stoichiometric formula for furfuryl alcohol, which is C5 H6 O2. This gives a molar mass of 98/mol of which Carbon accounts for 61,2% of this mass. A Kilo furfuryl alcohol thus contains 612 grams of carbon, which in turn results in emissions of 2266 grams of CO2 when released. 1 m3 of Kebony Clear (SYP) contains 260,55 kg of furfuryl alchohol, which represents the biogenic carbon uptake of 590,40 kg. The total Biogenic CO2 uptake is thus as following:\n941,22 CO2 + 590,40 kg CO2 = 1531,62 kg CO2.\n\nAllocation:\nTheallocationismade\u200b\u200binaccordancewiththeprovisionsof EN 15804. Incoming energy and water and waste production in-house is allocated equally among all products through mass allocation. Effects of primary production of recycled materials allocated to the main product in which the material was used. The recycling process and transportation of the material is allocated to this analysis.",
+          "lang": "en"
+        }
+      ],
+      "other": {
+        "anies": [
+          {
+            "scenario": [
+              {
+                "description": [
+                  {
+                    "value": "UK"
+                  }
+                ],
+                "name": "1",
+                "default": true
+              },
+              {
+                "description": [
+                  {
+                    "value": "USA"
+                  }
+                ],
+                "name": "2"
+              },
+              {
+                "description": [
+                  {
+                    "value": "South Korea"
+                  }
+                ],
+                "name": "3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "quantitativeReference": {
+      "referenceToReferenceFlow": [
+        1
+      ],
+      "type": "Reference flow(s)"
+    },
+    "time": {
+      "referenceYear": 2016,
+      "dataSetValidUntil": 2021,
+      "timeRepresentativenessDescription": [
+        {
+          "value": "21.06.2016 to 21.06.2021",
+          "lang": "en"
+        }
+      ]
+    },
+    "geography": {
+      "locationOfOperationSupplyOrProduction": {
+        "descriptionOfRestrictions": [
+          {
+            "value": "United states, United Kingdom and South Korea",
+            "lang": "en"
+          }
+        ],
+        "location": "NO"
+      }
+    },
+    "technology": {
+      "technologyDescriptionAndIncludedProcesses": [
+        {
+          "value": "Kebony Clear (SYP) is produced from sustainably managed\nAmerican Southern Yellow Pine, which is treated with biobased, renewable chemicals, giving the wood an outstanding\ndurability and an exclusive appearance. Kebony Clear (SYP) is\nproduced in Kebony's production facilities located in Skien,\nNorway. ",
+          "lang": "en"
+        }
+      ],
+      "technologicalApplicability": [
+        {
+          "value": "Kebony Clear (SYP) is sold under different profiles.\nThe material overview below corresponds to the content in the final product and not the input quantities required to produce 1 FU of the product.",
+          "lang": "en"
+        }
+      ],
+      "referenceToTechnologyFlowDiagrammOrPicture": [
+        {
+          "shortDescription": [
+            {
+              "value": "NEPD-408-287-EN flow chart",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b1da64a7-5d79-409c-9fbd-89d49af951c4",
+          "version": "00.00.001"
+        }
+      ]
+    }
+  },
+  "modellingAndValidation": {
+    "LCIMethodAndAllocation": {
+      "typeOfDataSet": "EPD",
+      "referenceToLCAMethodDetails": [
+        {
+          "shortDescription": [
+            {
+              "value": "NPCR 015 rev1 - Wood and wood-based products for use in construction",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b99e413d-e1fc-4da4-83a6-cda8aa6be8c2",
+          "version": "00.00.004"
+        }
+      ],
+      "other": {
+        "anies": [
+          {
+            "name": "subType",
+            "value": "specific dataset"
+          }
+        ]
+      }
+    },
+    "dataSourcesTreatmentAndRepresentativeness": {
+      "referenceToDataSource": [
+        {
+          "shortDescription": [
+            {
+              "value": "ecoinvent 3.1 database",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "44df4cc3-a75f-4e13-a37a-971dadc97b35",
+          "version": "00.00.000",
+          "uri": "http://openlca.org/ilcd/resource/sources/44df4cc3-a75f-4e13-a37a-971dadc97b35"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "ecoinvent database (all versions)",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b497a91f-e14b-4b69-8f28-f50eb1576766",
+          "version": "00.03.001",
+          "uri": "http://openlca.org/ilcd/resource/sources/b497a91f-e14b-4b69-8f28-f50eb1576766"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "NEPD-408-287-EN_Kebony-Clear--SYP- (2).pdf",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b5466c92-0688-447b-92be-9b4f66026fb7",
+          "version": "00.00.001"
+        }
+      ]
+    },
+    "validation": {
+      "review": [
+        {
+          "referenceToNameOfReviewerAndInstitution": [
+            {
+              "shortDescription": [
+                {
+                  "value": "Marte Reenaas",
+                  "lang": "en"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "4d7d9239-c744-448a-b671-32185dc88a7e",
+              "version": "00.00.001"
+            }
+          ],
+          "type": "Independent external review"
+        }
+      ]
+    },
+    "complianceDeclarations": {
+      "compliance": [
+        {
+          "referenceToComplianceSystem": {
+            "shortDescription": [
+              {
+                "value": "EN 15804",
+                "lang": "de"
+              },
+              {
+                "value": "EN 15804",
+                "lang": "en"
+              }
+            ],
+            "type": "source data set",
+            "refObjectId": "b00f9ec0-7874-11e3-981f-0800200c9a66",
+            "version": "00.02.000"
+          }
+        },
+        {
+          "referenceToComplianceSystem": {
+            "shortDescription": [
+              {
+                "value": "ISO 14025",
+                "lang": "en"
+              }
+            ],
+            "type": "source data set",
+            "refObjectId": "4f2eb655-6e44-4874-a95a-e28f5442cd4d",
+            "version": "00.00.001"
+          }
+        },
+        {
+          "referenceToComplianceSystem": {
+            "shortDescription": [
+              {
+                "value": "ISO 21930",
+                "lang": "en"
+              }
+            ],
+            "type": "source data set",
+            "refObjectId": "9c1e8451-2321-4498-b459-b6568b6b6547",
+            "version": "00.00.001"
+          }
+        }
+      ]
+    }
+  },
+  "administrativeInformation": {
+    "dataEntryBy": {
+      "timeStamp": 1561710835628,
+      "referenceToDataSetFormat": [
+        {
+          "shortDescription": [
+            {
+              "value": "ILCD format",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "version": "01.00.000",
+          "uri": "http://lca.jrc.ec.europa.eu/lcainfohub/sample_data/ilcd/sources/ILCD_Format_a97a0155-0234-4b87-b4ce-a45da52f2a40_01.00.000.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EPD Data Format Extension",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cba73800-7874-11e3-981f-0800200c9a66",
+          "version": "00.01.000"
+        }
+      ],
+      "referenceToPersonOrEntityEnteringTheData": {
+        "shortDescription": [
+          {
+            "value": "The Norwegian EPD Foundation",
+            "lang": "en"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "7008caa3-6fea-4ad2-81eb-f2b7a0610e6c",
+        "version": "00.00.004"
+      }
+    },
+    "publicationAndOwnership": {
+      "dataSetVersion": "00.01.000",
+      "referenceToOwnershipOfDataSet": {
+        "shortDescription": [
+          {
+            "value": "Kebony Norge AS",
+            "lang": "en"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "bc04a5f8-dac0-470b-a781-e403990207b8",
+        "version": "00.00.001"
+      },
+      "copyright": true
+    }
+  },
+  "exchanges": {
+    "exchange": [
+      {
+        "dataSetInternalID": 1,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Kebony Clear (SYP)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "1d0b1619-4482-47e7-b4d8-8d81dcef2229",
+          "version": "00.01.000"
+        },
+        "meanAmount": 1.0,
+        "resultingAmount": 1.0,
+        "referenceFlow": true,
+        "resultingflowAmount": 1.0,
+        "flowProperties": [
+          {
+            "name": [
+              {
+                "lang": "de",
+                "value": "Volumen"
+              },
+              {
+                "lang": "en",
+                "value": "Volume"
+              },
+              {
+                "lang": "no",
+                "value": "Volum "
+              }
+            ],
+            "uuid": "93a60a56-a3c8-22da-a746-0800200c9a66",
+            "referenceFlowProperty": true,
+            "meanValue": 1.0,
+            "referenceUnit": "m3",
+            "unitGroupUUID": "cd950537-0a98-4044-9ba7-9f9a68d0a504"
+          }
+        ],
+        "typeOfFlow": "Product flow"
+      },
+      {
+        "dataSetInternalID": 2,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Components for re-use (CRU)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "a2b32f97-3fc7-4af2-b209-525bc6426f33",
+          "uri": "../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "value": "0.0",
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A2"
+            },
+            {
+              "value": "67.5",
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 3,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported electrical energy (EEE)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "4da0c987-2b76-40d6-9e9e-82a017aaaf29",
+          "uri": "../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "value": "0.0",
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A2"
+            },
+            {
+              "value": "0.0",
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "122.4",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 4,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported thermal energy (EET)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "98daf38a-7a79-46d3-9a37-2b7bd0955810",
+          "uri": "../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "value": "0.0",
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A2"
+            },
+            {
+              "value": "0.0",
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "3517.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 5,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Hazardous waste disposed (HWD)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "430f9e0f-59b2-46a0-8e0d-55e0e84948fc",
+          "uri": "../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "value": "3.1",
+              "module": "A3"
+            },
+            {
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "module": "C1"
+            },
+            {
+              "module": "C2"
+            },
+            {
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 6,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Materials for energy recovery (MER)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "59a9181c-3aaf-46ee-8b13-2b3723b6e447",
+          "uri": "../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "value": "0.0",
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A2"
+            },
+            {
+              "value": "120.0",
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 7,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Materials for recycling (MFR)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae",
+          "uri": "../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "value": "0.0",
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A2"
+            },
+            {
+              "value": "0.0",
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 8,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Non hazardous waste dispose (NHWD)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "b29ef66b-e286-4afa-949f-62f1a7b4d7fa",
+          "uri": "../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "value": "286.9",
+              "module": "A3"
+            },
+            {
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "module": "C1"
+            },
+            {
+              "module": "C2"
+            },
+            {
+              "value": "750.0",
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 9,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Radioactive waste disposed (RWD)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3449546e-52ad-4b39-b809-9fb77cea8ff6",
+          "uri": "../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6"
+        },
+        "exchange direction": "OUTPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "value": "0.0",
+              "module": "A3"
+            },
+            {
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "module": "C1"
+            },
+            {
+              "module": "C2"
+            },
+            {
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 10,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of non renewable primary energy resource (PENRT)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "06159210-646b-4c8d-8583-da9b3b95a6c1",
+          "uri": "../flows/06159210-646b-4c8d-8583-da9b3b95a6c1"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "13408.54",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "2309.73",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "680.76",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "2974.84",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "96.79",
+              "module": "C2"
+            },
+            {
+              "value": "488.4",
+              "module": "C3"
+            },
+            {
+              "value": "4866.26",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 11,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of renewable primary energy resources (PERT)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "53f97275-fa8a-4cdd-9024-65936002acd0",
+          "uri": "../flows/53f97275-fa8a-4cdd-9024-65936002acd0"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "23880.13",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "49.68",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "9.21",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "59.89",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "1.15",
+              "module": "C2"
+            },
+            {
+              "value": "4.85",
+              "module": "C3"
+            },
+            {
+              "value": "30.03",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 12,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of net fresh water (FW)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3cf952c8-f3a4-461d-8c96-96456ca62246",
+          "uri": "../flows/3cf952c8-f3a4-461d-8c96-96456ca62246"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "25.0",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "module": "C2"
+            },
+            {
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "m3"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "cd950537-0a98-4044-9ba7-9f9a68d0a504",
+                "uri": "../unitgroups/cd950537-0a98-4044-9ba7-9f9a68d0a504"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 13,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable primary energy (PENRE)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "ac857178-2b45-46ec-892a-a9a4332f0372",
+          "uri": "../flows/ac857178-2b45-46ec-892a-a9a4332f0372"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "13334.95",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "2309.73",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "680.76",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "2974.84",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "96.79",
+              "module": "C2"
+            },
+            {
+              "value": "488.4",
+              "module": "C3"
+            },
+            {
+              "value": "4866.26",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 14,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable primary energy resources used as raw materials (PENRM)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "1421caa0-679d-4bf4-b282-0eb850ccae27",
+          "uri": "../flows/1421caa0-679d-4bf4-b282-0eb850ccae27"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "73.59",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 15,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable secondary fuels (NRSF)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "89def144-d39a-4287-b86f-efde453ddcb2",
+          "uri": "../flows/89def144-d39a-4287-b86f-efde453ddcb2"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 16,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable primary energy (PERE)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "20f32be5-0398-4288-9b6d-accddd195317",
+          "uri": "../flows/20f32be5-0398-4288-9b6d-accddd195317"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "6406.78",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "49.68",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "9.21",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "59.89",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "1.15",
+              "module": "C2"
+            },
+            {
+              "value": "4.85",
+              "module": "C3"
+            },
+            {
+              "value": "30.03",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 17,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable primary energy resources used as raw materials (PERM)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "fb3ec0de-548d-4508-aea5-00b73bf6f702",
+          "uri": "../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "17473.35",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "value": "0.0",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 18,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable secondary fuels (RSF)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "64333088-a55f-4aa2-9a31-c10b07816787",
+          "uri": "../flows/64333088-a55f-4aa2-9a31-c10b07816787"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 19,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of secondary material (SM)",
+              "lang": "en"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "c6a1f35f-2d09-4f54-8dfb-97e502e1ce92",
+          "uri": "../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92"
+        },
+        "exchange direction": "INPUT",
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.0",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0",
+              "module": "C2"
+            },
+            {
+              "value": "0.0",
+              "module": "C3"
+            },
+            {
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "ad38d542-3fe9-439d-9b95-2f5f7752acaf",
+                "uri": "../unitgroups/ad38d542-3fe9-439d-9b95-2f5f7752acaf"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "30.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Gr\u00f6\u00dfen / Umweltliche Gr\u00f6\u00dfen / EPD EN 15804 / LCI Indikatoren",
+          "name": "GaBiCategories"
+        }
+      }
+    ]
+  },
+  "LCIAResults": {
+    "LCIAResult": [
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential for fossil resources (ADPF)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "804ebcdf-309d-4098-8ed8-fdaf2f389981",
+          "uri": "../lciamethods/804ebcdf-309d-4098-8ed8-fdaf2f389981"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "12765.9",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "2271.24",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "673.94",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "2895.7",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "96.29",
+              "module": "C2"
+            },
+            {
+              "value": "294.51",
+              "module": "C3"
+            },
+            {
+              "value": "-4498.53",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential for non fossil resources (ADPE)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "f7c73bb9-ab1a-4249-9c6d-379a0de6f67e",
+          "uri": "../lciamethods/f7c73bb9-ab1a-4249-9c6d-379a0de6f67e"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "0.0029",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "2.4E-4",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "1.2E-4",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "7.0E-5",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "2.1E-5",
+              "module": "C2"
+            },
+            {
+              "value": "6.0E-6",
+              "module": "C3"
+            },
+            {
+              "value": "-2.2E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Sb-\u00c4qv."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4",
+                "uri": "../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Acidification potential (AP)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b4274add-93b7-4905-a5e4-2e878c4e4216",
+          "uri": "../lciamethods/b4274add-93b7-4905-a5e4-2e878c4e4216"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "6.59",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "1.83",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.31",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "4.29",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.026",
+              "module": "C2"
+            },
+            {
+              "value": "0.63",
+              "module": "C3"
+            },
+            {
+              "value": "-1.15",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg SO2-\u00c4qv."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "bc50c624-a9bc-45b1-a9b0-e6b10d00476f",
+                "uri": "../unitgroups/bc50c624-a9bc-45b1-a9b0-e6b10d00476f"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Eutrophication potential (EP)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "f58827d0-b407-4ec6-be75-8b69efb98a0f",
+          "uri": "../lciamethods/f58827d0-b407-4ec6-be75-8b69efb98a0f"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "1.02",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.31",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.04",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.43",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0056",
+              "module": "C2"
+            },
+            {
+              "value": "0.24",
+              "module": "C3"
+            },
+            {
+              "value": "-0.17",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Phosphat-\u00c4qv."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "67b5401d-873c-485f-bcf3-6ae83b918822",
+                "uri": "../unitgroups/67b5401d-873c-485f-bcf3-6ae83b918822"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global warming potential (GWP)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "77e416eb-a363-4258-a04e-171d843a6460",
+          "uri": "../lciamethods/77e416eb-a363-4258-a04e-171d843a6460"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "-646.2",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "120.66",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "37.53",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "89.55",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "5.78",
+              "module": "C2"
+            },
+            {
+              "value": "1549.31",
+              "module": "C3"
+            },
+            {
+              "value": "-283.37",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2-\u00c4qv."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Ozone Depletion Potential (ODP)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "06dcd26f-025f-401a-a7c1-5e457eb54637",
+          "uri": "../lciamethods/06dcd26f-025f-401a-a7c1-5e457eb54637"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "1.4E-4",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "2.6E-5",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "8.0E-6",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "3.4E-5",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "1.2E-6",
+              "module": "C2"
+            },
+            {
+              "value": "5.2E-5",
+              "module": "C3"
+            },
+            {
+              "value": "-2.1E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CFC 11 eq."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "88054749-b0a6-47ea-a82b-dc5b29326512",
+                "uri": "../unitgroups/88054749-b0a6-47ea-a82b-dc5b29326512"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Photochemical Ozone Creation Potential (POCP)",
+              "lang": "en"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "1e84a202-dae6-42aa-9e9d-71ea48b8be00",
+          "uri": "../lciamethods/1e84a202-dae6-42aa-9e9d-71ea48b8be00"
+        },
+        "meanAmount": 0.0,
+        "other": {
+          "anies": [
+            {
+              "module": "A1"
+            },
+            {
+              "value": "0.3",
+              "module": "A1-A3"
+            },
+            {
+              "module": "A2"
+            },
+            {
+              "module": "A3"
+            },
+            {
+              "value": "0.061",
+              "module": "A4",
+              "scenario": "1"
+            },
+            {
+              "value": "0.012",
+              "module": "A4",
+              "scenario": "2"
+            },
+            {
+              "value": "0.14",
+              "module": "A4",
+              "scenario": "3"
+            },
+            {
+              "value": "0.0",
+              "module": "A5"
+            },
+            {
+              "value": "0.0",
+              "module": "B1"
+            },
+            {
+              "value": "0.0",
+              "module": "B2"
+            },
+            {
+              "value": "0.0",
+              "module": "B3"
+            },
+            {
+              "value": "0.0",
+              "module": "B4"
+            },
+            {
+              "value": "0.0",
+              "module": "B5"
+            },
+            {
+              "value": "0.0",
+              "module": "B6"
+            },
+            {
+              "value": "0.0",
+              "module": "B7"
+            },
+            {
+              "value": "0.0",
+              "module": "C1"
+            },
+            {
+              "value": "0.0012",
+              "module": "C2"
+            },
+            {
+              "value": "0.037",
+              "module": "C3"
+            },
+            {
+              "value": "-0.055",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Ethen-\u00c4qv."
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "01c26c17-9a76-406e-8295-f17b55fd909e",
+                "uri": "../unitgroups/01c26c17-9a76-406e-8295-f17b55fd909e"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "otherAttributes": {
+    "{http://www.okworx.com/ILCD/Extensions/2018/Profile}profile": "EN_15804_EPD_Norway"
+  },
+  "version": "1.1",
+  "source": "https://epdnorway.lca-data.com/resource/datastocks/91413340-7bf0-4f88-a952-0f91cba685df/processes/e39b82f2-041e-4156-b5d2-2ca8c62971a8"
+}

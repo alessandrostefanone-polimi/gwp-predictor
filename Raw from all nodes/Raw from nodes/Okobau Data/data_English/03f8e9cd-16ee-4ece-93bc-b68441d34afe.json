@@ -1,0 +1,2290 @@
+{
+  "processInformation": {
+    "dataSetInformation": {
+      "UUID": "03f8e9cd-16ee-4ece-93bc-b68441d34afe",
+      "name": {
+        "baseName": [
+          {
+            "value": "Kraft paper",
+            "lang": "en"
+          },
+          {
+            "value": "Kraftpapier",
+            "lang": "de"
+          }
+        ],
+        "functionalUnitFlowProperties": [
+          {
+            "value": "1 kg",
+            "lang": "en"
+          }
+        ]
+      },
+      "classificationInformation": {
+        "classification": [
+          {
+            "class": [
+              {
+                "value": "Kunststoffe",
+                "level": 0,
+                "classId": "6"
+              },
+              {
+                "value": "Folien und Vliese",
+                "level": 1,
+                "classId": "6.6"
+              },
+              {
+                "value": "Baupappen",
+                "level": 2,
+                "classId": "6.6.05"
+              }
+            ],
+            "name": "oekobau.dat"
+          }
+        ]
+      },
+      "generalComment": [
+        {
+          "value": "This data set has been modeled according to the European Standard EN 15804+A2 for Sustainable Building. Results are depicted in modules that allow the structured expression of results over the entire life cycle.",
+          "lang": "en"
+        },
+        {
+          "value": "Dieser Datensatz wurde nach dem European Standard EN 15804+A2 f\u00fcr Nachhaltiges Bauen modelliert. Ergebnisse werden in Modulen abgebildet, die den strukturierten Ausdruck von Ergebnissen \u00fcber den gesamten Lebenszyklus zulassen.",
+          "lang": "de"
+        }
+      ],
+      "other": {
+        "anies": [
+          {
+            "margins": 20,
+            "description": [
+              {
+                "value": "Product system depicted except for a few missing processes / flows. Technological, temporal and geographic representativeness partly given.",
+                "lang": "en"
+              },
+              {
+                "value": "Produktsystem bis auf wenige Prozesse/Fl\u00fcsse abgebildet. Technologische, zeitliche und geographische Repr\u00e4sentativit\u00e4t teilweise gegeben.",
+                "lang": "de"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "quantitativeReference": {
+      "referenceToReferenceFlow": [
+        100665
+      ],
+      "type": "Reference flow(s)"
+    },
+    "time": {
+      "referenceYear": 2021,
+      "dataSetValidUntil": 2022,
+      "timeRepresentativenessDescription": [
+        {
+          "value": "Annual average",
+          "lang": "en"
+        },
+        {
+          "value": "J\u00e4hrlicher Durchschnitt",
+          "lang": "de"
+        }
+      ]
+    },
+    "geography": {
+      "locationOfOperationSupplyOrProduction": {
+        "descriptionOfRestrictions": [
+          {
+            "value": "The data set represents the country specific situation in Germany, focusing on the main technologies, the region specific characteristics and / or import statistics.",
+            "lang": "en"
+          },
+          {
+            "value": "Der Datensatz bildet die l\u00e4nderspezifische Situation in Deutschland ab. Dabei werden Haupttechnologien, spezifische regionale Charakteristiken und ggf. Importstatistiken ber\u00fccksichtigt.",
+            "lang": "de"
+          }
+        ],
+        "location": "DE"
+      }
+    },
+    "technology": {
+      "technologyDescriptionAndIncludedProcesses": [
+        {
+          "value": "Kraft paper or pulp is usually made from softwood (like pine, spruce or birch). But instead of harvested wood, waste woodchips, sawdust and recycled pulp can also be used as inputs. Wood consists of cellulose, hemicellulose and lignin. In contrast to cellulose, lignin is not desired for the paper production and has to get separated. The wood is harvested, debarked and ground into chips. The chips are mixed with pulping chemicals and heated. At elevated temperature, the lignin, a large amount of hemicellulose and some cellulose are dissolved. The remaining cellulose fibers are separated from the liquid. The result is chemical pulp. The most important pulping process is the  kraft process. For the dissolution of lignin and the production of chemical pulp, this process uses chemicals like sodium sulfide, sodium hydroxide and sodium sulfate. The mixture of chemicals before pulping is called white liquor. Kraft pulping is usually carried out at 165- 175\u00b0C, it can be a batch process or a continuous process. A picture is attached to show the breakdown of lignin molecules during the pulping. When pulp is ready, the pulping chemicals have to get separated from the pulp by washing. Also undesired solid particles like bark residues are removed from the pulp by screening. Finally the pulp is dried. The pulping chemicals are recycled as much as possible. Some useful organics like alkali lignins or sugars are also formed by the pulping.  The liquor containing the dissolved lignin is called black liquor. It has a high calorific value and can be used to generate power for the paper factory.\n\nIn module C1, a manual dismantling (no loads) is assumed, collecting losses are neglected.\nThe transport in module C2 to the recycling plant takes place with a truck (50km).\nModule C3 takes into account the grinding and thermal treatment (combustion) of the material. It is assumed that the material reaches the end of the waste status immediately after dismantling. The CO2 absorbed and stored in the material by photosynthesis (from module A1) is written off in C3 (CO2 neutrality within the product system according to EN 16485: Round and sawn timber - Environmental Product Declarations - Product category rules for wood and wood-based products for use in construction, 2014).\nModule D contains the loads through the operation of the recovery facility (excluding biogenic CO2, see above) and credits for the substitution of electricity (German electricity mix) and thermal energy (from natural gas). The calculation of combustion emissions and credits takes into account the specific calorific value of the material and the material composition.",
+          "lang": "en"
+        },
+        {
+          "value": "Kraftpapiere und Zellstoff wird \u00fcblicherweise aus Weichh\u00f6lzern, wie Kiefer, Fichte oder Birke, hergestellt. Neben Prim\u00e4rmaterial kommen auch Hackschnitzel aus unbehandeltem Altholz, S\u00e4gesp\u00e4ne oder recycelter Zellstoff zum Einsatz. \nHolz selbst besteht aus Zellulose, Hemizellulose  und Lignin. Im Unterschied zu Zellulose ist Lignin f\u00fcr die Papierherstellung hinderlich und muss entfernt werden. Das Holz wird geerntet, entrindet und zu Hackschnitzeln verarbeitet. Die Hackschnitzel  werden  mit aufschlie\u00dfenden Chemikalien versetzt und erhitzt. Nach und nach l\u00f6st sich das gesamte Lignin, ein Gro\u00dfteil der Hemizellulose und etwas Zellulose. Den verbleibenden Zellulosefasern wird die Fl\u00fcssigkeit entzogen. Reiner Zellstoff ist extrahiert und kann nun weiter verarbeitet werden. \nDas h\u00e4ufigste Verfahren zur Zellstoffherstellung ist das Sulphatverfahren, auch Kraftaufschluss genannt. Um das Lignin und die Hemizellulose zu l\u00f6sen, werden u.a. Natriumsulfid, Natronlauge und Natriumsulfat eingesetzt.  Dieses Chemikalien-Gemisch wird als Wei\u00dflauge bezeichnet. Das Sulphatverfahren erfolgt bei Temperaturen zwischen 165 und 175\u00b0C und kann schubweise als Batch-Prozess oder fortlaufend gefahren werden. Das angeh\u00e4ngte Bild verdeutlicht den Aufschlussvorgang w\u00e4hrend der Zellstoffextraktion. Nach der Zellstoffextraktion wird der Zellstoff gewaschen, verbleibende feste Bestandteile von Borkenresten werden gefiltert. Abschlie\u00dfend erfolgt die Trocknung. Die ausgewaschenen Aufschluss-Chemikalien k\u00f6nnen teilweise recycelt werden. Als wertvolle Nebenprodukte entstehen au\u00dferdem Zucker und Alkalilignin. Die entstandene Lauge mit gel\u00f6stem Lignin wird Schwarzlauge genannt. Sie weist einen hohen Heizwert auf und wird \u00fcblicherweise zur Energieerzeugung im Werk genutzt. \n\nDas Fl\u00e4chengewicht kann zwischen 40-135 g/m2 betragen\n\nIn Modul C1 wird ein manueller R\u00fcckbau (lastenfrei) angenommen. Sammelverluste werden vernachl\u00e4ssigt.\nDer Transport in Modul C2 zur Verwertungsanlage erfolgt mit einem LKW (50km). \nIn Modul C3 wird die Zerkleinerung und thermische Behandlung (Verbrennung) des Materials ber\u00fccksichtigt. Es wird angenommen, dass das Material das Ende der Abfalleigenschaft direkt nach der Zerkleinerung erreicht. Das im Material durch Photosynthese aufgenommene und gespeicherte CO2 (aus Modul A1) wird in C3 ausgebucht (CO2 Neutralit\u00e4t innerhalb des Produktsystems gem\u00e4\u00df EN 16485: Round and sawn timber - Environmental Product Declarations - Product category rules for wood and wood-based products for use in construction, 2014),\nModul D enth\u00e4lt die Lasten durch den Betrieb der Verwertungsanlage (exkl. biogenes CO2, siehe oben) sowie Gutschriften f\u00fcr die Substitution von Strom (deutscher Strommix) und thermischer Energie (aus Erdgas). Bei der Berechnung der Verbrennungsemissionen und Gutschriften wird der spezifische Heizwert des jeweiligen Materials sowie die Materialzusammensetzung ber\u00fccksichtigt.",
+          "lang": "de"
+        }
+      ],
+      "technologicalApplicability": [
+        {
+          "value": "This product can be used in construction.",
+          "lang": "en"
+        },
+        {
+          "value": "Dieses Produkt kann im Baubereich verwendet werden.",
+          "lang": "de"
+        }
+      ],
+      "referenceToTechnologyFlowDiagrammOrPicture": [
+        {
+          "shortDescription": [
+            {
+              "value": "kraft pulping lignin reactions.jpg",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f97acc45-a5e4-4c52-b017-9bfbc13abe94",
+          "version": "21.01.000",
+          "uri": "../sources/f97acc45-a5e4-4c52-b017-9bfbc13abe94.xml"
+        }
+      ]
+    }
+  },
+  "modellingAndValidation": {
+    "LCIMethodAndAllocation": {
+      "typeOfDataSet": "EPD",
+      "other": {
+        "anies": [
+          {
+            "name": "subType",
+            "value": "generic dataset"
+          }
+        ]
+      }
+    },
+    "dataSourcesTreatmentAndRepresentativeness": {
+      "referenceToDataSource": [
+        {
+          "shortDescription": [
+            {
+              "value": "ULLMANN'S Encyclopedia of Industrial Chemistry",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d2732231-5fbd-11db-b0de-0800200c9a66",
+          "version": "21.01.000",
+          "uri": "../sources/d2732231-5fbd-11db-b0de-0800200c9a66.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Documentation of data quality management",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "e3bd9bbf-2c3c-42aa-8892-fd13f1065ca5",
+          "version": "21.01.000",
+          "uri": "../sources/e3bd9bbf-2c3c-42aa-8892-fd13f1065ca5.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "GaBi Database Edition 2021, CUP2021.01",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "1cece811-7501-44d4-8067-9259bd5cb835",
+          "version": "00.01.000",
+          "uri": "../sources/1cece811-7501-44d4-8067-9259bd5cb835.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "GaBi database (all versions)",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a",
+          "version": "00.03.002",
+          "uri": "../sources/28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a.xml"
+        }
+      ],
+      "useAdviceForDataSet": [
+        {
+          "value": "The data set represents a cradle to gate inventory. It can be used to characterise the supply chain situation of the respective commodity in a representative manner. Combination with individual unit processes using this commodity enables the generation of user-specific (product) LCAs.",
+          "lang": "en"
+        },
+        {
+          "value": "Der Datensatz repr\u00e4sentiert ein Cradle to Gate Inventar. Er kann verwendet werden, um die Lieferkette des jeweiligen Produktes in einer repr\u00e4sentativen Weise zu charakterisieren. Die Kombination mit einzelnen Einheitenprozessen und diesem Produkt erm\u00f6glicht die Erstellung von anwenderspezifischen (Produkt-) LCAs.",
+          "lang": "de"
+        }
+      ]
+    },
+    "validation": {
+      "review": [
+        {
+          "referenceToNameOfReviewerAndInstitution": [
+            {
+              "shortDescription": [
+                {
+                  "value": "Sphera Solutions GmbH",
+                  "lang": "en"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+              "version": "21.01.000",
+              "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+            }
+          ],
+          "type": "Dependent internal review"
+        },
+        {
+          "referenceToNameOfReviewerAndInstitution": [
+            {
+              "shortDescription": [
+                {
+                  "value": "GaBi user forum",
+                  "lang": "en"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "8f1306f0-7b83-4f36-a537-aa83f0498266",
+              "version": "21.01.000",
+              "uri": "../contacts/8f1306f0-7b83-4f36-a537-aa83f0498266.xml"
+            }
+          ],
+          "type": "Independent external review"
+        }
+      ]
+    },
+    "complianceDeclarations": {
+      "compliance": [
+        {
+          "referenceToComplianceSystem": {
+            "shortDescription": [
+              {
+                "value": "EN 15804+A2",
+                "lang": "de"
+              },
+              {
+                "value": "EN 15804+A2",
+                "lang": "en"
+              }
+            ],
+            "type": "source data set",
+            "refObjectId": "c0016b33-8cf7-415c-ac6e-deba0d21440d",
+            "version": "00.01.000",
+            "uri": "../sources/c0016b33-8cf7-415c-ac6e-deba0d21440d.xml"
+          },
+          "approvalOfOverallCompliance": "Fully compliant"
+        }
+      ]
+    }
+  },
+  "administrativeInformation": {
+    "dataEntryBy": {
+      "timeStamp": 1619640178000,
+      "referenceToDataSetFormat": [
+        {
+          "shortDescription": [
+            {
+              "value": "ILCD format 1.1",
+              "lang": "de"
+            },
+            {
+              "value": "ILCD format 1.1",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "version": "01.00.000",
+          "uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EPD-Datenformaterweiterungen v1.2",
+              "lang": "de"
+            },
+            {
+              "value": "EPD Data Format Extensions v1.2",
+              "lang": "en"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a29449fd-aa2f-4de8-b5d7-4b06b43c6fde",
+          "version": "00.01.000",
+          "uri": "../sources/a29449fd-aa2f-4de8-b5d7-4b06b43c6fde.xml"
+        }
+      ],
+      "referenceToPersonOrEntityEnteringTheData": {
+        "shortDescription": [
+          {
+            "value": "Sphera Solutions GmbH",
+            "lang": "en"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+        "version": "21.01.000",
+        "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+      }
+    },
+    "publicationAndOwnership": {
+      "dataSetVersion": "20.21.060",
+      "referenceToPrecedingDataSetVersion": [
+        {
+          "shortDescription": [
+            {
+              "value": "Kraft paper",
+              "lang": "en"
+            }
+          ],
+          "type": "process data set",
+          "refObjectId": "03f8e9cd-16ee-4ece-93bc-b68441d34afe",
+          "uri": "https://www.oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?uuid=03f8e9cd-16ee-4ece-93bc-b68441d34afe&stock=OBD_2020_II&lang=de"
+        }
+      ],
+      "referenceToOwnershipOfDataSet": {
+        "shortDescription": [
+          {
+            "value": "Sphera Solutions GmbH",
+            "lang": "en"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+        "version": "21.01.000",
+        "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+      },
+      "copyright": true,
+      "licenseType": "Free of charge for all users and uses",
+      "accessRestrictions": [
+        {
+          "value": "The license conditions as stated on https://www.oekobaudat.de/ apply.",
+          "lang": "en"
+        },
+        {
+          "value": "Es gelten die Lizenzbedingungen wie sie auf https://www.oekobaudat.de/ genannt sind.",
+          "lang": "de"
+        }
+      ],
+      "other": {
+        "anies": [
+          {
+            "name": "referenceToPublisher",
+            "value": {
+              "shortDescription": [
+                {
+                  "value": "BBSR",
+                  "lang": "en"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "f11651e0-7877-11e3-981f-0800200c9a66",
+              "version": "00.01.000",
+              "uri": "../contacts/f11651e0-7877-11e3-981f-0800200c9a66.xml"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "exchanges": {
+    "exchange": [
+      {
+        "dataSetInternalID": 100665,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Kraft paper",
+              "lang": "en"
+            },
+            {
+              "value": "Kraftpapier",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "5048a44e-7f23-4efe-b536-3965ee245ef3",
+          "version": "21.01.000",
+          "uri": "../flows/5048a44e-7f23-4efe-b536-3965ee245ef3.xml"
+        },
+        "meanAmount": 1.0,
+        "referenceFlow": true,
+        "resultingflowAmount": 1.0,
+        "flowProperties": [
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Mass"
+              },
+              {
+                "lang": "de",
+                "value": "Masse"
+              }
+            ],
+            "uuid": "7e18d0ad-e78e-47a0-8e96-1c0a581902e2",
+            "meanValue": 0.08
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Biogenic carbon content in product (Biog. C in product)"
+              },
+              {
+                "lang": "de",
+                "value": "Biogener Kohlenstoffgehalt im Produkt (Biog. C in product)"
+              }
+            ],
+            "uuid": "62e503ce-544a-4599-b2ad-bcea15a7bf20",
+            "meanValue": 0.04
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Area"
+              },
+              {
+                "lang": "de",
+                "value": "Fl\u00e4che"
+              }
+            ],
+            "uuid": "93a60a56-a3c8-19da-a746-0800200c9a66",
+            "referenceFlowProperty": true,
+            "meanValue": 1.0,
+            "referenceUnit": "qm",
+            "unitGroupUUID": "c20a03d7-bd90-4569-bc94-66cfd364dfc8"
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Biogenic carbon content in accompanying packaging (Biog. C in packaging)"
+              },
+              {
+                "lang": "de",
+                "value": "Biogener Kohlenstoffgehalt in der zugeh\u00f6rigen Verpackung (Biog. C in packaging)"
+              }
+            ],
+            "uuid": "262a541b-209e-44cc-a426-33bce30de7b1",
+            "meanValue": 0.0
+          }
+        ],
+        "materialProperties": [
+          {
+            "name": "grammage",
+            "value": "0.08",
+            "unit": "kg/m^2",
+            "unitDescription": "kilograms per square meter"
+          }
+        ],
+        "typeOfFlow": "Product flow",
+        "classification": {
+          "classHierarchy": "Valuable substances / Materials / Materials from renewable raw materials",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100666,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable primary energy as energy carrier (PERE)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Prim\u00e4renergie als Energietr\u00e4ger (PERE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "20f32be5-0398-4288-9b6d-accddd195317",
+          "version": "21.01.000",
+          "uri": "../flows/20f32be5-0398-4288-9b6d-accddd195317.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "1.28790822443561",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0.000174893138177938",
+              "module": "C2"
+            },
+            {
+              "value": "1.73718847753629",
+              "module": "C3"
+            },
+            {
+              "value": "-0.184168297059916",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100667,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable primary energy resources used as raw materials (PERM)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Prim\u00e4renergie zur stofflichen Nutzung (PERM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "fb3ec0de-548d-4508-aea5-00b73bf6f702",
+          "version": "21.01.000",
+          "uri": "../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "1.44",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "-1.44",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100668,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of renewable primary energy (PERT)",
+              "lang": "en"
+            },
+            {
+              "value": "Total erneuerbare Prim\u00e4renergie (PERT)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "53f97275-fa8a-4cdd-9024-65936002acd0",
+          "version": "21.01.000",
+          "uri": "../flows/53f97275-fa8a-4cdd-9024-65936002acd0.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "2.72790822443561",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0.000174893138177938",
+              "module": "C2"
+            },
+            {
+              "value": "0.297188477536286",
+              "module": "C3"
+            },
+            {
+              "value": "-0.184168297059916",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100669,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable primary energy as energy carrier (PENRE)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht-erneuerbare Prim\u00e4renergie als Energietr\u00e4ger (PENRE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "ac857178-2b45-46ec-892a-a9a4332f0372",
+          "version": "21.01.000",
+          "uri": "../flows/ac857178-2b45-46ec-892a-a9a4332f0372.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.569202102374615",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0.00301341464894971",
+              "module": "C2"
+            },
+            {
+              "value": "0.0367522674681447",
+              "module": "C3"
+            },
+            {
+              "value": "-0.551784424504967",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100670,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable primary energy resources used as raw materials (PENRM)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht-erneuerbare Prim\u00e4renergie zur stofflichen Nutzung (PENRM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "1421caa0-679d-4bf4-b282-0eb850ccae27",
+          "version": "21.01.000",
+          "uri": "../flows/1421caa0-679d-4bf4-b282-0eb850ccae27.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100671,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of non renewable primary energy resource (PENRT)",
+              "lang": "en"
+            },
+            {
+              "value": "Total nicht-erneuerbare Prim\u00e4renergie (PENRT)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "06159210-646b-4c8d-8583-da9b3b95a6c1",
+          "version": "21.01.000",
+          "uri": "../flows/06159210-646b-4c8d-8583-da9b3b95a6c1.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.569202102374615",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0.00301341464894971",
+              "module": "C2"
+            },
+            {
+              "value": "0.0367522674681447",
+              "module": "C3"
+            },
+            {
+              "value": "-0.551784424504967",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100672,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of secondary material (SM)",
+              "lang": "en"
+            },
+            {
+              "value": "Einsatz von Sekund\u00e4rstoffen (SM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "c6a1f35f-2d09-4f54-8dfb-97e502e1ce92",
+          "version": "21.01.000",
+          "uri": "../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100673,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable secondary fuels (SF)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Sekund\u00e4rbrennstoffe (SF)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "64333088-a55f-4aa2-9a31-c10b07816787",
+          "version": "21.01.000",
+          "uri": "../flows/64333088-a55f-4aa2-9a31-c10b07816787.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100674,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable secondary fuels (NRSF)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht erneuerbare Sekund\u00e4rbrennstoffe (NRSF)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "89def144-d39a-4287-b86f-efde453ddcb2",
+          "version": "21.01.000",
+          "uri": "../flows/89def144-d39a-4287-b86f-efde453ddcb2.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100675,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Net use of fresh water (FW)",
+              "lang": "en"
+            },
+            {
+              "value": "Nettoeinsatz von S\u00fc\u00dfwasserressourcen (FW)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3cf952c8-f3a4-461d-8c96-96456ca62246",
+          "version": "21.01.000",
+          "uri": "../flows/3cf952c8-f3a4-461d-8c96-96456ca62246.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.000388639351218145",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "m3",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-12da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-12da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "1.55436337957996E-7",
+              "module": "C2"
+            },
+            {
+              "value": "0.000351283500873011",
+              "module": "C3"
+            },
+            {
+              "value": "-6.85278772443391E-5",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 2. Ressource use indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100676,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Hazardous waste disposed (HWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Gef\u00e4hrlicher Abfall zur Deponie (HWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "430f9e0f-59b2-46a0-8e0d-55e0e84948fc",
+          "version": "21.01.000",
+          "uri": "../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "2.250041249919E-8",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "1.25950982487165E-13",
+              "module": "C2"
+            },
+            {
+              "value": "8.45330670186047E-12",
+              "module": "C3"
+            },
+            {
+              "value": "-1.91112015958914E-10",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100677,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Non harzardous waste disposed (NHWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Entsorgter nicht gef\u00e4hrlicher Abfall (NHWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "b29ef66b-e286-4afa-949f-62f1a7b4d7fa",
+          "version": "21.01.000",
+          "uri": "../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.0032995782227675",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "4.8643398833261E-7",
+              "module": "C2"
+            },
+            {
+              "value": "0.000996059455091979",
+              "module": "C3"
+            },
+            {
+              "value": "-0.000289511909247621",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100678,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Radioactive waste disposed (RWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Entsorgter radioaktiver Abfall (RWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3449546e-52ad-4b39-b809-9fb77cea8ff6",
+          "version": "21.01.000",
+          "uri": "../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "2.86451956827084E-5",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "2.89176502137495E-9",
+              "module": "C2"
+            },
+            {
+              "value": "1.12845891581927E-6",
+              "module": "C3"
+            },
+            {
+              "value": "-1.98074157829364E-5",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100679,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Components for re-use (CRU)",
+              "lang": "en"
+            },
+            {
+              "value": "Komponenten f\u00fcr die Wiederverwendung (CRU)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "a2b32f97-3fc7-4af2-b209-525bc6426f33",
+          "version": "21.01.000",
+          "uri": "../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100680,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Materials for recycling  (MFR)",
+              "lang": "en"
+            },
+            {
+              "value": "Stoffe zum Recycling (MFR)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae",
+          "version": "21.01.000",
+          "uri": "../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100681,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Materials for energy recovery (MER)",
+              "lang": "en"
+            },
+            {
+              "value": "Stoffe f\u00fcr die Energier\u00fcckgewinnung (MER)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "59a9181c-3aaf-46ee-8b13-2b3723b6e447",
+          "version": "21.01.000",
+          "uri": "../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100682,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported electrical energy (EEE)",
+              "lang": "en"
+            },
+            {
+              "value": "Exportierte elektrische Energie (EEE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "4da0c987-2b76-40d6-9e9e-82a017aaaf29",
+          "version": "21.01.000",
+          "uri": "../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0.147522327117649",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 100683,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported thermal energy (EET)",
+              "lang": "en"
+            },
+            {
+              "value": "Exportierte thermische Energie (EET)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "98daf38a-7a79-46d3-9a37-2b7bd0955810",
+          "version": "21.01.000",
+          "uri": "../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "A1-A3"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            },
+            {
+              "value": "0",
+              "module": "C2"
+            },
+            {
+              "value": "0.345857146529652",
+              "module": "C3"
+            },
+            {
+              "value": "0",
+              "module": "D"
+            }
+          ]
+        },
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EN 15804 +A2 / 3. Output flows and waste categories",
+          "name": "GaBiCategories"
+        }
+      }
+    ]
+  },
+  "LCIAResults": {
+    "LCIAResult": [
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global Warming Potential - total (GWP-total)",
+              "lang": "en"
+            },
+            {
+              "value": "Globales Erw\u00e4rmungspotenzial - total (GWP-total)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "6a37f984-a4b3-458a-a20a-64418c145fa2",
+          "version": "21.01.000",
+          "uri": "../lciamethods/6a37f984-a4b3-458a-a20a-64418c145fa2.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "-0.0843115497087441",
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.000228892831494941",
+              "module": "C2"
+            },
+            {
+              "value": "0.122143998640026",
+              "module": "C3"
+            },
+            {
+              "value": "-0.0354572106681305",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2 eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "version": "25.00.000",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global Warming Potential - fossil fuels (GWP-fossil)",
+              "lang": "en"
+            },
+            {
+              "value": "Globales Erw\u00e4rmungspotenzial - fossil (GWP-fossil)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "5f635281-343e-44fb-83df-1971b155e6b6",
+          "version": "21.01.000",
+          "uri": "../lciamethods/5f635281-343e-44fb-83df-1971b155e6b6.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.0408954750164829",
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.000227338628452002",
+              "module": "C2"
+            },
+            {
+              "value": "0.00264777082104791",
+              "module": "C3"
+            },
+            {
+              "value": "-0.0350315533755939",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2 eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "version": "25.00.000",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global Warming Potential - biogenic (GWP-biogenic)",
+              "lang": "en"
+            },
+            {
+              "value": "Globales Erw\u00e4rmungspotenzial - biogen (GWP-biogenic)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "2356e1ab-0185-4db5-86e5-16de51c7485c",
+          "version": "21.01.000",
+          "uri": "../lciamethods/2356e1ab-0185-4db5-86e5-16de51c7485c.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "-0.125311699218764",
+              "module": "A1-A3"
+            },
+            {
+              "value": "9.41726041232592E-8",
+              "module": "C2"
+            },
+            {
+              "value": "0.119493190566695",
+              "module": "C3"
+            },
+            {
+              "value": "-0.0003747674312041",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2 eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "version": "25.00.000",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global Warming Potential - land use and land use change (GWP-luluc)",
+              "lang": "en"
+            },
+            {
+              "value": "Globales Erw\u00e4rmungspotenzial - luluc (GWP-luluc)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "4331bbdb-978a-490d-8707-eeb047f01a55",
+          "version": "21.01.000",
+          "uri": "../lciamethods/4331bbdb-978a-490d-8707-eeb047f01a55.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000104674493536698",
+              "module": "A1-A3"
+            },
+            {
+              "value": "1.46003043881587E-6",
+              "module": "C2"
+            },
+            {
+              "value": "3.03725228347355E-6",
+              "module": "C3"
+            },
+            {
+              "value": "-5.08898613325084E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2 eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "version": "25.00.000",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Depletion potenzial of the stratospheric ozone layer (ODP)",
+              "lang": "en"
+            },
+            {
+              "value": "Abbaupotenzial der stratosph\u00e4rischen Ozonschicht (ODP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b5c629d6-def3-11e6-bf01-fe55135034f3",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b5c629d6-def3-11e6-bf01-fe55135034f3.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "1.00352290471971E-12",
+              "module": "A1-A3"
+            },
+            {
+              "value": "5.81700310627596E-20",
+              "module": "C2"
+            },
+            {
+              "value": "3.77838544512828E-17",
+              "module": "C3"
+            },
+            {
+              "value": "-8.0396243408304E-16",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CFC-11 eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "d9e957c9-7309-4474-bf3a-7777df6c4e5b",
+                "version": "25.00.000",
+                "uri": "../unitgroups/d9e957c9-7309-4474-bf3a-7777df6c4e5b.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Acidifcation potential, Accumulated Exceedance (AP)",
+              "lang": "en"
+            },
+            {
+              "value": "Versauerungspotenzial, kumulierte \u00dcberschreitung (AP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b5c611c6-def3-11e6-bf01-fe55135034f3",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b5c611c6-def3-11e6-bf01-fe55135034f3.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000228937931139874",
+              "module": "A1-A3"
+            },
+            {
+              "value": "6.44557095044321E-7",
+              "module": "C2"
+            },
+            {
+              "value": "2.66974505019258E-5",
+              "module": "C3"
+            },
+            {
+              "value": "-3.57843851605369E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "Mole of H+ eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed",
+                "version": "00.01.000",
+                "uri": "../unitgroups/42e089ac-92bf-4bf2-8ca1-5fc40d18f2ed.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Eutrophication potential - freshwater (EP-freshwater)",
+              "lang": "en"
+            },
+            {
+              "value": "Eutrophierungspotenzial - S\u00fc\u00dfwasser (EP-freshwater)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b53ec18f-7377-4ad3-86eb-cc3f4f276b2b",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b53ec18f-7377-4ad3-86eb-cc3f4f276b2b.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "1.73507071932587E-6",
+              "module": "A1-A3"
+            },
+            {
+              "value": "4.67548136652654E-10",
+              "module": "C2"
+            },
+            {
+              "value": "5.12649716193346E-9",
+              "module": "C3"
+            },
+            {
+              "value": "-8.46768527063854E-8",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg P eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "0429039d-a61d-4590-ba67-aa4a20a810a1",
+                "version": "25.00.000",
+                "uri": "../unitgroups/0429039d-a61d-4590-ba67-aa4a20a810a1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Eutrophication potential - marine (EP-marine)",
+              "lang": "en"
+            },
+            {
+              "value": "Eutrophierungspotenzial - Salzwasser (EP-marine)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b5c619fa-def3-11e6-bf01-fe55135034f3",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b5c619fa-def3-11e6-bf01-fe55135034f3.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "9.83020386200994E-5",
+              "module": "A1-A3"
+            },
+            {
+              "value": "2.96933828605421E-7",
+              "module": "C2"
+            },
+            {
+              "value": "7.48576996059399E-6",
+              "module": "C3"
+            },
+            {
+              "value": "-1.31843098008779E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg N eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "d05bb823-ecdf-4686-8c40-bf1d9257859f",
+                "version": "00.00.003",
+                "uri": "../unitgroups/d05bb823-ecdf-4686-8c40-bf1d9257859f.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Eutrophication potential - terrestrial (EP-terrestrial)",
+              "lang": "en"
+            },
+            {
+              "value": "Eutrophierungspotenzial - Land (EP-terrestrial)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b5c614d2-def3-11e6-bf01-fe55135034f3",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b5c614d2-def3-11e6-bf01-fe55135034f3.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000939435545714359",
+              "module": "A1-A3"
+            },
+            {
+              "value": "3.3221496443648E-6",
+              "module": "C2"
+            },
+            {
+              "value": "0.00012764058081193",
+              "module": "C3"
+            },
+            {
+              "value": "-0.00014050528965706",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "Mole of N eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "71b4d617-0ec9-4d3f-b65e-e438940c2401",
+                "version": "00.00.003",
+                "uri": "../unitgroups/71b4d617-0ec9-4d3f-b65e-e438940c2401.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Photochemical Ozone Creation Potential  (POCP)",
+              "lang": "en"
+            },
+            {
+              "value": "Bildungspotenzial f\u00fcr troposph\u00e4risches Ozon (POCP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b5c610fe-def3-11e6-bf01-fe55135034f3",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b5c610fe-def3-11e6-bf01-fe55135034f3.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000265486850473865",
+              "module": "A1-A3"
+            },
+            {
+              "value": "5.79027952929446E-7",
+              "module": "C2"
+            },
+            {
+              "value": "1.96344015666325E-5",
+              "module": "C3"
+            },
+            {
+              "value": "-3.45576622348694E-5",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg NMVOC eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "d27c25f8-fbc1-44c6-b47b-4adbae4199c6",
+                "version": "00.00.003",
+                "uri": "../unitgroups/d27c25f8-fbc1-44c6-b47b-4adbae4199c6.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential - non-fossil resources (ADPE)",
+              "lang": "en"
+            },
+            {
+              "value": "Potenzial f\u00fcr die Verknappung abiotischer Ressourcen  nicht fossile Ressourcen (ADPE)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b2ad6494-c78d-11e6-9d9d-cec0c932ce01",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b2ad6494-c78d-11e6-9d9d-cec0c932ce01.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "1.57953726873978E-8",
+              "module": "A1-A3"
+            },
+            {
+              "value": "1.97752960298103E-11",
+              "module": "C2"
+            },
+            {
+              "value": "5.30118060569291E-10",
+              "module": "C3"
+            },
+            {
+              "value": "-1.0892959248388E-8",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Sb eq.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4",
+                "version": "25.00.000",
+                "uri": "../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential - fossil resources (ADPF)",
+              "lang": "en"
+            },
+            {
+              "value": "Potenzial f\u00fcr die Verknappung abiotischer Ressourcen  fossile Brennstoffe (ADPF)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b2ad6110-c78d-11e6-9d9d-cec0c932ce01",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b2ad6110-c78d-11e6-9d9d-cec0c932ce01.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.568831557845443",
+              "module": "A1-A3"
+            },
+            {
+              "value": "0.00301328888818235",
+              "module": "C2"
+            },
+            {
+              "value": "0.0367427377510766",
+              "module": "C3"
+            },
+            {
+              "value": "-0.551706297887369",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "02.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Water (user) deprivation potential (WDP)",
+              "lang": "en"
+            },
+            {
+              "value": "Wasser-Entzugspotenzial (Benutzer) (WDP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01",
+          "version": "21.01.000",
+          "uri": "../lciamethods/b2ad66ce-c78d-11e6-9d9d-cec0c932ce01.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.00793349044723426",
+              "module": "A1-A3"
+            },
+            {
+              "value": "8.83743247025995E-7",
+              "module": "C2"
+            },
+            {
+              "value": "0.0149065517695996",
+              "module": "C3"
+            },
+            {
+              "value": "-0.000416118013825642",
+              "module": "D"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "m\u00b3 world equiv.",
+                    "lang": "en"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "6ae2df01-888e-46c8-b17d-49fa3869b476",
+                "version": "00.00.003",
+                "uri": "../unitgroups/6ae2df01-888e-46c8-b17d-49fa3869b476.xml"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "otherAttributes": {
+    "{http://www.indata.network/EPD/2019}epd-version": "1.2"
+  },
+  "version": "1.1",
+  "locations": "../ILCDLocations.xml",
+  "source": "https://oekobaudat.de/OEKOBAU.DAT/resource/datastocks/cd2bda71-760b-4fcc-8a0b-3877c10000a8/processes/03f8e9cd-16ee-4ece-93bc-b68441d34afe"
+}

@@ -1,0 +1,767 @@
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Frameset//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+      <title>Schema documentation for </title>
+      <link rel="stylesheet" href="docHtml.css" type="text/css" /><script type="text/javascript"><!--
+        
+      
+        var button_prefix = 'button_';
+        
+        /**
+        * Returns an element in the current HTML document.
+        *
+        * @param elementID Identifier of HTML element
+        * @return               HTML element object
+        */
+        function getElementObject(elementID) {
+            var elemObj = null;
+            if (document.getElementById) {
+                elemObj = document.getElementById(elementID);
+            }
+            return elemObj;
+        }
+        
+        /**
+        * Switches the state of a collapseable box, e.g.
+        * if it's opened, it'll be closed, and vice versa.
+        *
+        * @param boxID Identifier of box
+        */
+        function switchState(boxID) {
+            var boxObj = getElementObject(boxID);
+            var buttonObj = getElementObject(button_prefix + boxID);
+            if (boxObj == null || buttonObj == null) {
+                // Box or button not found
+            } else if (boxObj.style.display == "none") {
+                // Box is closed, so open it
+                openBox(boxObj, buttonObj);
+            } else if (boxObj.style.display == "block") {
+                // Box is opened, so close it
+                closeBox(boxObj, buttonObj);
+            }
+        }
+        
+        /**
+        * Opens a collapseable box.
+        *
+        * @param boxObj       Collapseable box
+        * @param buttonObj Button controlling box
+        */
+        function openBox(boxObj, buttonObj) {
+            if (boxObj == null || buttonObj == null) {
+                // Box or button not found
+            } else {
+                // Change 'display' CSS property of box
+                boxObj.style.display = "block";
+                
+                // Change text of button
+                if (boxObj.style.display == "block") {
+                    buttonObj.src = "img/btM.gif";
+                }
+            }
+        }
+        
+        /**
+        * Closes a collapseable box.
+        *
+        * @param boxObj       Collapseable box
+        * @param buttonObj Button controlling box
+        */
+        function closeBox(boxObj, buttonObj) {
+            if (boxObj == null || buttonObj == null) {
+                // Box or button not found
+            } else {
+                // Change 'display' CSS property of box
+                boxObj.style.display = "none";
+                
+                // Change text of button
+                if (boxObj.style.display == "none") {
+                    buttonObj.src = "img/btP.gif";
+                }
+            }
+        }
+    
+       function switchStateForAll(buttonObj, boxList) {
+            if (buttonObj == null) {
+                // button not found
+            } else if (buttonObj.value == "+") {
+                // Expand all
+                expandAll(boxList);
+                buttonObj.value = "-";
+            } else if (buttonObj.value == "-") {
+                // Collapse all
+                collapseAll(boxList);
+                buttonObj.value = "+";
+            }
+        }
+        
+        /**
+        * Closes all boxes in a given list.
+        *
+        * @param boxList Array of box IDs
+        */
+        function collapseAll(boxList) {
+            var idx;
+            for (idx = 0; idx < boxList.length; idx++) {
+                var boxObj = getElementObject(boxList[idx]);
+                var buttonObj = getElementObject(button_prefix + boxList[idx]);
+                closeBox(boxObj, buttonObj);
+            }
+        }
+            
+        /**
+        * Open all boxes in a given list.
+        *
+        * @param boxList Array of box IDs
+        */
+        function expandAll(boxList) {
+            var idx;
+            for (idx = 0; idx < boxList.length; idx++) {
+                var boxObj = getElementObject(boxList[idx]);
+                var buttonObj = getElementObject(button_prefix + boxList[idx]);
+                openBox(boxObj, buttonObj);
+            }
+        }
+        
+        /**
+         * Update the message presented in the title of the html page.
+         * - If the documentation was splited by namespace we present something like: "Documentation for namespace 'ns'"
+         * - If the documentation was splited by location we present somehing like: "Documentation for 'Schema.xsd'"
+         * - If no split we always present: "Documentation for 'MainSchema.xsd'"
+         */
+        function updatePageTitle(message) {
+            top.document.title = message;
+        }
+        
+          
+                    
+         /**
+          * Finds an HTML element by its ID and makes it floatable over the normal content.
+          *
+          * @param x_displacement The difference in pixels to the right side of the window from 
+          *           the left side of the element.
+          * @param y_displacement The difference in pixels to the right side of the window from 
+          *           the top of the element.          
+          */
+         function findAndFloat(id, x_displacement, y_displacement){
+
+            var element = getElementObject(id);            
+            
+            window[id + "_obj"] = element;
+            
+            if(document.layers) {
+               element.style = element;
+            }
+            
+            element.current_y = y_displacement;      
+            element.first_time = true;
+         
+            element.floatElement = function(){
+               // It may be closed by an user action.
+                
+               // Target X and Y coordinates.
+               var x, y;
+               
+               var myWidth = 0, myHeight = 0;
+               if( typeof( window.innerWidth ) == 'number' ) {
+                  //Non-IE
+                  myWidth = window.innerWidth;
+                  myHeight = window.innerHeight;
+               } else if( document.documentElement && ( document.documentElement.clientWidth || document.documentElement.clientHeight ) ) {
+                  //IE 6+ in 'standards compliant mode'
+                  myWidth = document.documentElement.clientWidth;
+                  myHeight = document.documentElement.clientHeight;
+               } else if( document.body && ( document.body.clientWidth || document.body.clientHeight ) ) {
+                  //IE 4 compatible
+                  myWidth = document.body.clientWidth;
+                  myHeight = document.body.clientHeight;
+               }
+               
+               
+               x = myWidth - x_displacement;
+               
+               var ns = (navigator.appName.indexOf("Netscape") != -1);               
+               y = ns ? pageYOffset : document.documentElement && document.documentElement.scrollTop ? 
+                  document.documentElement.scrollTop : document.body.scrollTop;               
+               y = y + y_displacement;               
+               
+               // The current y is the current coordinate of the floating element.
+               // This should be at the limit the y target coordinate.
+               this.current_y += (y - this.current_y)/1.25;
+               
+               // Add the pixels constant after the values
+               // and move the element.
+               var px = document.layers ? "" : "px";
+               this.style.left =  x + px;
+               this.style.top =  this.current_y + px;
+                              
+               setTimeout(this.id + "_obj.floatElement()", 100);
+            }
+            
+            element.floatElement();
+            return element;
+          }
+
+         /**
+          * Finds an HTML element by its ID and makes it floatable over the normal content.
+          *
+          * @param x_displacement The difference in pixels to the right side of the window from 
+          *           the left side of the element.
+          * @param y_displacement The difference in pixels to the right side of the window from 
+          *           the top of the element.          
+          */
+         function selectTOCGroupBy(id, isChunked, indexFileLocation, indexFileNamespace, indexFileComponent){
+
+            if (!isChunked) {
+             var selectIds = new Array('toc_group_by_namespace', 'toc_group_by_location', 'toc_group_by_component_type');
+             // Make all the tabs invisible.
+               for (i = 0; i < 3; i++){
+                  var tab = getElementObject(selectIds[i]);
+                  tab.style.display = 'none';
+               }
+               var selTab = getElementObject(id);
+               selTab.style.display = 'block';
+            } else {
+             if (id == 'toc_group_by_namespace') {
+               parent.indexFrame.location = indexFileNamespace;
+             } else  if (id == 'toc_group_by_location') {
+               parent.indexFrame.location = indexFileLocation;
+             } else  if (id == 'toc_group_by_component_type') {
+              parent.indexFrame.location = indexFileComponent;
+             }
+            }
+         }
+          
+
+    
+                        //--></script></head>
+   <body>
+      <h2><a id="INDEX">Table of Contents</a></h2>
+      <div class="toc">
+         <form action="none">
+            <div><span> Group by: <select id="selectTOC" onchange="selectTOCGroupBy(this.options[this.selectedIndex].value, true, 'ILCD_LifeCycleModelDataSet.indexList.html', 'ILCD_LifeCycleModelDataSet.indexListns.html', 'ILCD_LifeCycleModelDataSet.indexListcomp.html');">
+                     <option value="toc_group_by_namespace">Namespace</option>
+                     <option value="toc_group_by_location">Location</option>
+                     <option value="toc_group_by_component_type" selected="selected">Component Type</option></select></span></div>
+         </form>
+         <div class="level1" id="toc_group_by_component_type" style="display:block">
+            <div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Main_schema" type="image" value="-" src="img/btM.gif" onclick="switchState('Main_schema');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Main Schema</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Main_schema" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ILCD_LifeCycleModelDataSet.xsd" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ILCD_LifeCycleModelDataSet.xsd</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Imported_schema" type="image" value="-" src="img/btM.gif" onclick="switchState('Imported_schema');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Imported Schemas</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Imported_schema" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ILCD_Common_Groups.xsd" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ILCD_Common_Groups.xsd</a></b></div>
+                                          <div><b><a href="xml_xsd.html#xml.xsd" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">xml.xsd</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Included_schema" type="image" value="-" src="img/btM.gif" onclick="switchState('Included_schema');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Included Schemas</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Included_schema" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#ILCD_Common_DataTypes.xsd" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">ILCD_Common_DataTypes.xsd</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#ILCD_Common_EnumerationValues.xsd" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">ILCD_Common_EnumerationValues.xsd</a></b></div>
+                                          <div><b><a href="ILCD_Common_Validation_xsd.html#ILCD_Common_Validation.xsd" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Validation.xsd')">ILCD_Common_Validation.xsd</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Element" type="image" value="-" src="img/btM.gif" onclick="switchState('Element');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Elements</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Element" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#UUID" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">UUID</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#accessRestrictions" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">accessRestrictions</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#administrativeInformation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">administrativeInformation</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#classificationInformation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">classificationInformation</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#commissionerAndGoal" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">commissionerAndGoal</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#compliance" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">compliance</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#complianceDeclarations" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">complianceDeclarations</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#connections" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">connections</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#copyright" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">copyright</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#dataEntryBy" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">dataEntryBy</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#dataGenerator" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">dataGenerator</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#dataQualityIndicators" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">dataQualityIndicators</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#dataSetInformation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">dataSetInformation</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#dataSourcesTreatmentEtc" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">dataSourcesTreatmentEtc</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#dateOfLastRevision" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">dateOfLastRevision</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#documentationCompliance" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">documentationCompliance</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#downstreamProcess" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">downstreamProcess</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#generalComment" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">generalComment</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#group" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">group</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#groupDeclarations" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">groupDeclarations</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#groupName" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">groupName</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#groups" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">groups</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#lifeCycleModelDataSet" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">lifeCycleModelDataSet</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#lifeCycleModelInformation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">lifeCycleModelInformation</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#memberOf" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">memberOf</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#methodologicalCompliance" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">methodologicalCompliance</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#modellingAndValidation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">modellingAndValidation</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#name" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">name</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#http___lca.jrc.it_ILCD_Common_name" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">name</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#nomenclatureCompliance" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">nomenclatureCompliance</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#other" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">other</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#outputExchange" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">outputExchange</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#parameter" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">parameter</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#parameters" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">parameters</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#processInstance" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">processInstance</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#processes" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">processes</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#publicationAndOwnership" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">publicationAndOwnership</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#qualityCompliance" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">qualityCompliance</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#quantitativeReference" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">quantitativeReference</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToConvertedOriginalDataSetFrom" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToConvertedOriginalDataSetFrom</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToDataSetUseApproval" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToDataSetUseApproval</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#referenceToDiagram" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">referenceToDiagram</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#referenceToExternalDocumentation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">referenceToExternalDocumentation</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToOwnershipOfDataSet" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToOwnershipOfDataSet</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToPersonOrEntityGeneratingTheDataSet" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToPersonOrEntityGeneratingTheDataSet</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#referenceToProcess" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">referenceToProcess</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToRawDataDocumentation" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToRawDataDocumentation</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#referenceToReferenceProcess" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">referenceToReferenceProcess</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#referenceToRegistrationAuthority" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">referenceToRegistrationAuthority</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#referenceToResultingProcess" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">referenceToResultingProcess</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#registrationNumber" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">registrationNumber</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#review" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">review</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#reviewCompliance" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">reviewCompliance</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#reviewDetails" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">reviewDetails</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#scalingFactor" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">scalingFactor</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#shortName" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">shortName</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#synonyms" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">synonyms</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#technology" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">technology</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#useAdviceForDataSet" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">useAdviceForDataSet</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#validation" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">validation</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Complex_Type" type="image" value="-" src="img/btM.gif" onclick="switchState('Complex_Type');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Complex Types</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Complex_Type" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#AdministrativeInformationType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">AdministrativeInformationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#CategoryType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">CategoryType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ClassType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ClassType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ClassificationInformationType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ClassificationInformationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ClassificationType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ClassificationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#CommissionerAndGoalType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">CommissionerAndGoalType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ComplianceDeclarationsType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ComplianceDeclarationsType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ComplianceType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ComplianceType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ConnectionsType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ConnectionsType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#DataEntryByType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">DataEntryByType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#DataGeneratorType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">DataGeneratorType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#DataQualityIndicatorType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">DataQualityIndicatorType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#DataQualityIndicatorsType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">DataQualityIndicatorsType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#DataSetInformationType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">DataSetInformationType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#DataSourcesTreatmentEtcType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">DataSourcesTreatmentEtcType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#DownstreamProcessType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">DownstreamProcessType</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#FTMultiLang" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">FTMultiLang</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#FlowCategorizationType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">FlowCategorizationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#FlowCategoryInformationType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">FlowCategoryInformationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#GlobalReferenceType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">GlobalReferenceType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#GroupDeclarationsType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">GroupDeclarationsType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#GroupType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">GroupType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#GroupsType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">GroupsType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#LifeCycleModelDataSetType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">LifeCycleModelDataSetType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#LifeCycleModelInformationType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">LifeCycleModelInformationType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#LocationType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">LocationType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#MemberOfType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">MemberOfType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ModellingAndValidationType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ModellingAndValidationType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#NameType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">NameType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#OutputExchangeType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">OutputExchangeType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ParameterType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ParameterType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ParametersType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ParametersType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ProcessInstanceType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ProcessInstanceType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ProcessesType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ProcessesType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#PublicationAndOwnershipType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">PublicationAndOwnershipType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#QuantitativeReferenceType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">QuantitativeReferenceType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ReviewType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ReviewType</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#STMultiLang" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">STMultiLang</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#StringMultiLang" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">StringMultiLang</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#TechnologyType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">TechnologyType</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#TimeType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">TimeType</a></b></div>
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#ValidationType" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">ValidationType</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Simple_Type" type="image" value="-" src="img/btM.gif" onclick="switchState('Simple_Type');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Simple Types</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Simple_Type" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#AreaOfProtectionValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">AreaOfProtectionValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#CASNumber" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">CASNumber</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#CompletenessAvailabilityValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">CompletenessAvailabilityValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#CompletenessTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">CompletenessTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#CompletenessValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">CompletenessValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#ComplianceValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">ComplianceValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#DataDerivationTypeStatusValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">DataDerivationTypeStatusValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#DataQualityIndicatorValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">DataQualityIndicatorValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#DataSourceTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">DataSourceTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#ExchangeDirectionValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">ExchangeDirectionValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#ExchangeFunctionTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">ExchangeFunctionTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#FT" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">FT</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#FlowDataDerivationTypeStatusValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">FlowDataDerivationTypeStatusValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#FlowTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">FlowTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#GIS" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">GIS</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#GlobalReferenceTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">GlobalReferenceTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Int1" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Int1</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Int5" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Int5</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Int6" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Int6</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#LCIAImpactCategoryValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">LCIAImpactCategoryValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#LCIAMethodPrincipleValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">LCIAMethodPrincipleValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#LCIMethodApproachesValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">LCIMethodApproachesValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#LCIMethodPrincipleValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">LCIMethodPrincipleValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#Languages" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">Languages</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#LevelType" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">LevelType</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#LicenseTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">LicenseTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#MatR" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">MatR</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#MatV" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">MatV</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#NullableString" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">NullableString</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Perc" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Perc</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#PublicationTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">PublicationTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#QualityValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">QualityValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Real" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Real</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#RecommendationLevelValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">RecommendationLevelValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#ST" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">ST</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#SchemaVersion" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">SchemaVersion</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#StandardMethodTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">StandardMethodTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#String" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">String</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#TypeOfLCIAMethodValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">TypeOfLCIAMethodValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#TypeOfOrganisationValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">TypeOfOrganisationValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#TypeOfProcessValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">TypeOfProcessValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#TypeOfQuantitativeReferenceValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">TypeOfQuantitativeReferenceValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#TypeOfReviewValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">TypeOfReviewValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#http___lca.jrc.it_ILCD_Common_UUID" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">UUID</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#UncertaintyDistributionTypeValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">UncertaintyDistributionTypeValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Version" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Version</a></b></div>
+                                          <div><b><a href="ILCD_Common_EnumerationValues_xsd.html#WorkflowAndPublicationStatusValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_EnumerationValues.xsd')">WorkflowAndPublicationStatusValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#Year" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">Year</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#boolean" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">boolean</a></b></div>
+                                          <div><b><a href="ILCD_Common_Validation_xsd.html#MethodOfReviewValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Validation.xsd')">common:MethodOfReviewValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_Validation_xsd.html#ScopeOfReviewValues" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Validation.xsd')">common:ScopeOfReviewValues</a></b></div>
+                                          <div><b><a href="ILCD_Common_DataTypes_xsd.html#dateTime" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_DataTypes.xsd')">dateTime</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Attribute" type="image" value="-" src="img/btM.gif" onclick="switchState('Attribute');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Attributes</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Attribute" class="componentGroup" style="display:block">
+                                          <div><b><a href="xml_xsd.html#base" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">@xml:base</a></b></div>
+                                          <div><b><a href="xml_xsd.html#id" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">@xml:id</a></b></div>
+                                          <div><b><a href="xml_xsd.html#lang" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">@xml:lang</a></b></div>
+                                          <div><b><a href="xml_xsd.html#space" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">@xml:space</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Element_Group" type="image" value="-" src="img/btM.gif" onclick="switchState('Element_Group');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Element Groups</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Element_Group" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ComplianceGroup" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ComplianceGroup</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#DataEntryByGroup1" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">DataEntryByGroup1</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#DataEntryByGroup2" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">DataEntryByGroup2</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#PublicationAndOwnershipGroup1" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">PublicationAndOwnershipGroup1</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#PublicationAndOwnershipGroup2" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">PublicationAndOwnershipGroup2</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#PublicationAndOwnershipGroup3" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">PublicationAndOwnershipGroup3</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ValidationGroup1" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ValidationGroup1</a></b></div>
+                                          <div><b><a href="ILCD_Common_Groups_xsd.html#ValidationGroup3" target="mainFrame" title="http://lca.jrc.it/ILCD/Common" onclick="updatePageTitle('Schema documentation for ILCD_Common_Groups.xsd')">ValidationGroup3</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div class="horizontalLayout">
+                  <table class="rt">
+                     <tr>
+                        <td class="rt_cornerTopLeft"></td>
+                        <td class="rt_lineTop"></td>
+                        <td class="rt_cornerTopRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_lineLeft"></td>
+                        <td class="rt_content">
+                           <table class="componentGroup">
+                              <tbody>
+                                 <tr>
+                                    <td class="componentGroup"><input id="button_Attribute_Group" type="image" value="-" src="img/btM.gif" onclick="switchState('Attribute_Group');" class="control" /></td>
+                                    <td class="componentGroup">
+                                       <div class="componentGroupTitle">Attribute Groups</div>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="componentGroup"></td>
+                                    <td class="componentGroup">
+                                       <div id="Attribute_Group" class="componentGroup" style="display:block">
+                                          <div><b><a href="ILCD_LifeCycleModelDataSet_xsd.html#dominantGroup" target="mainFrame" title="http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017" onclick="updatePageTitle('Schema documentation for ILCD_LifeCycleModelDataSet.xsd')">dominantGroup</a></b></div>
+                                          <div><b><a href="xml_xsd.html#specialAttrs" target="mainFrame" title="http://www.w3.org/XML/1998/namespace" onclick="updatePageTitle('Schema documentation for xml.xsd')">xml:specialAttrs</a></b></div>
+                                       </div>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                        <td class="rt_lineRight"></td>
+                     </tr>
+                     <tr>
+                        <td class="rt_cornerBottomLeft"></td>
+                        <td class="rt_lineBottom"></td>
+                        <td class="rt_cornerBottomRight"></td>
+                     </tr>
+                  </table>
+               </div>
+               <div style="clear:left"></div>
+            </div>
+         </div>
+      </div>
+      <div class="footer">
+         <hr />
+         <div align="center">XML Schema documentation generated by <a href="http://www.oxygenxml.com" target="_parent"><span class="oXygenLogo"><span class="redX">&lt;</span>o<span class="redX">X</span>ygen<span class="redX">/&gt;</span></span></a><sup>®</sup> XML Editor.</div>
+      </div>
+   </body>
+</html>

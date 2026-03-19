@@ -1,0 +1,122 @@
+v2.1.1
+------
+
+Documentation
+
+- correct the definition and field name of the id attribute on the 
+  connections/outputExchange/downstreamProcess element in both the HTML docs as well as in
+  the schema annotations
+
+
+
+v2.0
+----
+
+Example data
+
+- remove loop in lifecyclemodel dataset
+- re-calculate multiplication factors
+- re-calculate corresponding aggregated dataset
+- re-add flowchart source
+
+
+Documentation
+
+- update flow charts to reflect updated model without loop
+
+
+
+v1.0.5beta
+----------
+
+Example data
+
+- added attribute "multiplicationFactor" on process instances
+- corrected parameter and amount values in processes
+
+
+Schemas, Documentation
+
+- added attribute "multiplicationFactor" in schema and documentation
+
+
+Documentation
+
+- added document "Definition and example for Multiplication Factor.docx" to explain how to 
+  calculate value for new "multiplicationFactor" attribute
+
+
+
+v1.0.4
+------
+
+Example data
+
+- remove non-EF 2.0 elementary flows from all process' exchanges
+- insert EF 2.0 flows on selected emissions and a resource flow as exchanges to several processes of the example
+- add the used EF 2.0 elementary flow data sets to flows folder of example, remove all unused flow data sets
+- correct non-compliant classes declared in a process and in three contact data sets
+
+Example model doc files
+
+- correct a missing initial number "8" of the UUID in the graphical representation of the model, for Process "EU-27:Polyethylene Linear ...", in files example_model_02_process_ids.pdf and example_model_04_all_ids.pdf
+
+
+
+v1.0.3
+------
+
+zip package
+
+- removed redundant "schemas.zip" package inside the SDK
+
+
+
+v1.0.2
+------
+
+Schemas
+
+- correct cardinality of common:commissionerAndGoal from (0,n) to (0,1)
+- add annotations for documentation purposes
+
+Documentation
+
+- add human-readable specification documentation (in folder doc/schemadoc)
+
+
+
+v1.0.1
+------
+
+Example data
+
+- Correction of a erroneous formula for the parameter spec_energy in the example model process data set 24b22ed7-6187-4bea-b8b1-eccbfc267cb9. 
+
+
+
+v1.0
+----
+
+no changes compared to RC5
+
+
+
+v1.0 RC 5
+---------
+
+Schemas
+
+- adjust ILCD_Categories schema to allow for LifeCycleModel definitions
+
+
+Example data
+
+- correct syntax errors in life cycle model dataset
+- correct syntax error in process "Plastic injection moulding part (unspecific) - sample"
+- correct semantic error with wrong downstreamProcess id (line 111, was: 3, now: 6)
+- remove superfluous secondary datasets
+- add missing secondary datasets
+
+
+ - remove references to not included GaBiCategories.xml classification file - change UUIDs of selected unit groups and flow properties - corrected 2 references to wrong resources (flow prop to unit groups)

@@ -1,0 +1,3852 @@
+{
+  "processInformation": {
+    "dataSetInformation": {
+      "UUID": "42c62a2d-fa52-4d3c-97aa-e766a7bbf1f6",
+      "name": {
+        "baseName": [
+          {
+            "value": "Electricity grid mix scenario 2050",
+            "lang": "en"
+          },
+          {
+            "value": "Strom-Mix-Szenario 2050",
+            "lang": "de"
+          }
+        ],
+        "functionalUnitFlowProperties": [
+          {
+            "value": "<1kV",
+            "lang": "en"
+          },
+          {
+            "value": "<1kV",
+            "lang": "de"
+          }
+        ]
+      },
+      "classificationInformation": {
+        "classification": [
+          {
+            "class": [
+              {
+                "value": "Sonstige",
+                "level": 0,
+                "classId": "9"
+              },
+              {
+                "value": "Energietr\u00e4ger - Bereitstellung frei Verbraucher",
+                "level": 1,
+                "classId": "9.2"
+              },
+              {
+                "value": "Strom",
+                "level": 2,
+                "classId": "9.2.05"
+              }
+            ],
+            "name": "oekobau.dat"
+          }
+        ]
+      },
+      "generalComment": [
+        {
+          "value": "The data set represents the average country or region specific electricity supply for final consumers, including electricity own consumption, transmission/distribution losses of low voltage electricity supply and electricity imports from neighbouring countries. The national energy carrier mixes used for electricity production, the power plant efficiency data, shares on direct to combined heat and power generation (CHP), as well as transmission/distribution losses and own consumption values are taken from official statistics (International Energy Agency, and US-EPA eGRID for USA regions) for the corresponding reference year. Detailed power plant models were used, which combine measured (e.g. NOx) with calculated emission values (e.g. heavy metals). The inventory is partly based on primary industry data, partly on secondary literature data (EU Energy, Transport and GHG Emissions - Trends to 2050 - Reference Scenario 2013 of the European Commission).",
+          "lang": "en"
+        },
+        {
+          "value": "The data set represents the average country or region specific electricity supply for final consumers, including electricity own consumption, transmission/distribution losses of low voltage electricity supply and electricity imports from neighbouring countries. The national energy carrier mixes used for electricity production, the power plant efficiency data, shares on direct to combined heat and power generation (CHP), as well as transmission/distribution losses and own consumption values are taken from official statistics (International Energy Agency, and US-EPA eGRID for USA regions) for the corresponding reference year. Detailed power plant models were used, which combine measured (e.g. NOx) with calculated emission values (e.g. heavy metals). The inventory is partly based on primary industry data, partly on secondary literature data (EU Energy, Transport and GHG Emissions - Trends to 2050 - Reference Scenario 2013 of the European Commission).",
+          "lang": "de"
+        }
+      ],
+      "other": {
+        "anies": [
+          {
+            "margins": 0,
+            "description": [
+              {
+                "lang": "en"
+              },
+              {
+                "lang": "de"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "quantitativeReference": {
+      "referenceToReferenceFlow": [
+        106346
+      ],
+      "type": "Reference flow(s)"
+    },
+    "time": {
+      "referenceYear": 2018,
+      "dataSetValidUntil": 2022,
+      "timeRepresentativenessDescription": [
+        {
+          "value": "annual average",
+          "lang": "en"
+        },
+        {
+          "value": "annual average",
+          "lang": "de"
+        }
+      ]
+    },
+    "geography": {
+      "locationOfOperationSupplyOrProduction": {
+        "descriptionOfRestrictions": [
+          {
+            "value": "The data set represents the average national or region specific electricity mix including main activity producers and autoproducers as well as electricity imports. Main technologies for firing, flue gas cleaning and electricity generation are considered according to the national or region specific situation.",
+            "lang": "en"
+          },
+          {
+            "value": "The data set represents the average national or region specific electricity mix including main activity producers and autoproducers as well as electricity imports. Main technologies for firing, flue gas cleaning and electricity generation are considered according to the national or region specific situation.",
+            "lang": "de"
+          }
+        ],
+        "location": "DE"
+      }
+    },
+    "technology": {
+      "technologyDescriptionAndIncludedProcesses": [
+        {
+          "value": "Foreground system:\nThe national or regional specific electricity consumption mix is provided by the conversion of the different energy carriers to electricity and imports from neighbouring countries, as illustrated in the pie chart \"Electricity Mix\".\nThe electricity is either produced in energy carrier specific power plants and/or combined heat and power plants (CHP). Also considered are the national and regional specific technology standards of the power plants in regard to efficiency, firing technology, flue-gas desulphurisation, NOx removal and de-dusting. The electricity provided by non-combustible renewable energy sources also considers the national or regional situation, such as solar radiation (photovoltaic), annual full load hours (wind power), and share of hydro power stations by type (run-of-river, storage and pumped storage).\nThe fossil power plant models combine emission data from literature with calculated values for non-measured emissions e.g. organics or heavy metals. For the emissions CO2, SO2, NOx, CO, CH4, N2O, NMVOC and particulate matter (PM) measured/calculated data are used, taken from national inventory reports, emission inventory data bases, utility companies and other sources. The calculation of other emissions within the models are based on energy carrier properties, transfer coefficients and power plant thermodynamics representing the applied flue gas treatment technologies and standards (flue gas desulphurisation, dust filter etc.). Combustion residues from solid fuels, such as gypsum, bottom ash or fly ash are assumed  to be reused e.g. in construction work. Waste treatment for these substances is therefore not considered. Radioactive emissions from ashes are not considered in the coal power plant model.\nThe energy carrier supply considers the whole supply chain of the energy carrier from exploration, production, processing and transport of the fuels to the power plants. The supply chain is modelled in specific national / regional energy carrier consumption mixes (i.e. domestic production and imports), and considers national / regional average energy carrier properties (e.g. elemental composition and energy content).\nThe electricity grid mix includes imported electricity from neighbouring countries, transmission / distribution losses of low voltage electricity supply and the own use of electricity by energy producers (own consumption of power plants, and \"other\" own consumption e.g. due to pumped storage hydro power etc.). The logic of modelling the electricity consumption mix is represented in the flow diagram \"Modelling of Electricity Consumption Mixes\".\nBackground system:\nElectricity: Electricity is modelled according to the individual country-specific situations. The country-specific modelling is achieved on multiple levels. Firstly, individual energy carrier specific power plants and plants for renewable energy sources are modelled according to the current national electricity grid mix. Modelling the electricity consumption mix includes transmission / distribution losses and the own use by energy producers (own consumption of power plants and \"other\" own consumption e.g. due to pumped storage hydro power etc.), as well as imported electricity. Secondly, the national emission and efficiency standards of the power plants are modelled as well as the share of electricity plants and combined heat and power plants (CHP). Thirdly, the country-specific energy carrier supply (share of imports and / or domestic supply) including the country-specific energy carrier properties (e.g. element and energy content) are accounted for. Fourthly, the exploration, mining/production, processing and transport processes of the energy carrier supply chains are modelled according to the specific situation of each electricity producing country. The different production and processing techniques (emissions and efficiencies) in the different energy producing countries are considered, e.g. different crude oil production technologies or different flaring rates at the oil platforms.\nThermal energy, process steam: The thermal energy and process steam supply is modelled according to the individual country-specific situation with regard to emission standards and considered energy carriers. The thermal energy and process steam are produced at heat plants. Efficiencies for thermal energy production are by definition 100% in relation to the corresponding energy carrier input. For process steam the efficiency ranges from 85%, 90% to 95%. The energy carriers used for the generation of thermal energy and process steam are modelled according to the specific import situation (see electricity above).\nTransports: All relevant and known transport processes are included. Ocean-going and inland ship transport as well as rail, truck and pipeline transport of bulk commodities are considered.\nEnergy carriers: The energy carriers are modelled according to the specific supply situation (see electricity above).\nRefinery products: Diesel fuel, gasoline, technical gases, fuel oils, lubricants and residues such as bitumen are modelled with a parameterised country-specific refinery model. The refinery model represents the current national standard in refining techniques (e.g. emission level, internal energy consumption, etc.) as well as the individual country-specific product output spectrum, which can be quite different from country to country. The supply of crude oil is modelled, again, according to the country-specific situation with the respective properties of the resources.",
+          "lang": "en"
+        },
+        {
+          "value": "Foreground system:\nThe national or regional specific electricity consumption mix is provided by the conversion of the different energy carriers to electricity and imports from neighbouring countries, as illustrated in the pie chart \"Electricity Mix\".\nThe electricity is either produced in energy carrier specific power plants and/or combined heat and power plants (CHP). Also considered are the national and regional specific technology standards of the power plants in regard to efficiency, firing technology, flue-gas desulphurisation, NOx removal and de-dusting. The electricity provided by non-combustible renewable energy sources also considers the national or regional situation, such as solar radiation (photovoltaic), annual full load hours (wind power), and share of hydro power stations by type (run-of-river, storage and pumped storage).\nThe fossil power plant models combine emission data from literature with calculated values for non-measured emissions e.g. organics or heavy metals. For the emissions CO2, SO2, NOx, CO, CH4, N2O, NMVOC and particulate matter (PM) measured/calculated data are used, taken from national inventory reports, emission inventory data bases, utility companies and other sources. The calculation of other emissions within the models are based on energy carrier properties, transfer coefficients and power plant thermodynamics representing the applied flue gas treatment technologies and standards (flue gas desulphurisation, dust filter etc.). Combustion residues from solid fuels, such as gypsum, bottom ash or fly ash are assumed  to be reused e.g. in construction work. Waste treatment for these substances is therefore not considered. Radioactive emissions from ashes are not considered in the coal power plant model.\nThe energy carrier supply considers the whole supply chain of the energy carrier from exploration, production, processing and transport of the fuels to the power plants. The supply chain is modelled in specific national / regional energy carrier consumption mixes (i.e. domestic production and imports), and considers national / regional average energy carrier properties (e.g. elemental composition and energy content).\nThe electricity grid mix includes imported electricity from neighbouring countries, transmission / distribution losses of low voltage electricity supply and the own use of electricity by energy producers (own consumption of power plants, and \"other\" own consumption e.g. due to pumped storage hydro power etc.). The logic of modelling the electricity consumption mix is represented in the flow diagram \"Modelling of Electricity Consumption Mixes\".\nBackground system:\nElectricity: Electricity is modelled according to the individual country-specific situations. The country-specific modelling is achieved on multiple levels. Firstly, individual energy carrier specific power plants and plants for renewable energy sources are modelled according to the current national electricity grid mix. Modelling the electricity consumption mix includes transmission / distribution losses and the own use by energy producers (own consumption of power plants and \"other\" own consumption e.g. due to pumped storage hydro power etc.), as well as imported electricity. Secondly, the national emission and efficiency standards of the power plants are modelled as well as the share of electricity plants and combined heat and power plants (CHP). Thirdly, the country-specific energy carrier supply (share of imports and / or domestic supply) including the country-specific energy carrier properties (e.g. element and energy content) are accounted for. Fourthly, the exploration, mining/production, processing and transport processes of the energy carrier supply chains are modelled according to the specific situation of each electricity producing country. The different production and processing techniques (emissions and efficiencies) in the different energy producing countries are considered, e.g. different crude oil production technologies or different flaring rates at the oil platforms.\nThermal energy, process steam: The thermal energy and process steam supply is modelled according to the individual country-specific situation with regard to emission standards and considered energy carriers. The thermal energy and process steam are produced at heat plants. Efficiencies for thermal energy production are by definition 100% in relation to the corresponding energy carrier input. For process steam the efficiency ranges from 85%, 90% to 95%. The energy carriers used for the generation of thermal energy and process steam are modelled according to the specific import situation (see electricity above).\nTransports: All relevant and known transport processes are included. Ocean-going and inland ship transport as well as rail, truck and pipeline transport of bulk commodities are considered.\nEnergy carriers: The energy carriers are modelled according to the specific supply situation (see electricity above).\nRefinery products: Diesel fuel, gasoline, technical gases, fuel oils, lubricants and residues such as bitumen are modelled with a parameterised country-specific refinery model. The refinery model represents the current national standard in refining techniques (e.g. emission level, internal energy consumption, etc.) as well as the individual country-specific product output spectrum, which can be quite different from country to country. The supply of crude oil is modelled, again, according to the country-specific situation with the respective properties of the resources.",
+          "lang": "de"
+        }
+      ],
+      "technologicalApplicability": [
+        {
+          "value": "Supply of 1 kWh low voltage (<1kV) electricity to final consumers.",
+          "lang": "en"
+        },
+        {
+          "value": "Supply of 1 kWh low voltage (<1kV) electricity to final consumers.",
+          "lang": "de"
+        }
+      ],
+      "referenceToTechnologyPictogramme": {
+        "shortDescription": [
+          {
+            "value": "energy_electricity_modelling_of_electricity_consumption_mixes.jpg",
+            "lang": "en"
+          },
+          {
+            "value": "energy_electricity_modelling_of_electricity_consumption_mixes.jpg",
+            "lang": "de"
+          }
+        ],
+        "type": "source data set",
+        "refObjectId": "05e40c90-37ce-4881-af79-6bbf8440a5f8",
+        "version": "39.00.000",
+        "uri": "../sources/05e40c90-37ce-4881-af79-6bbf8440a5f8.xml"
+      },
+      "referenceToTechnologyFlowDiagrammOrPicture": [
+        {
+          "shortDescription": [
+            {
+              "value": "energy_projection electricity mix de (eu energy trends 2013).jpg",
+              "lang": "en"
+            },
+            {
+              "value": "energy_projection electricity mix de (eu energy trends 2013).jpg",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a9812341-928d-4da0-9bdd-20f4fc3acc88",
+          "version": "39.00.000",
+          "uri": "../sources/a9812341-928d-4da0-9bdd-20f4fc3acc88.xml"
+        }
+      ]
+    }
+  },
+  "modellingAndValidation": {
+    "LCIMethodAndAllocation": {
+      "typeOfDataSet": "EPD",
+      "other": {
+        "anies": [
+          {
+            "name": "subType",
+            "value": "generic dataset"
+          }
+        ]
+      }
+    },
+    "dataSourcesTreatmentAndRepresentativeness": {
+      "referenceToDataSource": [
+        {
+          "shortDescription": [
+            {
+              "value": "K.Weissermel, H.- J. Arpe: Industrial organic chemistry",
+              "lang": "en"
+            },
+            {
+              "value": "K.Weissermel, H.- J. Arpe: Industrial organic chemistry",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6de1e618-4960-4b0e-aa2c-7f561a1b6f03",
+          "version": "39.00.000",
+          "uri": "../sources/6de1e618-4960-4b0e-aa2c-7f561a1b6f03.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Copper development association: Overview of Recycled Copper",
+              "lang": "en"
+            },
+            {
+              "value": "Copper development association: Overview of Recycled Copper",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "2b041bb8-adea-4fab-9e28-8abfe409033a",
+          "version": "39.00.000",
+          "uri": "../sources/2b041bb8-adea-4fab-9e28-8abfe409033a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Smelter Tech: The Reverberatory Furnace",
+              "lang": "en"
+            },
+            {
+              "value": "Smelter Tech: The Reverberatory Furnace",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b2012fa6-b2f7-4151-b781-aadfaacf4136",
+          "version": "39.00.000",
+          "uri": "../sources/b2012fa6-b2f7-4151-b781-aadfaacf4136.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Process for the production of a plasticized polyvinyl butyral for gluing a base onto a glazing",
+              "lang": "en"
+            },
+            {
+              "value": "Process for the production of a plasticized polyvinyl butyral for gluing a base onto a glazing",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "9b8971e3-b693-49f0-a0ef-2353e4cfb60b",
+          "version": "39.00.000",
+          "uri": "../sources/9b8971e3-b693-49f0-a0ef-2353e4cfb60b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "LookChem: Manufacture of 1.12-Dodecanedioic Acid",
+              "lang": "en"
+            },
+            {
+              "value": "LookChem: Manufacture of 1.12-Dodecanedioic Acid",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "2ea4220d-0ba7-4351-b99b-545de2232365",
+          "version": "39.00.000",
+          "uri": "../sources/2ea4220d-0ba7-4351-b99b-545de2232365.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Methods of making cyclododecatriene and",
+              "lang": "en"
+            },
+            {
+              "value": "Methods of making cyclododecatriene and",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4a1fd634-a5ff-4bd1-a08e-95750cda3a35",
+          "version": "39.00.000",
+          "uri": "../sources/4a1fd634-a5ff-4bd1-a08e-95750cda3a35.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EPA - Health and Environmental Effects Profile for 2-Chloro-1,3-Butadiene, 1984",
+              "lang": "en"
+            },
+            {
+              "value": "EPA - Health and Environmental Effects Profile for 2-Chloro-1,3-Butadiene, 1984",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "56c9aae6-4e0b-4b66-b898-d59cc485198b",
+          "version": "39.00.000",
+          "uri": "../sources/56c9aae6-4e0b-4b66-b898-d59cc485198b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Chlorpropanes, Chlorobutanes, and Chlorobutenes: Chapter in Ullmann's, 2011",
+              "lang": "en"
+            },
+            {
+              "value": "Chlorpropanes, Chlorobutanes, and Chlorobutenes: Chapter in Ullmann's, 2011",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "7e35dd34-81c9-488b-9a69-2b525bfe2999",
+          "version": "39.00.000",
+          "uri": "../sources/7e35dd34-81c9-488b-9a69-2b525bfe2999.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Chloroprene  - Donn\u00e9es technico-\u00e9conomiques sur les substances chimiques en France - 2006",
+              "lang": "en"
+            },
+            {
+              "value": "Chloroprene  - Donn\u00e9es technico-\u00e9conomiques sur les substances chimiques en France - 2006",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d54f049a-2ece-4140-ac8d-caa694d1d1e9",
+          "version": "39.00.000",
+          "uri": "../sources/d54f049a-2ece-4140-ac8d-caa694d1d1e9.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Renewables Information 2011",
+              "lang": "en"
+            },
+            {
+              "value": "Renewables Information 2011",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "47b981ff-8e4a-4973-8aab-d88611ff3a06",
+          "version": "39.00.000",
+          "uri": "../sources/47b981ff-8e4a-4973-8aab-d88611ff3a06.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "eGrid2012 Version 1.0",
+              "lang": "en"
+            },
+            {
+              "value": "eGrid2012 Version 1.0",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "3ebd4e78-289a-4b3a-ba90-1071b2ea1a3e",
+          "version": "39.00.000",
+          "uri": "../sources/3ebd4e78-289a-4b3a-ba90-1071b2ea1a3e.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Update of the Environmental Indicators and Energy Payback Time of CIS Modules in Europe, 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Update of the Environmental Indicators and Energy Payback Time of CIS Modules in Europe, 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "acb3a6c1-d206-46ed-8b68-1067eb388a90",
+          "version": "39.00.000",
+          "uri": "../sources/acb3a6c1-d206-46ed-8b68-1067eb388a90.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Sustainability Evaluation of Solar Energy Systems: LCA Analysis (LCA of Thin Film Technologies)",
+              "lang": "en"
+            },
+            {
+              "value": "Sustainability Evaluation of Solar Energy Systems: LCA Analysis (LCA of Thin Film Technologies)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "e831a684-0b46-4c3a-b754-009dd58883ae",
+          "version": "39.00.000",
+          "uri": "../sources/e831a684-0b46-4c3a-b754-009dd58883ae.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, 2011",
+              "lang": "en"
+            },
+            {
+              "value": "Life Cycle Inventories and Life Cycle Assessments of Photovoltaic Systems, 2011",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "58b86392-5559-43b1-9d76-7e7a33134051",
+          "version": "39.00.000",
+          "uri": "../sources/58b86392-5559-43b1-9d76-7e7a33134051.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Environmental Life Cycle Inventory of Crystalline Silicon Photovoltaic System Production, 2006",
+              "lang": "en"
+            },
+            {
+              "value": "Environmental Life Cycle Inventory of Crystalline Silicon Photovoltaic System Production, 2006",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6b29835e-9afe-410d-a650-c8eb7cedf7a3",
+          "version": "39.00.000",
+          "uri": "../sources/6b29835e-9afe-410d-a650-c8eb7cedf7a3.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Update of environmental indicators and energy payback time of CdTe PV systems in Europe, 2011",
+              "lang": "en"
+            },
+            {
+              "value": "Update of environmental indicators and energy payback time of CdTe PV systems in Europe, 2011",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "41603ac1-427a-4b74-a6d2-07124c811a06",
+          "version": "39.00.000",
+          "uri": "../sources/41603ac1-427a-4b74-a6d2-07124c811a06.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy payback, life cycle CO2 emissions of the BOS in optimized 3.5 MW PV installation",
+              "lang": "en"
+            },
+            {
+              "value": "Energy payback, life cycle CO2 emissions of the BOS in optimized 3.5 MW PV installation",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "db43ce49-69ff-436b-b2ba-0d711ee292d2",
+          "version": "39.00.000",
+          "uri": "../sources/db43ce49-69ff-436b-b2ba-0d711ee292d2.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Methodology Guidelines on Life Cycle Assessment of Photovoltaic Electricity, 2009",
+              "lang": "en"
+            },
+            {
+              "value": "Methodology Guidelines on Life Cycle Assessment of Photovoltaic Electricity, 2009",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "83c23f89-16d9-4687-9fb5-b46e5632c594",
+          "version": "39.00.000",
+          "uri": "../sources/83c23f89-16d9-4687-9fb5-b46e5632c594.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Annual European Union greenhouse gas inventory 1990 - 2008 and inventory report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Annual European Union greenhouse gas inventory 1990 - 2008 and inventory report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d19e0017-9ce6-41f6-80d8-1ddcba714d92",
+          "version": "39.00.000",
+          "uri": "../sources/d19e0017-9ce6-41f6-80d8-1ddcba714d92.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Air pollutant emissions in Finland 1990-2008 Informative Inventory report",
+              "lang": "en"
+            },
+            {
+              "value": "Air pollutant emissions in Finland 1990-2008 Informative Inventory report",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4d0b4cd8-ef1e-4b9f-9cc0-a15164f1f1c6",
+          "version": "39.00.000",
+          "uri": "../sources/4d0b4cd8-ef1e-4b9f-9cc0-a15164f1f1c6.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Air pollutant emissions from stationary installations using bioenergy in the NLs BOLK Phase 2",
+              "lang": "en"
+            },
+            {
+              "value": "Air pollutant emissions from stationary installations using bioenergy in the NLs BOLK Phase 2",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "63ab79ca-79b8-480a-93ff-23b6e10f3301",
+          "version": "39.00.000",
+          "uri": "../sources/63ab79ca-79b8-480a-93ff-23b6e10f3301.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "2da Comunicacion Nacional de la Republica Argentina",
+              "lang": "en"
+            },
+            {
+              "value": "2da Comunicacion Nacional de la Republica Argentina",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4d9277ae-6882-4704-9da8-d864fe7035a6",
+          "version": "39.00.000",
+          "uri": "../sources/4d9277ae-6882-4704-9da8-d864fe7035a6.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "2006 IPCC Guidelines for National Greenhouse Gas Inventories",
+              "lang": "en"
+            },
+            {
+              "value": "2006 IPCC Guidelines for National Greenhouse Gas Inventories",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "676b2a43-4d64-47d3-939d-17361afd74df",
+          "version": "39.00.000",
+          "uri": "../sources/676b2a43-4d64-47d3-939d-17361afd74df.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "13. Verordnung zur Durchf\u00fchrung des Bundes-Immissionsschutzgesetzes",
+              "lang": "en"
+            },
+            {
+              "value": "13. Verordnung zur Durchf\u00fchrung des Bundes-Immissionsschutzgesetzes",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d2743393-5fbd-11db-b0de-0800200c9a66",
+          "version": "39.00.000",
+          "uri": "../sources/d2743393-5fbd-11db-b0de-0800200c9a66.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Auswertung PV-Leistung",
+              "lang": "en"
+            },
+            {
+              "value": "Auswertung PV-Leistung",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "fdf1a71b-fde9-4939-b14e-164ff0f4d094",
+          "version": "39.00.000",
+          "uri": "../sources/fdf1a71b-fde9-4939-b14e-164ff0f4d094.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Austria's National Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Austria's National Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "c175a776-a82f-4739-a0cf-1ac02966df7a",
+          "version": "39.00.000",
+          "uri": "../sources/c175a776-a82f-4739-a0cf-1ac02966df7a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Austria's Informative Inventory Report (IIR) 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Austria's Informative Inventory Report (IIR) 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "1f692183-8c45-4d9a-87d0-2cb0cdadaf9c",
+          "version": "39.00.000",
+          "uri": "../sources/1f692183-8c45-4d9a-87d0-2cb0cdadaf9c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Australian National Greenhouse Accounts (NIR)",
+              "lang": "en"
+            },
+            {
+              "value": "Australian National Greenhouse Accounts (NIR)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6b02aa13-02c4-4f89-b418-51c46249cd74",
+          "version": "39.00.000",
+          "uri": "../sources/6b02aa13-02c4-4f89-b418-51c46249cd74.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Australian electricity generation report 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Australian electricity generation report 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "13f3c0d9-2cd1-40d6-a887-8132d168ce49",
+          "version": "39.00.000",
+          "uri": "../sources/13f3c0d9-2cd1-40d6-a887-8132d168ce49.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Appendix H: Calorific Value, Price, and Emission Coefficients of Energy Kinds",
+              "lang": "en"
+            },
+            {
+              "value": "Appendix H: Calorific Value, Price, and Emission Coefficients of Energy Kinds",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "af10f2b3-4618-47f0-bae4-57e2ba035a5b",
+          "version": "39.00.000",
+          "uri": "../sources/af10f2b3-4618-47f0-bae4-57e2ba035a5b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Appendix 17 Thermal values and Emission factors energy.xls GWP conversion factors 2006",
+              "lang": "en"
+            },
+            {
+              "value": "Appendix 17 Thermal values and Emission factors energy.xls GWP conversion factors 2006",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b61ddd50-66c1-4b57-a62b-1b3eff1d5c88",
+          "version": "39.00.000",
+          "uri": "../sources/b61ddd50-66c1-4b57-a62b-1b3eff1d5c88.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Anthropogenic Emissions from Energy Activities in India",
+              "lang": "en"
+            },
+            {
+              "value": "Anthropogenic Emissions from Energy Activities in India",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "074971c8-93ee-41ec-b368-d04410a29499",
+          "version": "39.00.000",
+          "uri": "../sources/074971c8-93ee-41ec-b368-d04410a29499.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emission Estimation Technique Manual for Fossil Fuel Electric Power Generation Version 2.3",
+              "lang": "en"
+            },
+            {
+              "value": "Emission Estimation Technique Manual for Fossil Fuel Electric Power Generation Version 2.3",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "45ebaf6b-1827-40ab-afc8-5cdf4adbe55f",
+          "version": "39.00.000",
+          "uri": "../sources/45ebaf6b-1827-40ab-afc8-5cdf4adbe55f.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emisiones atmosf\u00e9ricas de las centrales el\u00e9ctricas en Am\u00e9rica del Norte",
+              "lang": "en"
+            },
+            {
+              "value": "Emisiones atmosf\u00e9ricas de las centrales el\u00e9ctricas en Am\u00e9rica del Norte",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "c400ff58-c292-41cf-9b9b-2ae4efe728be",
+          "version": "39.00.000",
+          "uri": "../sources/c400ff58-c292-41cf-9b9b-2ae4efe728be.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EMEP/EEA air pollutant emission inventory guidebook - 2009",
+              "lang": "en"
+            },
+            {
+              "value": "EMEP/EEA air pollutant emission inventory guidebook - 2009",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "9049ae1c-8dc6-4452-bdda-9a0fd0dabef6",
+          "version": "39.00.000",
+          "uri": "../sources/9049ae1c-8dc6-4452-bdda-9a0fd0dabef6.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EMEP/CORINAIR  Emission Inventory Guidebook - 2006",
+              "lang": "en"
+            },
+            {
+              "value": "EMEP/CORINAIR  Emission Inventory Guidebook - 2006",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "ed37667c-d18a-4745-bdc3-2d1907a758c5",
+          "version": "39.00.000",
+          "uri": "../sources/ed37667c-d18a-4745-bdc3-2d1907a758c5.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Electricity Gas Australia",
+              "lang": "en"
+            },
+            {
+              "value": "Electricity Gas Australia",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "09f34c8b-3240-4a63-ab33-1aca513c5b0a",
+          "version": "39.00.000",
+          "uri": "../sources/09f34c8b-3240-4a63-ab33-1aca513c5b0a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Electric Power Industry 2009: Year in Review",
+              "lang": "en"
+            },
+            {
+              "value": "Electric Power Industry 2009: Year in Review",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "8b23bb67-fbe3-48e4-9191-bdb52c8fbb28",
+          "version": "39.00.000",
+          "uri": "../sources/8b23bb67-fbe3-48e4-9191-bdb52c8fbb28.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Directive 2009/28/EC of the European Parliament and of the Council of 23 April 2009",
+              "lang": "en"
+            },
+            {
+              "value": "Directive 2009/28/EC of the European Parliament and of the Council of 23 April 2009",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f3323ac4-38f6-4bff-95b9-0cc97275e91e",
+          "version": "39.00.000",
+          "uri": "../sources/f3323ac4-38f6-4bff-95b9-0cc97275e91e.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Digest of United Kingdom Energy Statistics 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Digest of United Kingdom Energy Statistics 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "c524c263-6f87-41a1-9998-10806f915e4f",
+          "version": "39.00.000",
+          "uri": "../sources/c524c263-6f87-41a1-9998-10806f915e4f.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Denmark's National Inventory report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Denmark's National Inventory report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "95fbb395-92f4-4993-b88d-5a4cd3ff5471",
+          "version": "39.00.000",
+          "uri": "../sources/95fbb395-92f4-4993-b88d-5a4cd3ff5471.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Danish Emission inventories for stationary combustion plants",
+              "lang": "en"
+            },
+            {
+              "value": "Danish Emission inventories for stationary combustion plants",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "3b917ad4-fb71-43b1-be0b-806537efbfeb",
+          "version": "39.00.000",
+          "uri": "../sources/3b917ad4-fb71-43b1-be0b-806537efbfeb.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Compilation of Air Pollutant Emission Factors",
+              "lang": "en"
+            },
+            {
+              "value": "Compilation of Air Pollutant Emission Factors",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "02564626-8de7-43b0-b671-8dfa43044be8",
+          "version": "39.00.000",
+          "uri": "../sources/02564626-8de7-43b0-b671-8dfa43044be8.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Climate change - Immision Inventory",
+              "lang": "en"
+            },
+            {
+              "value": "Climate change - Immision Inventory",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "5f5d9711-aa38-4ca5-9c43-0b6737d7c48b",
+          "version": "39.00.000",
+          "uri": "../sources/5f5d9711-aa38-4ca5-9c43-0b6737d7c48b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "BVT - Festlegung in ausgew\u00e4hlten industriellen Bereichen als Beitrag zur Erf\u00fcllung der Klimasch...",
+              "lang": "en"
+            },
+            {
+              "value": "BVT - Festlegung in ausgew\u00e4hlten industriellen Bereichen als Beitrag zur Erf\u00fcllung der Klimasch...",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d7d8f94e-c30b-47f4-aadb-b64a0134cc33",
+          "version": "39.00.000",
+          "uri": "../sources/d7d8f94e-c30b-47f4-aadb-b64a0134cc33.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Brennstoffe und Verbrennungsrechnung, 2. Auflage",
+              "lang": "en"
+            },
+            {
+              "value": "Brennstoffe und Verbrennungsrechnung, 2. Auflage",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a719ff4c-3b16-4090-b9bc-aac600d7a690",
+          "version": "39.00.000",
+          "uri": "../sources/a719ff4c-3b16-4090-b9bc-aac600d7a690.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Brennstoffe und Verbrennungsrechnung",
+              "lang": "en"
+            },
+            {
+              "value": "Brennstoffe und Verbrennungsrechnung",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cf5a4784-0372-43d0-a814-a2b52132ff11",
+          "version": "39.00.000",
+          "uri": "../sources/cf5a4784-0372-43d0-a814-a2b52132ff11.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Belgium's Greenhouse Gas Inventory (1990-2008)",
+              "lang": "en"
+            },
+            {
+              "value": "Belgium's Greenhouse Gas Inventory (1990-2008)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "14a1e369-d2e8-4054-a4c9-c20f14be6195",
+          "version": "39.00.000",
+          "uri": "../sources/14a1e369-d2e8-4054-a4c9-c20f14be6195.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Greenhouse Gas Emissions in the Netherlands 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Greenhouse Gas Emissions in the Netherlands 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a5806d02-3a7d-4ebc-9edb-d82d4a254625",
+          "version": "39.00.000",
+          "uri": "../sources/a5806d02-3a7d-4ebc-9edb-d82d4a254625.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Greenhouse Gas Emissions in Finland 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Greenhouse Gas Emissions in Finland 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "952089a6-fdba-406f-ac7f-c0c3b2286a65",
+          "version": "39.00.000",
+          "uri": "../sources/952089a6-fdba-406f-ac7f-c0c3b2286a65.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Greenhouse Gas Emissions in Estonia 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Greenhouse Gas Emissions in Estonia 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d83bb703-1ab5-4306-b324-c6b61e0951a7",
+          "version": "39.00.000",
+          "uri": "../sources/d83bb703-1ab5-4306-b324-c6b61e0951a7.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Greenhouse Gas Emission in Estonia",
+              "lang": "en"
+            },
+            {
+              "value": "Greenhouse Gas Emission in Estonia",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a2bb6096-1c77-46a8-8fe5-59b1b3590c83",
+          "version": "39.00.000",
+          "uri": "../sources/a2bb6096-1c77-46a8-8fe5-59b1b3590c83.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "GHG Inventories 2008 - Common Reporting Format (CRF)",
+              "lang": "en"
+            },
+            {
+              "value": "GHG Inventories 2008 - Common Reporting Format (CRF)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cd6f1cfc-f0f8-4270-aa6d-69bdec0e8a7d",
+          "version": "39.00.000",
+          "uri": "../sources/cd6f1cfc-f0f8-4270-aa6d-69bdec0e8a7d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Full fuel cycle greenhouse gas emission analysis for proposed Kwinana CCGT power station",
+              "lang": "en"
+            },
+            {
+              "value": "Full fuel cycle greenhouse gas emission analysis for proposed Kwinana CCGT power station",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4cf7f11b-29ea-482a-acc2-9014aef4e870",
+          "version": "39.00.000",
+          "uri": "../sources/4cf7f11b-29ea-482a-acc2-9014aef4e870.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Ermittlung und Evaluierung von Emissionsfaktoren f\u00fcr Feuerungsanlagen in Deutschland",
+              "lang": "en"
+            },
+            {
+              "value": "Ermittlung und Evaluierung von Emissionsfaktoren f\u00fcr Feuerungsanlagen in Deutschland",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "580c3724-d564-4c28-bacd-297a8a10ef60",
+          "version": "39.00.000",
+          "uri": "../sources/580c3724-d564-4c28-bacd-297a8a10ef60.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Erarbeitung der Grundlagen f\u00fcr das BVT - Merkblatt Gro\u00dffeuerungsanlagen",
+              "lang": "en"
+            },
+            {
+              "value": "Erarbeitung der Grundlagen f\u00fcr das BVT - Merkblatt Gro\u00dffeuerungsanlagen",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "8f9004d8-69bc-4bfb-ae2c-ec49304abc8d",
+          "version": "39.00.000",
+          "uri": "../sources/8f9004d8-69bc-4bfb-ae2c-ec49304abc8d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Environmental Report 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Environmental Report 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "010e303b-7e52-4a01-b176-4ac26f4b7eac",
+          "version": "39.00.000",
+          "uri": "../sources/010e303b-7e52-4a01-b176-4ac26f4b7eac.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Statistics  Imports Electricity",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Statistics  Imports Electricity",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "debe5c14-a3c5-4ae1-8f00-ac91dbdcc12d",
+          "version": "39.00.000",
+          "uri": "../sources/debe5c14-a3c5-4ae1-8f00-ac91dbdcc12d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Futures and Urban Air Pollution: Challenges for China and the United States",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Futures and Urban Air Pollution: Challenges for China and the United States",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "39c74932-1b36-41ed-9ed7-2e8fc678b95a",
+          "version": "39.00.000",
+          "uri": "../sources/39c74932-1b36-41ed-9ed7-2e8fc678b95a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Consumption, Energy Savings and Emission Analysis for Industrial Motors",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Consumption, Energy Savings and Emission Analysis for Industrial Motors",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6961baea-190f-4bc4-9aed-c7231f20f128",
+          "version": "39.00.000",
+          "uri": "../sources/6961baea-190f-4bc4-9aed-c7231f20f128.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emissoes dos Gases Geradores do Efeito Estufa por Termelctricas no Periodo 2000 a 2020",
+              "lang": "en"
+            },
+            {
+              "value": "Emissoes dos Gases Geradores do Efeito Estufa por Termelctricas no Periodo 2000 a 2020",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "1a433db5-054d-4795-adc2-1618b790eca2",
+          "version": "39.00.000",
+          "uri": "../sources/1a433db5-054d-4795-adc2-1618b790eca2.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emissionssch\u00e4tzungen f\u00fcr SO2, NO2, NMVOC und NH3 in Deutschland 2000-2020",
+              "lang": "en"
+            },
+            {
+              "value": "Emissionssch\u00e4tzungen f\u00fcr SO2, NO2, NMVOC und NH3 in Deutschland 2000-2020",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "78626e1d-4507-4562-8c0d-18d84f8bcfe4",
+          "version": "39.00.000",
+          "uri": "../sources/78626e1d-4507-4562-8c0d-18d84f8bcfe4.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emissionsfaktoren und Kohlenstoffgehalte",
+              "lang": "en"
+            },
+            {
+              "value": "Emissionsfaktoren und Kohlenstoffgehalte",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a648a855-48d6-4dfa-a65f-7ef376c077b0",
+          "version": "39.00.000",
+          "uri": "../sources/a648a855-48d6-4dfa-a65f-7ef376c077b0.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Emissions of greenhouse gases in Iceland from 1990 to 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Emissions of greenhouse gases in Iceland from 1990 to 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4300d477-7d2e-46ed-bcc4-226e1877565c",
+          "version": "39.00.000",
+          "uri": "../sources/4300d477-7d2e-46ed-bcc4-226e1877565c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Evaluation Criteria Investment Proposals (translated from hellenic)",
+              "lang": "en"
+            },
+            {
+              "value": "Evaluation Criteria Investment Proposals (translated from hellenic)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "37800c0d-0dbc-436e-99eb-d3790e3c8d1c",
+          "version": "39.00.000",
+          "uri": "../sources/37800c0d-0dbc-436e-99eb-d3790e3c8d1c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Greenhouse Gas Emissions Inventory Reports of Spain 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Greenhouse Gas Emissions Inventory Reports of Spain 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "308acd86-30a4-42c9-b68c-6ed6a2931877",
+          "version": "39.00.000",
+          "uri": "../sources/308acd86-30a4-42c9-b68c-6ed6a2931877.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Life Cycle Inventory for Electricity Generation in China",
+              "lang": "en"
+            },
+            {
+              "value": "Life Cycle Inventory for Electricity Generation in China",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4560b4c3-bf00-470f-b5ed-140cc4d5a3e7",
+          "version": "39.00.000",
+          "uri": "../sources/4560b4c3-bf00-470f-b5ed-140cc4d5a3e7.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Liechtenstein`s Greenhouse Gas Inventory Report 1990 -2008",
+              "lang": "en"
+            },
+            {
+              "value": "Liechtenstein`s Greenhouse Gas Inventory Report 1990 -2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d1047ccd-64b4-4f5e-b403-1887547c55d2",
+          "version": "39.00.000",
+          "uri": "../sources/d1047ccd-64b4-4f5e-b403-1887547c55d2.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Latvia's Informative Inventory 1990- 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Latvia's Informative Inventory 1990- 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "2ce438a9-0284-4c06-aaab-9cd27962125d",
+          "version": "39.00.000",
+          "uri": "../sources/2ce438a9-0284-4c06-aaab-9cd27962125d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Italian Greenhouse Gas Inventory 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Italian Greenhouse Gas Inventory 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "7a9db98c-5b25-49b9-ace6-ea693b1e1f6d",
+          "version": "39.00.000",
+          "uri": "../sources/7a9db98c-5b25-49b9-ace6-ea693b1e1f6d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Ireland - Informative Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Ireland - Informative Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "20b6f41e-6725-4deb-8d68-dd5cd3447cc0",
+          "version": "39.00.000",
+          "uri": "../sources/20b6f41e-6725-4deb-8d68-dd5cd3447cc0.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Inventory of the U.S. Greenhouse Gas Emissions and Sinks (1990 -2008)",
+              "lang": "en"
+            },
+            {
+              "value": "Inventory of the U.S. Greenhouse Gas Emissions and Sinks (1990 -2008)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "0508ea86-19b8-4557-ad52-10bc9f73452f",
+          "version": "39.00.000",
+          "uri": "../sources/0508ea86-19b8-4557-ad52-10bc9f73452f.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Inventaire des emissions des grandes installations de combustion en France",
+              "lang": "en"
+            },
+            {
+              "value": "Inventaire des emissions des grandes installations de combustion en France",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "72d46923-91d3-4d2e-8565-0c4be7e8f543",
+          "version": "39.00.000",
+          "uri": "../sources/72d46923-91d3-4d2e-8565-0c4be7e8f543.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Integrated Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Integrated Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f99161e2-1e5e-4d6a-8c9a-4164b8ee87b5",
+          "version": "39.00.000",
+          "uri": "../sources/f99161e2-1e5e-4d6a-8c9a-4164b8ee87b5.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Integrated Pollution Prevention and Control (IPPC) - Ref. Doc. on the BAT for Large Combustion Plant",
+              "lang": "en"
+            },
+            {
+              "value": "Integrated Pollution Prevention and Control (IPPC) - Ref. Doc. on the BAT for Large Combustion Plant",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "1a8ea509-dbfd-4ba5-805c-e9ba64d6b0cb",
+          "version": "39.00.000",
+          "uri": "../sources/1a8ea509-dbfd-4ba5-805c-e9ba64d6b0cb.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Integrated Pollution Prevention and Control",
+              "lang": "en"
+            },
+            {
+              "value": "Integrated Pollution Prevention and Control",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "e2e153a9-0d09-4447-a398-f9995717eee9",
+          "version": "39.00.000",
+          "uri": "../sources/e2e153a9-0d09-4447-a398-f9995717eee9.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Informative Inventory Report",
+              "lang": "en"
+            },
+            {
+              "value": "Informative Inventory Report",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6e2d42b4-545d-4450-b5c4-0963dc5a2e59",
+          "version": "39.00.000",
+          "uri": "../sources/6e2d42b4-545d-4450-b5c4-0963dc5a2e59.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "India's Initial National Communication to the United Nations Framework Convention on Climate Change",
+              "lang": "en"
+            },
+            {
+              "value": "India's Initial National Communication to the United Nations Framework Convention on Climate Change",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "8ddabeaf-59ca-45e0-b661-5c29be4427f6",
+          "version": "39.00.000",
+          "uri": "../sources/8ddabeaf-59ca-45e0-b661-5c29be4427f6.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Organisation et methodes des inventaires nationaux des emission atmospheriques en France",
+              "lang": "en"
+            },
+            {
+              "value": "Organisation et methodes des inventaires nationaux des emission atmospheriques en France",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "1a1829ef-6948-485d-b545-3b72db17264c",
+          "version": "39.00.000",
+          "uri": "../sources/1a1829ef-6948-485d-b545-3b72db17264c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "NIR pour la France au titre de la convention cadre des Nations Unies sur les changements climatiques",
+              "lang": "en"
+            },
+            {
+              "value": "NIR pour la France au titre de la convention cadre des Nations Unies sur les changements climatiques",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "bbc58da8-15bb-4025-90dc-64ae4caed98f",
+          "version": "39.00.000",
+          "uri": "../sources/bbc58da8-15bb-4025-90dc-64ae4caed98f.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "New Zealand's Greenhouse Gas Inventory 1990 - 2007",
+              "lang": "en"
+            },
+            {
+              "value": "New Zealand's Greenhouse Gas Inventory 1990 - 2007",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "516c7b37-100e-4481-9f93-00ed916d4541",
+          "version": "39.00.000",
+          "uri": "../sources/516c7b37-100e-4481-9f93-00ed916d4541.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report for 1985-2008 - Hungary",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report for 1985-2008 - Hungary",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "ccdc8729-d723-4a89-a1a2-60b6cab0c0bb",
+          "version": "39.00.000",
+          "uri": "../sources/ccdc8729-d723-4a89-a1a2-60b6cab0c0bb.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report 2010 Sweden",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report 2010 Sweden",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "15b19a42-6441-4394-bcda-2e49ff1e0fd4",
+          "version": "39.00.000",
+          "uri": "../sources/15b19a42-6441-4394-bcda-2e49ff1e0fd4.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report 2010 Norway",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report 2010 Norway",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4b36b132-4a68-431c-bc8b-45d2f5f21fab",
+          "version": "39.00.000",
+          "uri": "../sources/4b36b132-4a68-431c-bc8b-45d2f5f21fab.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report 2010 for Greenhouse Gas Emissions",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report 2010 for Greenhouse Gas Emissions",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "23897ee3-ae1e-4a7b-85ea-5c8906d89269",
+          "version": "39.00.000",
+          "uri": "../sources/23897ee3-ae1e-4a7b-85ea-5c8906d89269.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "95d3a90d-512b-4b85-8458-f6a859a33d5a",
+          "version": "39.00.000",
+          "uri": "../sources/95d3a90d-512b-4b85-8458-f6a859a33d5a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "ab9a284c-a89e-4f6a-b507-60e0c0b5b551",
+          "version": "39.00.000",
+          "uri": "../sources/ab9a284c-a89e-4f6a-b507-60e0c0b5b551.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Inventory Report",
+              "lang": "en"
+            },
+            {
+              "value": "National Inventory Report",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "8892c020-5266-4d9e-828f-cdf47015d2bb",
+          "version": "39.00.000",
+          "uri": "../sources/8892c020-5266-4d9e-828f-cdf47015d2bb.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Greenhouse Gas Inventory Report of the Czech Republic, NIR",
+              "lang": "en"
+            },
+            {
+              "value": "National Greenhouse Gas Inventory Report of the Czech Republic, NIR",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b73a174c-74ad-4949-ae92-8e6f321c46b2",
+          "version": "39.00.000",
+          "uri": "../sources/b73a174c-74ad-4949-ae92-8e6f321c46b2.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Greenhouse Gas Inventory Report of Japan",
+              "lang": "en"
+            },
+            {
+              "value": "National Greenhouse Gas Inventory Report of Japan",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "9eeb0e0e-b628-4562-afb5-ddc20f317972",
+          "version": "39.00.000",
+          "uri": "../sources/9eeb0e0e-b628-4562-afb5-ddc20f317972.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "National Greenhouse Gas Emission Inventory Report 2009 of the Republic of Lithuania",
+              "lang": "en"
+            },
+            {
+              "value": "National Greenhouse Gas Emission Inventory Report 2009 of the Republic of Lithuania",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "44b3c207-ff56-4f71-9045-165718811601",
+          "version": "39.00.000",
+          "uri": "../sources/44b3c207-ff56-4f71-9045-165718811601.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Luxembourg\u00b4s National Inventory Report 2010 (1990 -2008)",
+              "lang": "en"
+            },
+            {
+              "value": "Luxembourg\u00b4s National Inventory Report 2010 (1990 -2008)",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "ff68e8d0-7dde-4614-ba27-cf5262b7859c",
+          "version": "39.00.000",
+          "uri": "../sources/ff68e8d0-7dde-4614-ba27-cf5262b7859c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Lithuanians's Informative Inventory 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Lithuanians's Informative Inventory 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "68dd4a61-7521-4dfc-91fe-13513bb38ca1",
+          "version": "39.00.000",
+          "uri": "../sources/68dd4a61-7521-4dfc-91fe-13513bb38ca1.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Switzerland's Greenhouse Gas Inventory 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Switzerland's Greenhouse Gas Inventory 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "555d4c66-852f-4743-a1f6-5a47a5a7dc23",
+          "version": "39.00.000",
+          "uri": "../sources/555d4c66-852f-4743-a1f6-5a47a5a7dc23.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Sumas Energy 2 Generation Facility Air Quality Issue Summary",
+              "lang": "en"
+            },
+            {
+              "value": "Sumas Energy 2 Generation Facility Air Quality Issue Summary",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "ef9503bc-edf6-4910-8e93-933446348e4f",
+          "version": "39.00.000",
+          "uri": "../sources/ef9503bc-edf6-4910-8e93-933446348e4f.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Submission under the UN Framework Convention on Climate Change and under the Kyoto Protocol 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Submission under the UN Framework Convention on Climate Change and under the Kyoto Protocol 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f711df00-97d3-47c4-b180-5594b3ebe201",
+          "version": "39.00.000",
+          "uri": "../sources/f711df00-97d3-47c4-b180-5594b3ebe201.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Slovenia's National Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Slovenia's National Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "975b5607-1824-4b62-b16d-cd44b9427522",
+          "version": "39.00.000",
+          "uri": "../sources/975b5607-1824-4b62-b16d-cd44b9427522.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Slovak Republic National Inventory Report 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Slovak Republic National Inventory Report 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "7ed2df76-c25a-428b-870f-bb116cc4ba12",
+          "version": "39.00.000",
+          "uri": "../sources/7ed2df76-c25a-428b-870f-bb116cc4ba12.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Romania's Greenhouse Gas Inventory 1989-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Romania's Greenhouse Gas Inventory 1989-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "648eabe1-6171-481e-9385-0aa23ca08a9a",
+          "version": "39.00.000",
+          "uri": "../sources/648eabe1-6171-481e-9385-0aa23ca08a9a.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Romanian Informative Inventory 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Romanian Informative Inventory 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "fef1f400-2e11-4dbe-88eb-459269290154",
+          "version": "39.00.000",
+          "uri": "../sources/fef1f400-2e11-4dbe-88eb-459269290154.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Richtlinie 2009/28/EG des Europ\u00e4ischen Parlaments und des Rates vom 23. April 2009",
+              "lang": "en"
+            },
+            {
+              "value": "Richtlinie 2009/28/EG des Europ\u00e4ischen Parlaments und des Rates vom 23. April 2009",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f494c11e-737c-4b1b-a911-1d511177b5e3",
+          "version": "39.00.000",
+          "uri": "../sources/f494c11e-737c-4b1b-a911-1d511177b5e3.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Renewables 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Renewables 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "b431a232-fe5b-41c5-87b0-94fdb402a733",
+          "version": "39.00.000",
+          "uri": "../sources/b431a232-fe5b-41c5-87b0-94fdb402a733.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Power Hungry: Reinventing The U.S. Electric Grid",
+              "lang": "en"
+            },
+            {
+              "value": "Power Hungry: Reinventing The U.S. Electric Grid",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "e8f646de-4e1f-40ab-8294-46f81ad67fd1",
+          "version": "39.00.000",
+          "uri": "../sources/e8f646de-4e1f-40ab-8294-46f81ad67fd1.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Power Connections: Canadian Electricity Trade and Foreign Policy",
+              "lang": "en"
+            },
+            {
+              "value": "Power Connections: Canadian Electricity Trade and Foreign Policy",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "15fec28d-cbbc-42a8-aed9-4140a217c74e",
+          "version": "39.00.000",
+          "uri": "../sources/15fec28d-cbbc-42a8-aed9-4140a217c74e.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Portuguese National Inventory Report on Grennhouse Gases, 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Portuguese National Inventory Report on Grennhouse Gases, 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a25eb4da-f802-4e7b-b8f9-5db9d9d59fc2",
+          "version": "39.00.000",
+          "uri": "../sources/a25eb4da-f802-4e7b-b8f9-5db9d9d59fc2.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Portuguese Informative Inventory 1990-2008",
+              "lang": "en"
+            },
+            {
+              "value": "Portuguese Informative Inventory 1990-2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "0aadf465-cc80-4843-93aa-1d2fc5a16263",
+          "version": "39.00.000",
+          "uri": "../sources/0aadf465-cc80-4843-93aa-1d2fc5a16263.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Poland's Informative Inventory 2010",
+              "lang": "en"
+            },
+            {
+              "value": "Poland's Informative Inventory 2010",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "2e7f9df2-2d00-4ed3-a366-001dc03e43db",
+          "version": "39.00.000",
+          "uri": "../sources/2e7f9df2-2d00-4ed3-a366-001dc03e43db.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Verhaltenes L\u00e4cheln auf langen Gesichtern",
+              "lang": "en"
+            },
+            {
+              "value": "Verhaltenes L\u00e4cheln auf langen Gesichtern",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "71fd4cb6-d468-4dca-8b65-b5b35ad6f80c",
+          "version": "39.00.000",
+          "uri": "../sources/71fd4cb6-d468-4dca-8b65-b5b35ad6f80c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "UK Greenhouse gas inventory, 1990 to 2008",
+              "lang": "en"
+            },
+            {
+              "value": "UK Greenhouse gas inventory, 1990 to 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "34a298be-4daa-457f-bd8f-075755d1d42d",
+          "version": "39.00.000",
+          "uri": "../sources/34a298be-4daa-457f-bd8f-075755d1d42d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Turkey Greenhouse gas Inventory, 1990 to 2008",
+              "lang": "en"
+            },
+            {
+              "value": "Turkey Greenhouse gas Inventory, 1990 to 2008",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "6c59444d-2cf1-426d-9df7-93e60364c955",
+          "version": "39.00.000",
+          "uri": "../sources/6c59444d-2cf1-426d-9df7-93e60364c955.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "The European Pollutant Release and Transfer Register",
+              "lang": "en"
+            },
+            {
+              "value": "The European Pollutant Release and Transfer Register",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "68570e54-3d75-4c1f-b88d-df2a66c2ba30",
+          "version": "39.00.000",
+          "uri": "../sources/68570e54-3d75-4c1f-b88d-df2a66c2ba30.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "The CEA Mercury program",
+              "lang": "en"
+            },
+            {
+              "value": "The CEA Mercury program",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "3b65ee48-c719-40f4-ab73-7f0383584712",
+          "version": "39.00.000",
+          "uri": "../sources/3b65ee48-c719-40f4-ab73-7f0383584712.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Telefonische Recherche - Preis Kraftwerksnebenprodukte",
+              "lang": "en"
+            },
+            {
+              "value": "Telefonische Recherche - Preis Kraftwerksnebenprodukte",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cbede9c2-03b5-457c-a947-6e944f9d39fc",
+          "version": "39.00.000",
+          "uri": "../sources/cbede9c2-03b5-457c-a947-6e944f9d39fc.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EU Energy Trends to 2050",
+              "lang": "en"
+            },
+            {
+              "value": "EU Energy Trends to 2050",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "fd4d74a3-6fe7-4227-9d91-83bcc4fbd80b",
+          "version": "39.00.000",
+          "uri": "../sources/fd4d74a3-6fe7-4227-9d91-83bcc4fbd80b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Plant-by-Plant emissions reported under LCP directive",
+              "lang": "en"
+            },
+            {
+              "value": "Plant-by-Plant emissions reported under LCP directive",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "4ba1c4d7-d4cd-4dbd-9d52-d66e65917097",
+          "version": "39.00.000",
+          "uri": "../sources/4ba1c4d7-d4cd-4dbd-9d52-d66e65917097.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "The European offshore wind industry - key trends and statistics 2014",
+              "lang": "en"
+            },
+            {
+              "value": "The European offshore wind industry - key trends and statistics 2014",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f0a58cb7-9486-4458-a6a5-4dbef32d871b",
+          "version": "39.00.000",
+          "uri": "../sources/f0a58cb7-9486-4458-a6a5-4dbef32d871b.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "China Electric Power Yearbook 2015",
+              "lang": "en"
+            },
+            {
+              "value": "China Electric Power Yearbook 2015",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "3875965d-fb85-4dc4-94ef-3372b30d7ef9",
+          "version": "39.00.000",
+          "uri": "../sources/3875965d-fb85-4dc4-94ef-3372b30d7ef9.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Wind in power 2016 - European statistics",
+              "lang": "en"
+            },
+            {
+              "value": "Wind in power 2016 - European statistics",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "038ede2d-0650-4acf-89c4-623cad30bbb9",
+          "version": "39.00.000",
+          "uri": "../sources/038ede2d-0650-4acf-89c4-623cad30bbb9.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "The European offshore wind industry - key trends and statistics 2015",
+              "lang": "en"
+            },
+            {
+              "value": "The European offshore wind industry - key trends and statistics 2015",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "d5cfdcc8-52ec-4fdb-8180-4150014ed370",
+          "version": "39.00.000",
+          "uri": "../sources/d5cfdcc8-52ec-4fdb-8180-4150014ed370.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "IEA Wind - 2016 Annual report",
+              "lang": "en"
+            },
+            {
+              "value": "IEA Wind - 2016 Annual report",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "2593f5d7-97c7-415c-8b5e-035d7178abce",
+          "version": "39.00.000",
+          "uri": "../sources/2593f5d7-97c7-415c-8b5e-035d7178abce.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Statistical Yearbook 2015",
+              "lang": "en"
+            },
+            {
+              "value": "Statistical Yearbook 2015",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "888c15fe-6986-4434-a7e2-39f2b06d0d8e",
+          "version": "39.00.000",
+          "uri": "../sources/888c15fe-6986-4434-a7e2-39f2b06d0d8e.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Balances of OECD Countries 2017",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Balances of OECD Countries 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "931e99ab-e2b5-4667-bfd6-d8517f702997",
+          "version": "39.00.000",
+          "uri": "../sources/931e99ab-e2b5-4667-bfd6-d8517f702997.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Statistics of OECD Countries 2017",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Statistics of OECD Countries 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "fc9d620f-c3b9-46b6-a592-099cdede9eca",
+          "version": "39.00.000",
+          "uri": "../sources/fc9d620f-c3b9-46b6-a592-099cdede9eca.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Balances of Non-OECD Countries 2017",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Balances of Non-OECD Countries 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cf73d907-7766-432e-84f7-73bde6bd0e18",
+          "version": "39.00.000",
+          "uri": "../sources/cf73d907-7766-432e-84f7-73bde6bd0e18.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Energy Statistics of Non-OECD Countries 2017",
+              "lang": "en"
+            },
+            {
+              "value": "Energy Statistics of Non-OECD Countries 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "df41463a-39bb-4787-a194-c676ba6f8523",
+          "version": "39.00.000",
+          "uri": "../sources/df41463a-39bb-4787-a194-c676ba6f8523.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "World Energy Statistics 2017",
+              "lang": "en"
+            },
+            {
+              "value": "World Energy Statistics 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f8733bf1-8713-445d-9f5c-511452ed6e9c",
+          "version": "39.00.000",
+          "uri": "../sources/f8733bf1-8713-445d-9f5c-511452ed6e9c.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "Electricity Information 2017",
+              "lang": "en"
+            },
+            {
+              "value": "Electricity Information 2017",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "f3bbd3d5-6143-400c-ba0c-4d36b745ef9d",
+          "version": "39.00.000",
+          "uri": "../sources/f3bbd3d5-6143-400c-ba0c-4d36b745ef9d.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "GaBi database (all versions)",
+              "lang": "en"
+            },
+            {
+              "value": "GaBi Database Edition 2020, SP40",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a",
+          "version": "39.00.000",
+          "uri": "../sources/28d74cc0-db8b-4d7e-bc44-5f6d56ce0c4a.xml"
+        }
+      ],
+      "useAdviceForDataSet": [
+        {
+          "value": "The data set represents a projected electricity supply in the future. The projection includes changes from policies that have been already implemented but also planned policies and policies that are needed to fullfill certain mitigation targets (especially primary energy consumption and GHG emissions). The data set can be used for all LCA/CF studies where low voltage electricity is needed. Combination with individual unit processes using this commodity enables the generation of user-specific (product) LCAs.",
+          "lang": "en"
+        },
+        {
+          "value": "The data set represents a projected electricity supply in the future. The projection includes changes from policies that have been already implemented but also planned policies and policies that are needed to fullfill certain mitigation targets (especially primary energy consumption and GHG emissions). The data set can be used for all LCA/CF studies where low voltage electricity is needed. Combination with individual unit processes using this commodity enables the generation of user-specific (product) LCAs.",
+          "lang": "de"
+        }
+      ]
+    },
+    "validation": {
+      "review": [
+        {
+          "referenceToNameOfReviewerAndInstitution": [
+            {
+              "shortDescription": [
+                {
+                  "value": "thinkstep",
+                  "lang": "en"
+                },
+                {
+                  "value": "thinkstep",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+              "version": "39.00.000",
+              "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+            },
+            {
+              "shortDescription": [
+                {
+                  "value": "IABP-GaBi",
+                  "lang": "en"
+                },
+                {
+                  "value": "IABP-GaBi",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "de53c560-d6a9-11da-a94d-0800200c9a66",
+              "version": "39.00.000",
+              "uri": "../contacts/de53c560-d6a9-11da-a94d-0800200c9a66.xml"
+            },
+            {
+              "shortDescription": [
+                {
+                  "value": "IBP-GaBi",
+                  "lang": "en"
+                },
+                {
+                  "value": "IBP-GaBi",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "c0a9feeb-48d1-4c8f-9e8f-3ada7c0294c7",
+              "version": "39.00.000",
+              "uri": "../contacts/c0a9feeb-48d1-4c8f-9e8f-3ada7c0294c7.xml"
+            }
+          ],
+          "type": "Dependent internal review"
+        },
+        {
+          "referenceToNameOfReviewerAndInstitution": [
+            {
+              "shortDescription": [
+                {
+                  "value": "GaBi user forum",
+                  "lang": "en"
+                },
+                {
+                  "value": "GaBi user forum",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "8f1306f0-7b83-4f36-a537-aa83f0498266",
+              "version": "39.00.000",
+              "uri": "../contacts/8f1306f0-7b83-4f36-a537-aa83f0498266.xml"
+            },
+            {
+              "shortDescription": [
+                {
+                  "value": "GaBi bug forum",
+                  "lang": "en"
+                },
+                {
+                  "value": "GaBi bug forum",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "851d996c-b88d-45ce-983a-b00ed0393ffb",
+              "version": "39.00.000",
+              "uri": "../contacts/851d996c-b88d-45ce-983a-b00ed0393ffb.xml"
+            },
+            {
+              "shortDescription": [
+                {
+                  "value": "GaBi user community",
+                  "lang": "en"
+                },
+                {
+                  "value": "GaBi user community",
+                  "lang": "de"
+                }
+              ],
+              "type": "contact data set",
+              "refObjectId": "47511c41-5096-4dcf-be4f-dbb0c1c5cffc",
+              "version": "39.00.000",
+              "uri": "../contacts/47511c41-5096-4dcf-be4f-dbb0c1c5cffc.xml"
+            }
+          ],
+          "type": "Independent external review"
+        }
+      ]
+    },
+    "complianceDeclarations": {
+      "compliance": [
+        {
+          "referenceToComplianceSystem": {
+            "shortDescription": [
+              {
+                "value": "DIN EN 15804",
+                "lang": "en"
+              },
+              {
+                "value": "DIN EN 15804",
+                "lang": "de"
+              }
+            ],
+            "type": "source data set",
+            "refObjectId": "b00f9ec0-7874-11e3-981f-0800200c9a66",
+            "version": "02.00.000",
+            "uri": "../sources/b00f9ec0-7874-11e3-981f-0800200c9a66.xml"
+          },
+          "approvalOfOverallCompliance": "Fully compliant"
+        }
+      ]
+    }
+  },
+  "administrativeInformation": {
+    "dataEntryBy": {
+      "timeStamp": 1575450396000,
+      "referenceToDataSetFormat": [
+        {
+          "shortDescription": [
+            {
+              "value": "ILCD format 1.1",
+              "lang": "en"
+            },
+            {
+              "value": "ILCD format 1.1",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "a97a0155-0234-4b87-b4ce-a45da52f2a40",
+          "version": "03.00.000",
+          "uri": "../sources/a97a0155-0234-4b87-b4ce-a45da52f2a40.xml"
+        },
+        {
+          "shortDescription": [
+            {
+              "value": "EPD Data Format Extensions",
+              "lang": "en"
+            },
+            {
+              "value": "EPD-Datenformaterweiterungen",
+              "lang": "de"
+            }
+          ],
+          "type": "source data set",
+          "refObjectId": "cba73800-7874-11e3-981f-0800200c9a66",
+          "version": "02.00.000",
+          "uri": "../sources/cba73800-7874-11e3-981f-0800200c9a66.xml"
+        }
+      ],
+      "referenceToPersonOrEntityEnteringTheData": {
+        "shortDescription": [
+          {
+            "value": "thinkstep",
+            "lang": "en"
+          },
+          {
+            "value": "thinkstep",
+            "lang": "de"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+        "version": "39.00.000",
+        "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+      }
+    },
+    "publicationAndOwnership": {
+      "dataSetVersion": "20.19.120",
+      "referenceToOwnershipOfDataSet": {
+        "shortDescription": [
+          {
+            "value": "thinkstep",
+            "lang": "en"
+          },
+          {
+            "value": "thinkstep",
+            "lang": "de"
+          }
+        ],
+        "type": "contact data set",
+        "refObjectId": "d7fa0337-f279-430d-becf-7f3111a85010",
+        "version": "39.00.000",
+        "uri": "../contacts/d7fa0337-f279-430d-becf-7f3111a85010.xml"
+      },
+      "copyright": true
+    }
+  },
+  "exchanges": {
+    "exchange": [
+      {
+        "dataSetInternalID": 106346,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Electricity",
+              "lang": "en"
+            },
+            {
+              "value": "Strom",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "890a70b7-b677-4e2a-8a1b-7d017e0a10ae",
+          "version": "39.00.000",
+          "uri": "../flows/890a70b7-b677-4e2a-8a1b-7d017e0a10ae.xml"
+        },
+        "meanAmount": 3.6,
+        "referenceFlow": true,
+        "resultingflowAmount": 3.6,
+        "flowProperties": [
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Exergy"
+              },
+              {
+                "lang": "de",
+                "value": "Exergie"
+              }
+            ],
+            "uuid": "79920f3d-77b3-4f12-8a8f-47accf832eca",
+            "meanValue": 1.0
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Net calorific value"
+              },
+              {
+                "lang": "de",
+                "value": "Unterer Heizwert"
+              }
+            ],
+            "uuid": "93a60a56-a3c8-11da-a746-0800200c9a66",
+            "referenceFlowProperty": true,
+            "meanValue": 1.0,
+            "referenceUnit": "MJ",
+            "unitGroupUUID": "93a60a57-a3c8-11da-a746-0800200c9a66"
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Price"
+              },
+              {
+                "lang": "de",
+                "value": "Preis"
+              }
+            ],
+            "uuid": "bcf81c0a-9fe9-4b88-a25b-99e0dd64ddaa",
+            "meanValue": 0.014306
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "Energy (gross calorific value)"
+              },
+              {
+                "lang": "de",
+                "value": "Energie (oberer Heizwert)"
+              }
+            ],
+            "uuid": "93a60a56-a3c8-14da-a746-0800200c9a66",
+            "meanValue": 1.0
+          },
+          {
+            "name": [
+              {
+                "lang": "en",
+                "value": "US market price 2002"
+              },
+              {
+                "lang": "de",
+                "value": "US Marktpreis 2002"
+              }
+            ],
+            "uuid": "f138e814-c15d-42b0-8cd2-bdef72e6ac59",
+            "meanValue": 0.02
+          }
+        ],
+        "typeOfFlow": "Product flow",
+        "classification": {
+          "classHierarchy": "Valuable substances / Energy carrier / Electric power",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106347,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable primary energy (PERE)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Prim\u00e4renergie als Energietr\u00e4ger (PERE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "20f32be5-0398-4288-9b6d-accddd195317",
+          "version": "39.00.000",
+          "uri": "../flows/20f32be5-0398-4288-9b6d-accddd195317.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "7.68176079211212",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106348,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Primary energy resources used as raw materials (PERM)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Prim\u00e4renergie zur stofflichen Nutzung (PERM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "fb3ec0de-548d-4508-aea5-00b73bf6f702",
+          "version": "39.00.000",
+          "uri": "../flows/fb3ec0de-548d-4508-aea5-00b73bf6f702.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106349,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of renewable primary energy resources (PERT)",
+              "lang": "en"
+            },
+            {
+              "value": "Total erneuerbare Prim\u00e4renergie (PERT)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "53f97275-fa8a-4cdd-9024-65936002acd0",
+          "version": "39.00.000",
+          "uri": "../flows/53f97275-fa8a-4cdd-9024-65936002acd0.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "7.68176079211212",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106350,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non-renewable primary energy (PENRE)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht-erneuerbare Prim\u00e4renergie als Energietr\u00e4ger (PENRE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "ac857178-2b45-46ec-892a-a9a4332f0372",
+          "version": "39.00.000",
+          "uri": "../flows/ac857178-2b45-46ec-892a-a9a4332f0372.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "3.98109978659389",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106351,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Non-renewable primary energy resources used as raw materials (PENRM)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht-erneuerbare Prim\u00e4renergie zur stofflichen Nutzung (PENRM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "1421caa0-679d-4bf4-b282-0eb850ccae27",
+          "version": "39.00.000",
+          "uri": "../flows/1421caa0-679d-4bf4-b282-0eb850ccae27.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106352,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Total use of non-renewable primary energy resources (PENRT)",
+              "lang": "en"
+            },
+            {
+              "value": "Total nicht erneuerbare Prim\u00e4renergie (PENRT)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "06159210-646b-4c8d-8583-da9b3b95a6c1",
+          "version": "39.00.000",
+          "uri": "../flows/06159210-646b-4c8d-8583-da9b3b95a6c1.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "3.98109978659389",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106353,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Input of secondary material (SM)",
+              "lang": "en"
+            },
+            {
+              "value": "Einsatz von Sekund\u00e4rstoffen (SM)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "c6a1f35f-2d09-4f54-8dfb-97e502e1ce92",
+          "version": "39.00.000",
+          "uri": "../flows/c6a1f35f-2d09-4f54-8dfb-97e502e1ce92.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106354,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of renewable secondary fuels (RSF)",
+              "lang": "en"
+            },
+            {
+              "value": "Erneuerbare Sekund\u00e4rbrennstoffe (RSF)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "64333088-a55f-4aa2-9a31-c10b07816787",
+          "version": "39.00.000",
+          "uri": "../flows/64333088-a55f-4aa2-9a31-c10b07816787.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106355,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of non renewable secondary fuels (NRSF)",
+              "lang": "en"
+            },
+            {
+              "value": "Nicht erneuerbare Sekund\u00e4rbrennstoffe (NRSF)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "89def144-d39a-4287-b86f-efde453ddcb2",
+          "version": "39.00.000",
+          "uri": "../flows/89def144-d39a-4287-b86f-efde453ddcb2.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106356,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Use of net fresh water (FW)",
+              "lang": "en"
+            },
+            {
+              "value": "Einsatz von S\u00fc\u00dfwasserressourcen (FW)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3cf952c8-f3a4-461d-8c96-96456ca62246",
+          "version": "39.00.000",
+          "uri": "../flows/3cf952c8-f3a4-461d-8c96-96456ca62246.xml"
+        },
+        "exchange direction": "INPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.00152386417893735",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "m3",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "m3",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-12da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-12da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106357,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Hazardous waste disposed (HWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Gef\u00e4hrlicher Abfall zur Deponie (HWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "430f9e0f-59b2-46a0-8e0d-55e0e84948fc",
+          "version": "39.00.000",
+          "uri": "../flows/430f9e0f-59b2-46a0-8e0d-55e0e84948fc.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "5.23523386902655E-9",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106358,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Non-hazardous waste disposed (NHWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Entsorgter nicht gef\u00e4hrlicher Abfall (NHWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "b29ef66b-e286-4afa-949f-62f1a7b4d7fa",
+          "version": "39.00.000",
+          "uri": "../flows/b29ef66b-e286-4afa-949f-62f1a7b4d7fa.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0.00565772276609629",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106359,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Radioactive waste disposed (RWD)",
+              "lang": "en"
+            },
+            {
+              "value": "Entsorgter radioaktiver Abfall (RWD)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "3449546e-52ad-4b39-b809-9fb77cea8ff6",
+          "version": "39.00.000",
+          "uri": "../flows/3449546e-52ad-4b39-b809-9fb77cea8ff6.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "8.05062194642171E-5",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106360,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Components for re-use (CRU)",
+              "lang": "en"
+            },
+            {
+              "value": "Komponenten f\u00fcr die Wiederverwendung (CRU)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "a2b32f97-3fc7-4af2-b209-525bc6426f33",
+          "version": "39.00.000",
+          "uri": "../flows/a2b32f97-3fc7-4af2-b209-525bc6426f33.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106361,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Materials for Recycling (MFR)",
+              "lang": "en"
+            },
+            {
+              "value": "Stoffe zum Recycling (MFR)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae",
+          "version": "39.00.000",
+          "uri": "../flows/d7fe48a5-4103-49c8-9aae-b0b5dfdbd6ae.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106362,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Material for Energy Recovery (MER)",
+              "lang": "en"
+            },
+            {
+              "value": "Stoffe f\u00fcr die Energier\u00fcckgewinnung (MER)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "59a9181c-3aaf-46ee-8b13-2b3723b6e447",
+          "version": "39.00.000",
+          "uri": "../flows/59a9181c-3aaf-46ee-8b13-2b3723b6e447.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a4c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a4c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106363,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported electrical energy (EEE)",
+              "lang": "en"
+            },
+            {
+              "value": "Exportierte elektrische Energie (EEE)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "4da0c987-2b76-40d6-9e9e-82a017aaaf29",
+          "version": "39.00.000",
+          "uri": "../flows/4da0c987-2b76-40d6-9e9e-82a017aaaf29.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      },
+      {
+        "dataSetInternalID": 106364,
+        "referenceToFlowDataSet": {
+          "shortDescription": [
+            {
+              "value": "Exported thermal energy (EET)",
+              "lang": "en"
+            },
+            {
+              "value": "Exportierte thermische Energie (EET)",
+              "lang": "de"
+            }
+          ],
+          "type": "flow data set",
+          "refObjectId": "98daf38a-7a79-46d3-9a37-2b7bd0955810",
+          "version": "39.00.000",
+          "uri": "../flows/98daf38a-7a79-46d3-9a37-2b7bd0955810.xml"
+        },
+        "exchange direction": "OUTPUT",
+        "other": {
+          "anies": [
+            {
+              "value": "0",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        },
+        "resolvedFlowVersion": "38.00.000",
+        "flowProperties": [],
+        "typeOfFlow": "Other flow",
+        "classification": {
+          "classHierarchy": "Quantities / Environmental quantities / EPD EN 15804 / LCI indicators",
+          "name": "GaBiCategories"
+        }
+      }
+    ]
+  },
+  "LCIAResults": {
+    "LCIAResult": [
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Global warming potential (GWP)",
+              "lang": "en"
+            },
+            {
+              "value": "Globales Erw\u00e4rmungspotenzial (GWP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "77e416eb-a363-4258-a04e-171d843a6460",
+          "version": "39.00.000",
+          "uri": "../lciamethods/77e416eb-a363-4258-a04e-171d843a6460.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.353807088823575",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg CO2 eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg CO2 \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "1ebf3012-d0db-4de2-aefd-ef30cedb0be1",
+                "version": "39.00.000",
+                "uri": "../unitgroups/1ebf3012-d0db-4de2-aefd-ef30cedb0be1.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Ozone Depletion Potential (ODP)",
+              "lang": "en"
+            },
+            {
+              "value": "Abbaupotenzial der stratosph\u00e4rischen Ozonschicht (ODP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "06dcd26f-025f-401a-a7c1-5e457eb54637",
+          "version": "39.00.000",
+          "uri": "../lciamethods/06dcd26f-025f-401a-a7c1-5e457eb54637.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "5.06893285331239E-14",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg R11 eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg R11 \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "88054749-b0a6-47ea-a82b-dc5b29326512",
+                "version": "39.00.000",
+                "uri": "../unitgroups/88054749-b0a6-47ea-a82b-dc5b29326512.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Acidification potential (AP)",
+              "lang": "en"
+            },
+            {
+              "value": "Versauerungspotential (AP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "b4274add-93b7-4905-a5e4-2e878c4e4216",
+          "version": "39.00.000",
+          "uri": "../lciamethods/b4274add-93b7-4905-a5e4-2e878c4e4216.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000519467804408524",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg SO2 eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg SO2 \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "bc50c624-a9bc-45b1-a9b0-e6b10d00476f",
+                "version": "39.00.000",
+                "uri": "../unitgroups/bc50c624-a9bc-45b1-a9b0-e6b10d00476f.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Eutrophication potential (EP)",
+              "lang": "en"
+            },
+            {
+              "value": "Eutrophierungspotential (EP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "f58827d0-b407-4ec6-be75-8b69efb98a0f",
+          "version": "39.00.000",
+          "uri": "../lciamethods/f58827d0-b407-4ec6-be75-8b69efb98a0f.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "0.000108910089954046",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Phosphate eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg Phosphat \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "67b5401d-873c-485f-bcf3-6ae83b918822",
+                "version": "39.00.000",
+                "uri": "../unitgroups/67b5401d-873c-485f-bcf3-6ae83b918822.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Photochemical Ozone Creation Potential (POCP)",
+              "lang": "en"
+            },
+            {
+              "value": "Bildungspotenzial f\u00fcr troposph\u00e4risches Ozon (POCP)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "1e84a202-dae6-42aa-9e9d-71ea48b8be00",
+          "version": "39.00.000",
+          "uri": "../lciamethods/1e84a202-dae6-42aa-9e9d-71ea48b8be00.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "4.30642253096121E-5",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Ethene eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg Ethen \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "01c26c17-9a76-406e-8295-f17b55fd909e",
+                "version": "39.00.000",
+                "uri": "../unitgroups/01c26c17-9a76-406e-8295-f17b55fd909e.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential for non fossil resources (ADPE)",
+              "lang": "en"
+            },
+            {
+              "value": "Potenzial f\u00fcr den abiotischen Abbau nicht fossiler Ressourcen (ADPE)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "f7c73bb9-ab1a-4249-9c6d-379a0de6f67e",
+          "version": "39.00.000",
+          "uri": "../lciamethods/f7c73bb9-ab1a-4249-9c6d-379a0de6f67e.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "4.34679869325044E-7",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "kg Sb eq.",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "kg Sb \u00c4quiv.",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4",
+                "version": "39.00.000",
+                "uri": "../unitgroups/54ccd2d9-a32a-4fc2-923d-f2c8c93e89d4.xml"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "referenceToLCIAMethodDataSet": {
+          "shortDescription": [
+            {
+              "value": "Abiotic depletion potential for fossil resources (ADPF)",
+              "lang": "en"
+            },
+            {
+              "value": "Potenzial f\u00fcr den abiotischen Abbau fossiler Brennstoffe (ADPF)",
+              "lang": "de"
+            }
+          ],
+          "type": "LCIA method data set",
+          "refObjectId": "804ebcdf-309d-4098-8ed8-fdaf2f389981",
+          "version": "39.00.000",
+          "uri": "../lciamethods/804ebcdf-309d-4098-8ed8-fdaf2f389981.xml"
+        },
+        "other": {
+          "anies": [
+            {
+              "value": "3.77512100093771",
+              "module": "B6"
+            },
+            {
+              "name": "referenceToUnitGroupDataSet",
+              "value": {
+                "shortDescription": [
+                  {
+                    "value": "MJ",
+                    "lang": "en"
+                  },
+                  {
+                    "value": "MJ",
+                    "lang": "de"
+                  }
+                ],
+                "type": "unit group data set",
+                "refObjectId": "93a60a57-a3c8-11da-a746-0800200c9a66",
+                "version": "03.00.000",
+                "uri": "../unitgroups/93a60a57-a3c8-11da-a746-0800200c9a66.xml"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "version": "1.1",
+  "locations": "../ILCDLocations.xml",
+  "source": "https://oekobaudat.de/OEKOBAU.DAT/resource/datastocks/cd2bda71-760b-4fcc-8a0b-3877c10000a8/processes/42c62a2d-fa52-4d3c-97aa-e766a7bbf1f6"
+}
