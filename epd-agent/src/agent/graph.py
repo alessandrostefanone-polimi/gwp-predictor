@@ -4,19 +4,20 @@ from __future__ import annotations
 
 import json
 import operator
+import os
 import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+from string import Template
 from typing import Annotated, Any
 
 from docling.document_converter import DocumentConverter
-from langchain_ollama import ChatOllama
 from langchain.messages import SystemMessage
+from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.types import Send
 from typing_extensions import NotRequired, TypedDict
-
 
 PDF_SOURCE_RE = re.compile(
     r"https?://[^\s\"'<>]+?\.pdf(?:\?[^\s\"'<>]*)?"
@@ -24,6 +25,43 @@ PDF_SOURCE_RE = re.compile(
     r"|/[^\n\r\"'<>]+?\.pdf",
     re.IGNORECASE,
 )
+PROMPT_DIR_ENV_VAR = "EPD_AGENT_PROMPTS_DIR"
+PROMPTS_ROOT = Path(__file__).resolve().parents[2] / "prompts"
+
+
+def _prompt_dirs() -> list[Path]:
+    """Return prompt directories in override order."""
+    prompt_dirs = []
+    configured_dir = os.getenv(PROMPT_DIR_ENV_VAR)
+    if configured_dir:
+        prompt_dirs.append(Path(configured_dir))
+
+    prompt_dirs.extend(
+        [
+            Path.cwd() / "prompts",
+            Path.cwd() / "epd-agent" / "prompts",
+            PROMPTS_ROOT,
+        ]
+    )
+    return prompt_dirs
+
+
+def _load_prompt(filename: str) -> Template:
+    """Load one markdown prompt template."""
+    for prompt_dir in _prompt_dirs():
+        prompt_path = prompt_dir / filename
+        if prompt_path.exists():
+            return Template(prompt_path.read_text(encoding="utf-8"))
+
+    searched_paths = ", ".join(str(prompt_dir / filename) for prompt_dir in _prompt_dirs())
+    raise FileNotFoundError(f"Prompt file not found: {filename}. Searched: {searched_paths}")
+
+
+def _render_prompt(filename: str, **values: Any) -> str:
+    """Render a markdown prompt template with runtime values."""
+    return _load_prompt(filename).safe_substitute(
+        {key: str(value) for key, value in values.items()}
+    )
 
 
 class Context(TypedDict):
@@ -299,19 +337,10 @@ def plan_table_work(state: State) -> dict:
     planner_response = model.invoke(
         [
             SystemMessage(
-                content=(
-                    "You are an orchestration agent for Environmental Product "
-                    "Declaration PDF analysis. Classify every table and create one "
-                    "worker job per table. Return only JSON with this shape:\n"
-                    '{"jobs":[{"table_id":"table_1","classification":"string",'
-                    '"goal":"string","expected_fields":["string"],'
-                    '"compliance_checks":["string"]}]}\n\n'
-                    "Use classifications such as product_info, declared_unit, "
-                    "lca_results, modules, scenarios, verification, composition, "
-                    "technical_data, or unknown.\n\n"
-                    f"Document source: {state['document_source']}\n"
-                    "Tables exported from doc.tables:\n"
-                    f"{json.dumps(table_catalog, ensure_ascii=False)}"
+                content=_render_prompt(
+                    "table_planner.md",
+                    document_source=state["document_source"],
+                    table_catalog_json=json.dumps(table_catalog, ensure_ascii=False),
                 )
             )
         ]
@@ -418,16 +447,13 @@ def process_table(state: WorkerState) -> dict:
     worker_response = worker_model.invoke(
         [
             SystemMessage(
-                content=(
-                    "You are a table extraction worker for EPD documents. Extract "
-                    "structured data from exactly one table and assess compliance "
-                    "using the provided checks. Return only JSON with this shape:\n"
-                    '{"table_id":"string","classification":"string",'
-                    '"extracted_data":{},"compliance":{"status":"pass|fail|'
-                    'needs_review","findings":["string"]},"notes":["string"]}\n\n'
-                    f"{database_instruction}\n\n"
-                    f"Compliance database result:\n{json.dumps(database_result, ensure_ascii=False)}\n\n"
-                    f"Worker job:\n{json.dumps(table_job, ensure_ascii=False)}"
+                content=_render_prompt(
+                    "table_worker.md",
+                    database_instruction=database_instruction,
+                    compliance_database_result_json=json.dumps(
+                        database_result, ensure_ascii=False
+                    ),
+                    table_job_json=json.dumps(table_job, ensure_ascii=False),
                 )
             )
         ]
@@ -462,17 +488,13 @@ def llm_call(state: State) -> dict:
             model.invoke(
                 [
                     SystemMessage(
-                        content=(
-                            "You are a helpful assistant that analyzes EPD PDF "
-                            "documents. The document has already been ingested with "
-                            "Docling and its tables have been processed by parallel "
-                            "workers. Describe the document and summarize the table "
-                            "extraction/compliance findings. Use only the converted "
-                            "markdown and worker results below.\n\n"
-                            f"Document source: {state['document_source']}\n\n"
-                            "Worker table results:\n"
-                            f"{json.dumps(table_results, ensure_ascii=False)}\n\n"
-                            f"Converted document markdown:\n{state['document_markdown']}"
+                        content=_render_prompt(
+                            "final_response.md",
+                            document_source=state["document_source"],
+                            table_results_json=json.dumps(
+                                table_results, ensure_ascii=False
+                            ),
+                            document_markdown=state["document_markdown"],
                         )
                     )
                 ]
