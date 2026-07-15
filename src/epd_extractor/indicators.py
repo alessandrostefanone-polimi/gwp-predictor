@@ -1,0 +1,117 @@
+"""Versioned ILCD+EPD indicator registry and label matching."""
+
+import csv
+import re
+from importlib.resources import files
+
+from .models import IndicatorDefinition
+from .normalization import normalized_key, normalize_text
+
+PROFILE_FILES = {
+    "en15804-a1": "en15804_a1.csv",
+    "en15804-a2-ef30": "en15804_a2_ef30.csv",
+    "en15804-a2-ef31": "en15804_a2_ef31.csv",
+}
+COMMON_FILE = "common_indicators.csv"
+
+ALIASES: dict[str, tuple[str, ...]] = {
+    "GWP": ("GWP total", "Global warming potential"),
+    "GWP-total": ("GWP total", "GWPtotal", "Global warming potential total"),
+    "GWP-fossil": ("GWP fossil", "GWPfossil"),
+    "GWP-biogenic": ("GWP biogenic", "GWPbiogenic"),
+    "GWP-luluc": ("GWP luluc", "GWPluluc"),
+    "EP-freshwater": ("EP freshwater", "EP fresh water", "EP-fw"),
+    "EP-marine": ("EP marine",),
+    "EP-terrestrial": ("EP terrestrial",),
+    "ETP-fw": ("ETP freshwater", "ETPfw"),
+    "HTP-c": ("HTP cancer", "HTPc"),
+    "HTP-nc": ("HTP non cancer", "HTPnc"),
+    "ADPE": ("ADP elements", "ADP mineral metals", "ADP-mineral&metals", "ADPM"),
+    "ADPF": ("ADP fossil", "ADP-fossil"),
+    "SQP": ("SOP", "Soil quality potential"),
+    "FW": ("Use of net fresh water",),
+}
+
+
+class IndicatorRegistry:
+    """Canonical definitions and conservative aliases for one profile."""
+
+    def __init__(self, profile: str):
+        if profile not in PROFILE_FILES:
+            raise ValueError(f"Unsupported indicator profile: {profile}")
+        self.profile = profile
+        self.definitions = self._load(COMMON_FILE) + self._load(PROFILE_FILES[profile])
+        self._keys: dict[str, IndicatorDefinition] = {}
+        for definition in self.definitions:
+            candidates = [definition.code, definition.name, *ALIASES.get(definition.code, ())]
+            for candidate in candidates:
+                self._keys[normalized_key(candidate)] = definition
+
+    def _load(self, filename: str) -> list[IndicatorDefinition]:
+        resource = files("epd_extractor.data").joinpath(filename)
+        with resource.open("r", encoding="utf-8", newline="") as stream:
+            rows = csv.DictReader(stream)
+            return [
+                IndicatorDefinition(
+                    code=row["code"],
+                    uuid=row["uuid"],
+                    version=row["version"] or None,
+                    name=row["name"],
+                    unit=row["unit"],
+                    unit_group_uuid=row["unit_group_uuid"],
+                    profile=self.profile,
+                )
+                for row in rows
+                if row.get("code")
+            ]
+
+    def match(self, value: object) -> IndicatorDefinition | None:
+        """Match a complete table cell to one catalog indicator."""
+
+        text = normalize_text(value).strip("* .:;")
+        key = normalized_key(text)
+        if key in self._keys:
+            return self._keys[key]
+        # Docling occasionally merges a short indicator header with its unit,
+        # for example "SM kg" or "RSF MJ net calorific value".
+        for definition in self.definitions:
+            code_key = normalized_key(definition.code)
+            unit_key = normalized_key(definition.unit).replace("eqv", "eq")
+            suffix = key[len(code_key) :] if key.startswith(code_key) else ""
+            if suffix and (unit_key in suffix or suffix.startswith(unit_key[:2])):
+                return definition
+        parenthetical = re.findall(r"\(([^()]*)\)", text)
+        if parenthetical:
+            match = self._keys.get(normalized_key(parenthetical[-1]))
+            if match:
+                return match
+        return None
+
+    def count_matches(self, text: str) -> int:
+        """Count distinct catalog codes present in page text."""
+
+        compact = normalized_key(text)
+        return len(
+            {
+                definition.code
+                for definition in self.definitions
+                if len(normalized_key(definition.code)) >= 3
+                and normalized_key(definition.code) in compact
+            }
+        )
+
+
+def detect_profile(text: str) -> tuple[str, list[str]]:
+    """Detect A1 versus A2; explain the unavoidable EF-version ambiguity."""
+
+    key = normalized_key(text)
+    a2_markers = ("gwptotal", "gwpfossil", "gwpbiogenic", "gwpluluc", "epmarine", "wdp")
+    if any(marker in key for marker in a2_markers):
+        return (
+            "en15804-a2-ef30",
+            [
+                "Detected EN 15804+A2 indicators. PDF labels do not reliably distinguish "
+                "EF 3.0 from EF 3.1; auto mode uses EF 3.0. Use --profile to override it."
+            ],
+        )
+    return "en15804-a1", []
