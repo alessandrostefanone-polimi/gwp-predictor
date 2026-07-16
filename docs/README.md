@@ -55,6 +55,20 @@ python -m pytest -m pdf -q
 
 Production code lives under `src/epd_extractor`; notebooks are examples and experiments.
 
+## Automated evaluation
+
+The repository also contains `epd-benchmark`, a resumable evaluator that downloads paired digital
+records and official source PDFs, runs `epd-extractor`, compares every indicator/module using
+configurable numeric tolerances, and generates aggregate and record-level HTML diffs.
+
+```powershell
+epd-benchmark run --source epditaly --limit 10 --workspace benchmark-data
+```
+
+The initial adapter uses only EPD Italy's public soda4LCA endpoint and official PDF links. Source
+artifacts remain local and are excluded from Git. See [BENCHMARKING.md](BENCHMARKING.md) for legal
+use, tolerance semantics, report outputs, and guidance for scaling the experiment.
+
 ## Indicator data source
 
 The packaged catalogs are derived from the Apache-2.0 licensed

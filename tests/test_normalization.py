@@ -11,7 +11,8 @@ def test_number_and_status_parsing():
 def test_module_and_unit_normalization():
     assert normalize_module("A1-3") == "A1-A3"
     assert normalize_module("A1 - A3") == "A1-A3"
+    assert normalize_module("Tot. A1 - A3") == "A1-A3"
+    assert normalize_module("Total A1-A3") == "A1-A3"
     assert normalize_module("C4") == "C4"
     assert units_compatible("kg CO₂ eq.", "kg CO2 eqv.")
     assert units_compatible("kg (PO4)3- eq", "kg P eqv.")
-

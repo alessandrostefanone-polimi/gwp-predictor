@@ -41,6 +41,7 @@ class ModuleValue(BaseModel):
     module: str
     scenario: str | None = None
     group: str | None = None
+    product: str | None = None
     value: float | None = None
     status: ValueStatus = "value"
     raw_value: str | None = None
@@ -52,10 +53,11 @@ class IndicatorResult(BaseModel):
     indicator: IndicatorDefinition
     raw_label: str
     raw_unit: str | None = None
+    product: str | None = None
     values: list[ModuleValue] = Field(default_factory=list)
     page_no: int
     table_index: int | None = None
-    orientation: Literal["row", "column", "page_text"]
+    orientation: Literal["row", "column", "page_text", "split_table_ocr"]
     source: Literal["table", "page_text"]
     confidence: float = Field(ge=0, le=1)
 
@@ -78,4 +80,3 @@ class DocumentExtraction(BaseModel):
     results: list[IndicatorResult] = Field(default_factory=list)
     unmatched_indicators: list[UnmatchedIndicator] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
-

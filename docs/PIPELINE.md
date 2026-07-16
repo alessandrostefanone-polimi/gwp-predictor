@@ -94,3 +94,11 @@ Current limitations:
 - Non-canonical combined indicators such as `EE` are not silently mapped to `EEE` or `EET`.
 - `ocr=auto` favors the PDF text layer; use `--ocr on` for scans.
 - The fallback rejects uncertain layouts rather than guessing associations.
+
+## Evaluation pipeline
+
+`epd_benchmark` is deliberately separate from extraction so database normalization cannot alter
+PDF results. It acquires official JSON/PDF pairs into a hashed local cache, normalizes digital
+values to the extractor's indicator catalog, performs tolerance-aware cell comparisons, and emits
+machine-readable results plus filterable HTML diffs. The complete workflow and interpretation
+guidance are documented in [BENCHMARKING.md](BENCHMARKING.md).

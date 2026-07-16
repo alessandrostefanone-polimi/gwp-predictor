@@ -1,0 +1,772 @@
+"""Machine-readable and human-readable benchmark reports."""
+
+import csv
+import hashlib
+import html
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from epd_benchmark.comparison import ERROR_STATUSES, NON_DENOMINATOR_STATUSES
+from epd_benchmark.models import EvaluationRun, RecordEvaluation
+
+PASS_STATUSES = {"match_exact", "match_within_tolerance", "match_status"}
+NON_ERROR_STATUSES = PASS_STATUSES | NON_DENOMINATOR_STATUSES
+
+REVIEW_VERDICTS = (
+    ("", "Unreviewed"),
+    ("correct_extraction", "Correct extraction"),
+    ("extraction_error", "Extraction error"),
+    ("source_discrepancy", "PDF/database discrepancy"),
+    ("ground_truth_issue", "Ground-truth issue"),
+    ("benchmark_issue", "Benchmark/alignment issue"),
+    ("not_comparable", "Not comparable"),
+    ("uncertain", "Uncertain / needs review"),
+)
+
+REVIEW_REASONS = (
+    ("", "No reason selected"),
+    ("ocr_transcription", "OCR or numeric transcription"),
+    ("indicator_mapping", "Indicator mapping"),
+    ("module_mapping", "Module or aggregation mapping"),
+    ("product_alignment", "Product alignment"),
+    ("table_structure", "Table structure/orientation"),
+    ("missing_in_pdf", "Indicator/value absent from PDF"),
+    ("extra_pdf_cell", "Extra or undeclared PDF cell"),
+    ("pdf_database_value", "PDF/database value disagreement"),
+    ("version_profile", "Version or profile mismatch"),
+    ("ground_truth_normalization", "Ground-truth normalization"),
+    ("tolerance_policy", "Tolerance policy"),
+    ("other", "Other"),
+)
+
+
+def summarize(run: EvaluationRun) -> dict:
+    """Calculate explicit document-, record-, and cell-level denominators."""
+
+    evaluated = [record for record in run.records if record.status == "evaluated"]
+    expected_diffs = [
+        diff
+        for record in evaluated
+        for diff in record.diffs
+        if diff.expected_status is not None and diff.status not in NON_DENOMINATOR_STATUSES
+    ]
+    all_diffs = [diff for record in evaluated for diff in record.diffs]
+    status_counts = Counter(diff.status for diff in all_diffs)
+    accepted = sum(diff.status in PASS_STATUSES for diff in expected_diffs)
+    expected_count = len(expected_diffs)
+    errors = sum(diff.status in ERROR_STATUSES for diff in all_diffs)
+    return {
+        "run_id": run.run_id,
+        "source": evaluated[0].record.source if evaluated else None,
+        "documents_total": len(run.records),
+        "documents_evaluated": len(evaluated),
+        "documents_extraction_failed": sum(
+            record.status == "extraction_failed" for record in run.records
+        ),
+        "documents_alignment_failed": sum(
+            record.status == "alignment_failed" for record in run.records
+        ),
+        "documents_source_or_normalization_failed": sum(
+            record.status == "normalization_failed" for record in run.records
+        ),
+        "records_with_errors": sum(record.error_count > 0 for record in evaluated),
+        "records_with_ambiguities": sum(record.ambiguous_count > 0 for record in evaluated),
+        "expected_cells": expected_count,
+        "accepted_expected_cells": accepted,
+        "expected_cell_accuracy": accepted / expected_count if expected_count else None,
+        "reported_error_diffs": errors,
+        "unexpected_extractions": status_counts.get("unexpected_extraction", 0),
+        "cells_represented_by_aggregate": status_counts.get(
+            "represented_by_aggregate", 0
+        ),
+        "status_counts": dict(sorted(status_counts.items())),
+        "tolerance": run.tolerance.model_dump(mode="json"),
+    }
+
+
+def _display(value: object) -> str:
+    return "—" if value is None else str(value)
+
+
+def _value_or_status(value: object, status: object) -> object:
+    return value if value is not None else status
+
+
+def _record_html(record: RecordEvaluation) -> str:
+    rows = []
+    for diff in record.diffs:
+        css_class = "pass" if diff.status in NON_ERROR_STATUSES else "error"
+        if diff.alignment_ambiguous:
+            css_class += " ambiguous"
+        location = f"page {diff.page_no or '—'}, table {_display(diff.table_index)}"
+        rows.append(
+            "<tr class='{css}' data-status='{status}'>"
+            "<td>{indicator}</td><td>{module}</td><td>{scenario}</td><td>{product}</td>"
+            "<td>{expected}</td><td>{extracted}</td><td>{delta}</td>"
+            "<td><code>{status}</code>{ambiguous}</td><td>{location}</td><td>{basis}</td>"
+            "<td>{message}</td></tr>".format(
+                css=css_class,
+                status=html.escape(diff.status),
+                indicator=html.escape(diff.indicator_code),
+                module=html.escape(diff.module),
+                scenario=html.escape(_display(diff.scenario)),
+                product=html.escape(_display(diff.product)),
+                expected=html.escape(
+                    _display(_value_or_status(diff.expected_value, diff.expected_status))
+                ),
+                extracted=html.escape(
+                    _display(_value_or_status(diff.extracted_value, diff.extracted_status))
+                ),
+                delta=html.escape(_display(diff.absolute_error)),
+                ambiguous=(
+                    f" <span title='Candidates: {diff.candidate_count}'>ambiguous</span>"
+                    if diff.alignment_ambiguous
+                    else ""
+                ),
+                basis=html.escape(_display(diff.comparison_basis)),
+                location=html.escape(location),
+                message=html.escape(diff.message or ""),
+            )
+        )
+    source_link = html.escape(record.record.dataset_url, quote=True)
+    pdf_link = html.escape(record.record.pdf_url or "", quote=True)
+    warning_list = "".join(f"<li>{html.escape(warning)}</li>" for warning in record.warnings)
+    warning_details = (
+        "<details><summary>Normalization/extraction warnings "
+        f"({len(record.warnings)})</summary><ul>{warning_list}</ul></details>"
+        if record.warnings
+        else ""
+    )
+    status_options = "".join(
+        f"<option>{html.escape(status)}</option>"
+        for status in sorted({diff.status for diff in record.diffs})
+    )
+    return _page(
+        f"EPD diff — {record.record.name}",
+        f"""
+<p><a href="../report.html">← Aggregate report</a></p>
+<h1>{html.escape(record.record.name)}</h1>
+<p><strong>Record:</strong> {html.escape(record.record.record_id)} ·
+<strong>Version:</strong> {html.escape(_display(record.record.version))} ·
+<strong>Profile:</strong> {html.escape(record.record.profile)}</p>
+<p><a href="{source_link}">Digital source record</a>
+{f' · <a href="{pdf_link}">Official source PDF</a>' if pdf_link else ''}</p>
+<p><strong>Errors:</strong> {record.error_count} ·
+<strong>Ambiguous alignments:</strong> {record.ambiguous_count} ·
+<strong>Expected cells:</strong> {record.expected_count}</p>
+{warning_details}
+<label>Status <select id="status-filter"><option value="">all</option>
+{status_options}
+</select></label>
+<label> Search <input id="search" type="search" placeholder="indicator, module, message"></label>
+<table id="diff-table"><thead><tr><th>Indicator</th><th>Module</th><th>Scenario</th><th>Product</th>
+<th>Database</th><th>Extracted</th><th>|Δ|</th><th>Result</th><th>Location</th>
+<th>Basis</th><th>Explanation</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<script>
+const statusFilter = document.getElementById('status-filter');
+const search = document.getElementById('search');
+function filterRows() {{
+  const status = statusFilter.value;
+  const query = search.value.toLowerCase();
+  for (const row of document.querySelectorAll('#diff-table tbody tr')) {{
+    row.hidden = (status && row.dataset.status !== status) ||
+                 (query && !row.textContent.toLowerCase().includes(query));
+  }}
+}}
+statusFilter.addEventListener('change', filterRows);
+search.addEventListener('input', filterRows);
+</script>
+""",
+    )
+
+
+def _review_key(record_id: str, payload: dict[str, object]) -> str:
+    identity = json.dumps(
+        {"record_id": record_id, **payload},
+        ensure_ascii=False,
+        sort_keys=True,
+        default=str,
+    )
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:20]
+
+
+def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[str]]:
+    rows: list[str] = []
+    records: list[tuple[str, str]] = []
+    statuses: set[str] = set()
+    for record in run.records:
+        record_id = record.record.record_id
+        record_name = record.record.name
+        records.append((record_id, record_name))
+        key_occurrences: Counter[str] = Counter()
+        source_link = html.escape(record.record.dataset_url, quote=True)
+        pdf_link = html.escape(record.record.pdf_url or "", quote=True)
+        diffs = record.diffs or [None]
+        for diff in diffs:
+            if diff is None:
+                indicator = module = scenario = product = expected = extracted = ""
+                status = record.status
+                location = "record level"
+                message = record.error or "Record was not evaluated at cell level."
+                has_expected = has_extraction = False
+                key_payload: dict[str, object] = {"record_status": record.status}
+            else:
+                indicator = diff.indicator_code
+                module = diff.module
+                scenario = _display(diff.scenario)
+                product = _display(diff.product)
+                expected = _display(
+                    _value_or_status(diff.expected_value, diff.expected_status)
+                )
+                extracted = _display(
+                    _value_or_status(diff.extracted_value, diff.extracted_status)
+                )
+                status = diff.status
+                location = f"page {_display(diff.page_no)}, table {_display(diff.table_index)}"
+                message = diff.message or ""
+                has_expected = diff.expected_status is not None
+                has_extraction = diff.extracted_status is not None
+                key_payload = {
+                    "indicator": indicator,
+                    "module": module,
+                    "scenario": diff.scenario,
+                    "product": diff.product,
+                    "expected_raw": diff.expected_raw,
+                    "extracted_raw": diff.extracted_raw,
+                    "page": diff.page_no,
+                    "table": diff.table_index,
+                    "basis": diff.comparison_basis,
+                }
+            statuses.add(status)
+            base_review_key = _review_key(record_id, key_payload)
+            occurrence = key_occurrences[base_review_key]
+            key_occurrences[base_review_key] += 1
+            review_key = (
+                base_review_key
+                if occurrence == 0
+                else _review_key(record_id, {**key_payload, "occurrence": occurrence})
+            )
+            search = " ".join(
+                (
+                    record_name,
+                    indicator,
+                    module,
+                    scenario,
+                    product,
+                    expected,
+                    extracted,
+                    status,
+                    location,
+                    message,
+                )
+            ).casefold()
+            record_links = (
+                f"<a href='records/{html.escape(record_id)}.html'>{html.escape(record_name)}</a>"
+                f"<br><a href='{source_link}' target='_blank' rel='noopener'>DB</a>"
+                + (
+                    f" · <a href='{pdf_link}' target='_blank' rel='noopener'>PDF</a>"
+                    if pdf_link
+                    else ""
+                )
+            )
+            rows.append(
+                "<tr class='review-row' "
+                f"data-review-key='{review_key}' "
+                f"data-record-id='{html.escape(record_id, quote=True)}' "
+                f"data-record-name='{html.escape(record_name, quote=True)}' "
+                f"data-indicator='{html.escape(indicator, quote=True)}' "
+                f"data-module='{html.escape(module, quote=True)}' "
+                f"data-scenario='{html.escape(scenario, quote=True)}' "
+                f"data-product='{html.escape(product, quote=True)}' "
+                f"data-status='{html.escape(status, quote=True)}' "
+                f"data-expected='{html.escape(expected, quote=True)}' "
+                f"data-extracted='{html.escape(extracted, quote=True)}' "
+                f"data-location='{html.escape(location, quote=True)}' "
+                f"data-message='{html.escape(message, quote=True)}' "
+                f"data-has-expected='{int(has_expected)}' "
+                f"data-has-extraction='{int(has_extraction)}' "
+                f"data-search='{html.escape(search, quote=True)}'>"
+                f"<td>{record_links}</td><td>{html.escape(indicator or '—')}</td>"
+                f"<td>{html.escape(module or '—')}</td>"
+                f"<td>{html.escape(scenario)}<br><small>{html.escape(product)}</small></td>"
+                f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}</td>"
+                f"<td><code>{html.escape(status)}</code><br><small>{html.escape(message)}</small></td>"
+                f"<td>{html.escape(location)}</td>"
+                "<td><select class='review-verdict' aria-label='Human verdict'></select></td>"
+                "<td><select class='review-reason' aria-label='Error type'></select></td>"
+                "<td><input class='review-note' type='text' aria-label='Review note' "
+                "placeholder='Optional note'></td></tr>"
+            )
+    return "".join(rows), list(dict.fromkeys(records)), sorted(statuses)
+
+
+def _human_review_html(run: EvaluationRun) -> str:
+    rows, records, statuses = _review_rows(run)
+    record_options = "".join(
+        f"<option value='{html.escape(record_id, quote=True)}'>"
+        f"{html.escape(record_name)} ({html.escape(record_id[:8])})</option>"
+        for record_id, record_name in records
+    )
+    status_options = "".join(
+        f"<option value='{html.escape(status, quote=True)}'>{html.escape(status)}</option>"
+        for status in statuses
+    )
+    template = r"""
+<section id="human-review">
+<h2>Human review and adjudicated metrics</h2>
+<p>Labels are stored in this browser for this run. Export the review JSON regularly; importing it
+restores labels on another browser or regenerated copy of the same run. Raw benchmark results are
+never modified by these annotations.</p>
+<div id="review-metrics" class="review-metrics">
+  <div class="metric"><strong id="metric-reviewed">0</strong><br>reviewed rows</div>
+  <div class="metric"><strong id="metric-remaining">0</strong><br>unreviewed rows</div>
+  <div class="metric"><strong id="metric-comparable">0</strong><br>adjudicated expected cells</div>
+  <div class="metric"><strong id="metric-correct">0</strong><br>correct expected cells</div>
+  <div class="metric"><strong id="metric-errors">0</strong><br>extraction errors</div>
+  <div class="metric"><strong id="metric-accuracy">—</strong><br>human expected-cell accuracy</div>
+  <div class="metric"><strong id="metric-false-positive">0</strong><br>false-positive extras</div>
+  <div class="metric"><strong id="metric-excluded">0</strong><br>excluded/non-comparable</div>
+  <div class="metric"><strong id="metric-uncertain">0</strong><br>uncertain rows</div>
+</div>
+<div class="review-toolbar">
+  <label>Reviewer <input id="reviewer-name" type="text" placeholder="Name or initials"></label>
+  <label>Record <select id="review-record-filter"><option value="">all</option>__RECORD_OPTIONS__</select></label>
+  <label>Automated result <select id="review-status-filter"><option value="">all</option>__STATUS_OPTIONS__</select></label>
+  <label>Human verdict <select id="review-verdict-filter"></select></label>
+  <label>Error type <select id="review-reason-filter"></select></label>
+  <label>Review state <select id="review-state-filter">
+    <option value="">all</option><option value="unreviewed">unreviewed</option>
+    <option value="reviewed">reviewed</option></select></label>
+  <label>Search <input id="review-search" type="search" placeholder="record, indicator, value, message"></label>
+</div>
+<div class="review-toolbar bulk-toolbar">
+  <strong>Bulk-label visible rows:</strong>
+  <select id="bulk-verdict"></select><select id="bulk-reason"></select>
+  <button id="bulk-apply" type="button">Apply to visible rows</button>
+  <span id="visible-count"></span>
+</div>
+<div class="review-toolbar">
+  <button id="export-review-json" type="button">Export review JSON</button>
+  <button id="export-review-csv" type="button">Export reviewed CSV</button>
+  <button id="import-review" type="button">Import review JSON</button>
+  <input id="import-review-file" type="file" accept="application/json,.json" hidden>
+  <button id="clear-review" type="button">Clear this run's labels</button>
+</div>
+<div class="review-table-wrap"><table id="review-table"><thead><tr>
+<th>Record/source</th><th>Indicator</th><th>Module</th><th>Scenario/product</th>
+<th>Database</th><th>Extracted</th><th>Automated result</th><th>Location</th>
+<th>Human verdict</th><th>Error type</th><th>Note</th>
+</tr></thead><tbody>__REVIEW_ROWS__</tbody></table></div>
+</section>
+<script>
+(() => {
+  const RUN_ID = __RUN_ID__;
+  const STORAGE_KEY = `epd-human-review:${RUN_ID}:v1`;
+  const VERDICTS = __VERDICTS__;
+  const REASONS = __REASONS__;
+  const rows = Array.from(document.querySelectorAll('#review-table .review-row'));
+  const exclusionVerdicts = new Set([
+    'source_discrepancy', 'ground_truth_issue', 'benchmark_issue', 'not_comparable'
+  ]);
+  let state = {schema_version: '1', run_id: RUN_ID, reviewer: '', annotations: {}};
+
+  function addOptions(select, options, leading) {
+    select.replaceChildren();
+    if (leading) select.add(new Option(leading[1], leading[0]));
+    for (const [value, label] of options) select.add(new Option(label, value));
+  }
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && saved.run_id === RUN_ID && saved.annotations) state = saved;
+    } catch (error) { console.warn('Could not load human review state', error); }
+  }
+  function persist() {
+    state.reviewer = document.getElementById('reviewer-name').value.trim();
+    state.updated_at = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function applyAnnotation(row) {
+    const annotation = state.annotations[row.dataset.reviewKey] || {};
+    row.querySelector('.review-verdict').value = annotation.verdict || '';
+    row.querySelector('.review-reason').value = annotation.reason || '';
+    row.querySelector('.review-note').value = annotation.note || '';
+    row.dataset.verdict = annotation.verdict || '';
+    row.dataset.reason = annotation.reason || '';
+  }
+  function updateAnnotation(row, refresh = true) {
+    const annotation = {
+      verdict: row.querySelector('.review-verdict').value,
+      reason: row.querySelector('.review-reason').value,
+      note: row.querySelector('.review-note').value.trim(),
+      reviewed_at: new Date().toISOString()
+    };
+    if (annotation.verdict || annotation.reason || annotation.note) {
+      state.annotations[row.dataset.reviewKey] = annotation;
+    } else {
+      delete state.annotations[row.dataset.reviewKey];
+    }
+    applyAnnotation(row);
+    if (refresh) {
+      persist();
+      filterRows();
+      updateMetrics();
+    }
+  }
+  function calculateMetrics() {
+    let reviewed = 0, comparable = 0, correct = 0, errors = 0;
+    let falsePositive = 0, excluded = 0, uncertain = 0;
+    for (const row of rows) {
+      const verdict = row.dataset.verdict || '';
+      if (!verdict) continue;
+      reviewed += 1;
+      const hasExpected = row.dataset.hasExpected === '1';
+      const hasExtraction = row.dataset.hasExtraction === '1';
+      if (hasExpected && (verdict === 'correct_extraction' || verdict === 'extraction_error')) {
+        comparable += 1;
+        if (verdict === 'correct_extraction') correct += 1;
+        else errors += 1;
+      }
+      if (!hasExpected && hasExtraction && verdict === 'extraction_error') falsePositive += 1;
+      if (exclusionVerdicts.has(verdict)) excluded += 1;
+      if (verdict === 'uncertain') uncertain += 1;
+    }
+    return {
+      reviewed, remaining: rows.length - reviewed, comparable, correct, errors,
+      accuracy: comparable ? correct / comparable : null,
+      false_positive_extras: falsePositive, excluded, uncertain
+    };
+  }
+  function updateMetrics() {
+    const metrics = calculateMetrics();
+    document.getElementById('metric-reviewed').textContent = metrics.reviewed;
+    document.getElementById('metric-remaining').textContent = metrics.remaining;
+    document.getElementById('metric-comparable').textContent = metrics.comparable;
+    document.getElementById('metric-correct').textContent = metrics.correct;
+    document.getElementById('metric-errors').textContent = metrics.errors;
+    document.getElementById('metric-accuracy').textContent =
+      metrics.accuracy === null ? '—' : `${(metrics.accuracy * 100).toFixed(2)}%`;
+    document.getElementById('metric-false-positive').textContent = metrics.false_positive_extras;
+    document.getElementById('metric-excluded').textContent = metrics.excluded;
+    document.getElementById('metric-uncertain').textContent = metrics.uncertain;
+  }
+  function filterRows() {
+    const record = document.getElementById('review-record-filter').value;
+    const status = document.getElementById('review-status-filter').value;
+    const verdict = document.getElementById('review-verdict-filter').value;
+    const reason = document.getElementById('review-reason-filter').value;
+    const reviewState = document.getElementById('review-state-filter').value;
+    const query = document.getElementById('review-search').value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      const isReviewed = Boolean(row.dataset.verdict);
+      row.hidden = Boolean(
+        (record && row.dataset.recordId !== record) ||
+        (status && row.dataset.status !== status) ||
+        (verdict && row.dataset.verdict !== verdict) ||
+        (reason && row.dataset.reason !== reason) ||
+        (reviewState === 'reviewed' && !isReviewed) ||
+        (reviewState === 'unreviewed' && isReviewed) ||
+        (query && !row.dataset.search.includes(query))
+      );
+      if (!row.hidden) visible += 1;
+    }
+    document.getElementById('visible-count').textContent = `${visible} visible rows`;
+  }
+  function cellData(row) {
+    const annotation = state.annotations[row.dataset.reviewKey] || {};
+    return {
+      review_key: row.dataset.reviewKey,
+      record_id: row.dataset.recordId,
+      record_name: row.dataset.recordName,
+      indicator: row.dataset.indicator,
+      module: row.dataset.module,
+      scenario: row.dataset.scenario,
+      product: row.dataset.product,
+      automated_status: row.dataset.status,
+      expected: row.dataset.expected,
+      extracted: row.dataset.extracted,
+      location: row.dataset.location,
+      automated_message: row.dataset.message,
+      has_expected: row.dataset.hasExpected === '1',
+      has_extraction: row.dataset.hasExtraction === '1',
+      reviewer: state.reviewer || '',
+      verdict: annotation.verdict || '',
+      reason: annotation.reason || '',
+      note: annotation.note || '',
+      reviewed_at: annotation.reviewed_at || ''
+    };
+  }
+  function download(filename, contents, type) {
+    const url = URL.createObjectURL(new Blob([contents], {type}));
+    const link = Object.assign(document.createElement('a'), {href: url, download: filename});
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function exportJson() {
+    persist();
+    const reviewedCells = rows.map(cellData).filter(cell => cell.verdict || cell.reason || cell.note);
+    const payload = {
+      schema_version: '1', run_id: RUN_ID, reviewer: state.reviewer || '',
+      exported_at: new Date().toISOString(), metrics: calculateMetrics(),
+      annotations: state.annotations, reviewed_cells: reviewedCells
+    };
+    download(`${RUN_ID}-human-review.json`, JSON.stringify(payload, null, 2), 'application/json');
+  }
+  function csvValue(value) { return `"${String(value ?? '').replaceAll('"', '""')}"`; }
+  function exportCsv() {
+    const cells = rows.map(cellData).filter(cell => cell.verdict || cell.reason || cell.note);
+    const fields = [
+      'review_key','record_id','record_name','indicator','module','scenario','product',
+      'automated_status','expected','extracted','location','reviewer','verdict','reason','note',
+      'reviewed_at'
+    ];
+    const lines = [fields.map(csvValue).join(',')];
+    for (const cell of cells) lines.push(fields.map(field => csvValue(cell[field])).join(','));
+    download(`${RUN_ID}-human-review.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+  }
+
+  loadState();
+  document.getElementById('reviewer-name').value = state.reviewer || '';
+  for (const row of rows) {
+    addOptions(row.querySelector('.review-verdict'), VERDICTS);
+    addOptions(row.querySelector('.review-reason'), REASONS);
+    applyAnnotation(row);
+    row.querySelectorAll('select,input').forEach(control => {
+      control.addEventListener('change', () => updateAnnotation(row));
+    });
+  }
+  addOptions(document.getElementById('review-verdict-filter'), VERDICTS.slice(1), ['', 'all']);
+  addOptions(document.getElementById('review-reason-filter'), REASONS.slice(1), ['', 'all']);
+  addOptions(document.getElementById('bulk-verdict'), VERDICTS, ['__keep__', 'keep verdict']);
+  addOptions(document.getElementById('bulk-reason'), REASONS, ['__keep__', 'keep error type']);
+  document.querySelectorAll('#human-review input:not(.review-note), #human-review select').forEach(
+    control => {
+      if (!control.closest('tbody') && !control.closest('.bulk-toolbar')) {
+        control.addEventListener('input', filterRows);
+        control.addEventListener('change', filterRows);
+      }
+    }
+  );
+  document.getElementById('reviewer-name').addEventListener('input', persist);
+  document.getElementById('bulk-apply').addEventListener('click', () => {
+    const visibleRows = rows.filter(row => !row.hidden);
+    if (!visibleRows.length) return;
+    if (!confirm(`Apply labels to ${visibleRows.length} visible rows?`)) return;
+    const verdict = document.getElementById('bulk-verdict').value;
+    const reason = document.getElementById('bulk-reason').value;
+    for (const row of visibleRows) {
+      if (verdict !== '__keep__') row.querySelector('.review-verdict').value = verdict;
+      if (reason !== '__keep__') row.querySelector('.review-reason').value = reason;
+      updateAnnotation(row, false);
+    }
+    persist(); filterRows(); updateMetrics();
+  });
+  document.getElementById('export-review-json').addEventListener('click', exportJson);
+  document.getElementById('export-review-csv').addEventListener('click', exportCsv);
+  document.getElementById('import-review').addEventListener('click', () =>
+    document.getElementById('import-review-file').click());
+  document.getElementById('import-review-file').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const imported = JSON.parse(await file.text());
+      if (imported.run_id && imported.run_id !== RUN_ID &&
+          !confirm(`This review is for ${imported.run_id}. Import it into ${RUN_ID} anyway?`)) return;
+      if (!imported.annotations) throw new Error('No annotations object found');
+      state.annotations = imported.annotations;
+      state.reviewer = imported.reviewer || state.reviewer || '';
+      document.getElementById('reviewer-name').value = state.reviewer;
+      rows.forEach(applyAnnotation); persist(); filterRows(); updateMetrics();
+    } catch (error) { alert(`Could not import review: ${error.message}`); }
+    event.target.value = '';
+  });
+  document.getElementById('clear-review').addEventListener('click', () => {
+    if (!confirm(`Clear all human labels for ${RUN_ID}? Export first if needed.`)) return;
+    state = {schema_version: '1', run_id: RUN_ID, reviewer: '', annotations: {}};
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('reviewer-name').value = '';
+    rows.forEach(applyAnnotation); filterRows(); updateMetrics();
+  });
+  filterRows(); updateMetrics();
+})();
+</script>
+"""
+    return (
+        template.replace("__RUN_ID__", json.dumps(run.run_id))
+        .replace("__VERDICTS__", json.dumps(REVIEW_VERDICTS))
+        .replace("__REASONS__", json.dumps(REVIEW_REASONS))
+        .replace("__RECORD_OPTIONS__", record_options)
+        .replace("__STATUS_OPTIONS__", status_options)
+        .replace("__REVIEW_ROWS__", rows)
+    )
+
+
+def _page(title: str, body: str) -> str:
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{html.escape(title)}</title><style>
+body{{font:15px system-ui,sans-serif;max-width:1500px;margin:2rem auto;
+padding:0 1rem;color:#202124}}
+table{{border-collapse:collapse;width:100%;margin-top:1rem}}
+th,td{{border:1px solid #ddd;padding:.45rem;text-align:left}}
+th{{background:#f4f5f6;position:sticky;top:0}}
+tr.error{{background:#fff0f0}}tr.pass{{background:#f2fff4}}
+tr.ambiguous{{box-shadow:inset 4px 0 #d98b00}}code{{font-size:.85em}}label{{margin-right:1rem}}
+.metric{{display:inline-block;padding:.7rem 1rem;margin:.25rem;
+background:#f4f5f6;border-radius:.3rem}}
+.review-metrics{{display:flex;flex-wrap:wrap;margin:.75rem 0}}
+.review-toolbar{{display:flex;flex-wrap:wrap;align-items:end;gap:.65rem;margin:.75rem 0;
+padding:.75rem;background:#f4f5f6;border-radius:.35rem}}
+.review-toolbar label{{display:flex;flex-direction:column;gap:.2rem;margin:0}}
+.review-toolbar input,.review-toolbar select,.review-toolbar button,
+.review-table-wrap input,.review-table-wrap select{{font:inherit;padding:.35rem}}
+.review-table-wrap{{max-height:75vh;overflow:auto;border:1px solid #ddd}}
+.review-table-wrap table{{margin-top:0;min-width:1550px}}
+.review-table-wrap th{{z-index:1}}
+.review-table-wrap td{{vertical-align:top}}
+.review-note{{min-width:14rem}}
+.review-verdict,.review-reason{{max-width:13rem}}
+.review-row[data-verdict="correct_extraction"]{{background:#edfaef}}
+.review-row[data-verdict="extraction_error"]{{background:#ffe7e7}}
+.review-row[data-verdict="source_discrepancy"],
+.review-row[data-verdict="ground_truth_issue"],
+.review-row[data-verdict="benchmark_issue"],
+.review-row[data-verdict="not_comparable"]{{background:#fff7d6}}
+.review-row[data-verdict="uncertain"]{{background:#eef2ff}}
+.review-row small{{color:#555}}
+a{{color:#075db3}}
+</style></head><body>{body}</body></html>"""
+
+
+def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
+    fields = [
+        "record_id",
+        "record_name",
+        "indicator",
+        "module",
+        "scenario",
+        "status",
+        "expected",
+        "extracted",
+        "absolute_error",
+        "relative_error",
+        "tolerance",
+        "ambiguous",
+        "candidate_count",
+        "page",
+        "table",
+        "orientation",
+        "product",
+        "comparison_basis",
+        "message",
+    ]
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for record in run.records:
+            for diff in record.diffs:
+                writer.writerow(
+                    {
+                        "record_id": record.record.record_id,
+                        "record_name": record.record.name,
+                        "indicator": diff.indicator_code,
+                        "module": diff.module,
+                        "scenario": diff.scenario,
+                        "status": diff.status,
+                        "expected": _value_or_status(diff.expected_value, diff.expected_status),
+                        "extracted": _value_or_status(diff.extracted_value, diff.extracted_status),
+                        "absolute_error": diff.absolute_error,
+                        "relative_error": diff.relative_error,
+                        "tolerance": diff.applied_tolerance,
+                        "ambiguous": diff.alignment_ambiguous,
+                        "candidate_count": diff.candidate_count,
+                        "page": diff.page_no,
+                        "table": diff.table_index,
+                        "orientation": diff.orientation,
+                        "product": diff.product,
+                        "comparison_basis": diff.comparison_basis,
+                        "message": diff.message,
+                    }
+                )
+
+
+def generate_report(run: EvaluationRun, run_dir: Path) -> dict:
+    """Write aggregate reports and one filterable HTML diff per source record."""
+
+    run_dir = run_dir.resolve()
+    reports_dir = run_dir / "reports"
+    records_dir = reports_dir / "records"
+    records_dir.mkdir(parents=True, exist_ok=True)
+    summary = summarize(run)
+    (reports_dir / "summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    _write_diffs_csv(reports_dir / "diffs.csv", run)
+
+    indicator_stats: dict[str, Counter] = defaultdict(Counter)
+    record_rows = []
+    for record in run.records:
+        for diff in record.diffs:
+            indicator_stats[diff.indicator_code][diff.status] += 1
+        detail_name = f"{record.record.record_id}.html"
+        (records_dir / detail_name).write_text(_record_html(record), encoding="utf-8")
+        css = "error" if record.error_count or record.status != "evaluated" else "pass"
+        record_rows.append(
+            f"<tr class='{css}'><td><a href='records/{html.escape(detail_name)}'>"
+            f"{html.escape(record.record.name)}</a></td><td>{html.escape(record.status)}</td>"
+            f"<td>{record.expected_count}</td><td>{record.error_count}</td>"
+            f"<td>{record.ambiguous_count}</td><td>{html.escape(record.error or '')}</td></tr>"
+        )
+    indicator_rows = "".join(
+        f"<tr><td>{html.escape(indicator)}</td><td>{sum(counts.values())}</td>"
+        f"<td>{sum(count for status, count in counts.items() if status in PASS_STATUSES)}</td>"
+        f"<td>{sum(count for status, count in counts.items() if status in ERROR_STATUSES)}"
+        "</td></tr>"
+        for indicator, counts in sorted(indicator_stats.items())
+    )
+    accuracy = summary["expected_cell_accuracy"]
+    accuracy_text = f"{accuracy:.2%}" if accuracy is not None else "—"
+    human_review = _human_review_html(run)
+    body = f"""
+<h1>EPD extraction benchmark — {html.escape(run.run_id)}</h1>
+<p>Extractor {html.escape(run.extractor_version)} ·
+profile mode {html.escape(run.profile_mode)} · OCR {html.escape(run.ocr)}</p>
+<div class="metric"><strong>{summary['documents_evaluated']}</strong><br>documents evaluated</div>
+<div class="metric"><strong>{summary['records_with_errors']}</strong><br>records with errors</div>
+<div class="metric"><strong>{summary['expected_cells']}</strong><br>expected cells</div>
+<div class="metric"><strong>{accuracy_text}</strong><br>tolerance-adjusted accuracy</div>
+<p>Tolerance: absolute {html.escape(str(run.tolerance.absolute))},
+relative {html.escape(str(run.tolerance.relative))},
+PDF rounding {run.tolerance.use_pdf_rounding}.</p>
+<p><a href="summary.json">Summary JSON</a> ·
+<a href="diffs.csv">All diffs CSV</a> ·
+<a href="report.md">Markdown report</a></p>
+<h2>Records</h2><table><thead><tr><th>Record</th><th>Status</th>
+<th>Expected cells</th><th>Errors</th><th>Ambiguous</th><th>Failure</th></tr></thead>
+<tbody>{''.join(record_rows)}</tbody></table>
+<h2>Indicators</h2><table><thead><tr><th>Indicator</th><th>Diffs</th>
+<th>Accepted</th><th>Errors</th></tr></thead><tbody>{indicator_rows}</tbody></table>
+{human_review}
+"""
+    (reports_dir / "report.html").write_text(
+        _page(f"EPD benchmark {run.run_id}", body), encoding="utf-8"
+    )
+    markdown = f"""# EPD extraction benchmark: {run.run_id}
+
+- Documents evaluated: {summary['documents_evaluated']} / {summary['documents_total']}
+- Product alignment failures: {summary['documents_alignment_failed']}
+- Records with errors: {summary['records_with_errors']} / {summary['documents_evaluated']}
+- Records with ambiguous alignments: {summary['records_with_ambiguities']}
+- Detailed cells represented by aggregate comparisons: {summary['cells_represented_by_aggregate']}
+- Accepted expected cells: {summary['accepted_expected_cells']} / {summary['expected_cells']}
+- Tolerance-adjusted accuracy: {accuracy_text}
+- Absolute tolerance: `{run.tolerance.absolute}`
+- Relative tolerance: `{run.tolerance.relative}`
+- PDF rounding tolerance enabled: `{run.tolerance.use_pdf_rounding}`
+
+See [the interactive HTML report](report.html) and [all cell diffs](diffs.csv).
+"""
+    (reports_dir / "report.md").write_text(markdown, encoding="utf-8")
+    return summary

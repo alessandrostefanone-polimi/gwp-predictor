@@ -1,0 +1,166 @@
+"""Data contracts for benchmark acquisition, comparison, and reporting."""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from epd_extractor.models import DocumentExtraction, ValueStatus
+
+ComparisonStatus = Literal[
+    "match_exact",
+    "match_within_tolerance",
+    "match_status",
+    "numeric_mismatch",
+    "missing_extraction",
+    "unexpected_extraction",
+    "status_mismatch",
+    "unit_mismatch",
+    "represented_by_aggregate",
+]
+
+
+class SourceRecord(BaseModel):
+    """One digital EPD record and its official source locations."""
+
+    source: str
+    record_id: str
+    name: str
+    version: str | None = None
+    registration_number: str | None = None
+    owner: str | None = None
+    profile: str
+    dataset_url: str
+    pdf_url: str | None = None
+    source_terms_url: str | None = None
+    attribution: str
+
+
+class ExpectedValue(BaseModel):
+    """One canonical database value used as benchmark ground truth."""
+
+    indicator_code: str
+    indicator_uuid: str
+    raw_indicator: str
+    module: str
+    scenario: str | None = None
+    unit: str | None = None
+    value: Decimal | None = None
+    status: ValueStatus = "value"
+    raw_value: str
+
+
+class ManifestEntry(BaseModel):
+    """Locally acquired artifacts for one source record."""
+
+    record: SourceRecord
+    dataset_path: str
+    pdf_path: str | None = None
+    pdf_sha256: str | None = None
+    fetch_status: Literal["ready", "missing_pdf", "download_failed"]
+    error: str | None = None
+
+
+class BenchmarkManifest(BaseModel):
+    """Immutable description of an acquired benchmark sample."""
+
+    schema_version: str = "1"
+    created_at: datetime
+    source: str
+    source_endpoint: str
+    requested_limit: int
+    start_index: int
+    entries: list[ManifestEntry] = Field(default_factory=list)
+
+
+class ToleranceConfig(BaseModel):
+    """Numeric acceptance thresholds used by every cell comparison."""
+
+    absolute: Decimal = Decimal("0.000001")
+    relative: Decimal = Decimal("0.001")
+    use_pdf_rounding: bool = True
+
+
+class ExtractedCell(BaseModel):
+    """A flattened value from an extractor result with provenance."""
+
+    indicator_code: str
+    module: str
+    scenario: str | None = None
+    group: str | None = None
+    product: str | None = None
+    unit: str | None = None
+    value: Decimal | None = None
+    status: ValueStatus
+    raw_value: str | None = None
+    page_no: int
+    table_index: int | None = None
+    orientation: str
+    confidence: float
+    derived_from: list[str] = Field(default_factory=list)
+
+
+class CellDiff(BaseModel):
+    """Explainable comparison for one expected or unexpected cell."""
+
+    indicator_code: str
+    module: str
+    scenario: str | None = None
+    status: ComparisonStatus
+    expected_value: Decimal | None = None
+    expected_status: ValueStatus | None = None
+    expected_raw: str | None = None
+    extracted_value: Decimal | None = None
+    extracted_status: ValueStatus | None = None
+    extracted_raw: str | None = None
+    absolute_error: Decimal | None = None
+    relative_error: Decimal | None = None
+    applied_tolerance: Decimal | None = None
+    candidate_count: int = 0
+    alignment_ambiguous: bool = False
+    page_no: int | None = None
+    table_index: int | None = None
+    orientation: str | None = None
+    group: str | None = None
+    product: str | None = None
+    confidence: float | None = None
+    comparison_basis: str | None = None
+    message: str | None = None
+
+
+class RecordEvaluation(BaseModel):
+    """Comparison outcome for one online database record."""
+
+    record: SourceRecord
+    status: Literal[
+        "evaluated",
+        "extraction_failed",
+        "normalization_failed",
+        "alignment_failed",
+    ]
+    pdf_path: str | None = None
+    pdf_sha256: str | None = None
+    extraction_path: str | None = None
+    expected_count: int = 0
+    diff_count: int = 0
+    error_count: int = 0
+    ambiguous_count: int = 0
+    extraction: DocumentExtraction | None = None
+    diffs: list[CellDiff] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    error: str | None = None
+
+
+class EvaluationRun(BaseModel):
+    """Reproducibility metadata and record results for one run."""
+
+    schema_version: str = "1"
+    run_id: str
+    created_at: datetime
+    source_manifest: str
+    extractor_version: str
+    profile_mode: str
+    ocr: str
+    tolerance: ToleranceConfig
+    records: list[RecordEvaluation] = Field(default_factory=list)

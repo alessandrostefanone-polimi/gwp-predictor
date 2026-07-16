@@ -18,6 +18,8 @@ def test_registry_matches_ocr_spacing_aliases_and_merged_units():
 
     assert registry.match("EP- freshwate r").code == "EP-freshwater"
     assert registry.match("ADP-mineral&metals").code == "ADPE"
+    assert registry.match("ADP-minerals&metals*").code == "ADPE"
+    assert registry.match("ADP-fossil*").code == "ADPF"
     assert registry.match("SM kg").code == "SM"
     assert registry.match("RSF MJ net calorific value").code == "RSF"
 
@@ -27,4 +29,3 @@ def test_profile_detection_distinguishes_a1_from_a2():
     profile, warnings = detect_profile("GWP-total GWP-fossil EP-marine WDP")
     assert profile == "en15804-a2-ef30"
     assert warnings
-

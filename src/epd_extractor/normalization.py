@@ -45,6 +45,7 @@ def normalize_module(value: object) -> str | None:
     """Return a canonical EN 15804 lifecycle module label."""
 
     text = normalize_text(value).upper()
+    text = re.sub(r"^(?:TOT(?:AL)?\.?|TOTALE)\s*", "", text)
     if not MODULE_RE.fullmatch(text):
         return None
     match = re.fullmatch(r"([ABC])(\d)(?:\s*-\s*[ABC]?(\d))?", text)

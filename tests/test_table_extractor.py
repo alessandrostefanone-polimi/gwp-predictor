@@ -99,3 +99,24 @@ def test_extracts_columns_when_docling_merges_label_and_unit():
     assert sm.values[0].module == "A1"
     assert sm.values[0].status == "missing"
     assert sm.values[1].value == 2.5
+
+
+def test_extracts_product_dimension_from_multi_product_headers():
+    table = _table(
+        [
+            ["Parameter", "Unit", "Product 10X2", "Product 20X2"],
+            ["Parameter", "Unit", "A1-A3", "A1-A3"],
+            ["GWP-total", "kg CO2 eq", "10", "20"],
+        ],
+        header_rows=(0, 1),
+    )
+
+    results = extract_indicators_from_table(
+        table, 0, IndicatorRegistry("en15804-a2-ef30")
+    )
+
+    gwp = next(result for result in results if result.indicator.code == "GWP-total")
+    assert [(value.module, value.product, value.value) for value in gwp.values] == [
+        ("A1-A3", "Product 10X2", 10.0),
+        ("A1-A3", "Product 20X2", 20.0),
+    ]

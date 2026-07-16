@@ -95,6 +95,7 @@ def _row_result(
             ModuleValue(
                 module=module,
                 group=group,
+                product=group if _looks_like_product_label(group) else None,
                 value=parsed.value,
                 status=parsed.status,
                 raw_value=parsed.raw,
@@ -120,6 +121,34 @@ def _is_scenario_heading(text: str) -> bool:
     return bool(
         re.search(r"\bscenario\b|\bszenario\b", lowered)
         or any(token in lowered for token in ("landfill", "recycling", "re-use", "reuse"))
+    )
+
+
+def _looks_like_product_label(text: str | None) -> bool:
+    """Recognize explicit product/variant headers without treating groups as products."""
+
+    if not text:
+        return False
+    lowered = normalize_text(text).casefold()
+    return bool(
+        re.search(r"\b(product|prodotto|type|tipo|model|modello|variant|variante)\b", lowered)
+        or re.search(r"\d+\s*[xÃ—]\s*\d+", lowered)
+    )
+
+
+def _row_product(row: list[str], indicator_col: int) -> str | None:
+    """Find a product label on a module row in column-oriented tables."""
+
+    return next(
+        (
+            cell
+            for col_idx, cell in enumerate(row)
+            if col_idx != indicator_col
+            and not normalize_module(cell)
+            and not _is_scenario_heading(cell)
+            and _looks_like_product_label(cell)
+        ),
+        None,
     )
 
 
@@ -173,6 +202,7 @@ def _column_result(
             ModuleValue(
                 module=module,
                 scenario=scenario,
+                product=_row_product(row, indicator_col),
                 value=parsed.value,
                 status=parsed.status,
                 raw_value=parsed.raw,

@@ -1,10 +1,12 @@
 """End-to-end public extraction pipeline."""
 
+import re
 from pathlib import Path
 
 from .docling_adapter import convert_pdf, export_pages_markdown
 from .indicators import IndicatorRegistry, detect_profile
 from .models import DocumentExtraction, ExtractionOptions, IndicatorResult
+from .split_table_ocr import extract_split_table_ocr
 from .table_extractor import extract_indicators_from_document
 from .text_fallback import extract_indicators_from_page_text
 
@@ -13,10 +15,17 @@ def _deduplicate(results: list[IndicatorResult]) -> list[IndicatorResult]:
     deduplicated: dict[tuple, IndicatorResult] = {}
     for result in results:
         values = tuple(
-            (value.module, value.scenario, value.group, value.value, value.status)
+            (
+                value.module,
+                value.scenario,
+                value.group,
+                value.product,
+                value.value,
+                value.status,
+            )
             for value in result.values
         )
-        key = (result.indicator.code, result.page_no, values)
+        key = (result.indicator.code, result.page_no, result.product, values)
         previous = deduplicated.get(key)
         if previous is None or result.confidence > previous.confidence:
             deduplicated[key] = result
@@ -30,10 +39,80 @@ def _value_signature(result: IndicatorResult) -> tuple:
     """Identify the same indicator occurrence across table and fallback parsing."""
 
     values = tuple(
-        (value.module, value.scenario, value.value, value.status)
+        (value.module, value.scenario, value.product, value.value, value.status)
         for value in result.values
     )
-    return result.indicator.code, result.page_no, values
+    return result.indicator.code, result.page_no, result.product, values
+
+
+_GENERIC_CONTEXT = {
+    "environmental information",
+    "environmental performance",
+    "environmental impacts",
+    "impact assessment",
+    "resource use",
+    "results",
+    "waste categories",
+}
+
+
+def _page_product_context(markdown: str) -> str | None:
+    """Choose an explicit product-like heading or line from one rendered page."""
+
+    candidates: list[tuple[int, str]] = []
+    for raw_line in markdown.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("|") or line.startswith("<!--"):
+            continue
+        is_heading = bool(re.match(r"^#{1,6}\s+", line))
+        value = re.sub(r"^#{1,6}\s+", "", line).strip("*_ `")
+        lowered = value.casefold()
+        if not value or len(value) > 180 or lowered in _GENERIC_CONTEXT:
+            continue
+        explicit = bool(
+            re.search(
+                r"\b(product|prodotto|type|tipo|model|modello|variant|variante)\b",
+                lowered,
+            )
+            or re.search(r"\d+\s*[xÃ—]\s*\d+", lowered)
+        )
+        if explicit:
+            score = 3 + 2 * int(is_heading) + int(bool(re.search(r"\d", value)))
+            candidates.append((score, value))
+    return max(candidates, default=(0, None), key=lambda item: item[0])[1]
+
+
+def _attach_page_products(
+    results: list[IndicatorResult], pages: dict[int, str]
+) -> list[IndicatorResult]:
+    contexts = {page_no: _page_product_context(text) for page_no, text in pages.items()}
+    for result in results:
+        if result.product is None and not any(value.product for value in result.values):
+            result.product = contexts.get(result.page_no)
+    return results
+
+
+def _extract_document_results(
+    document: object,
+    pages: dict[int, str],
+    registry: IndicatorRegistry,
+    include_fallback: bool,
+) -> list[IndicatorResult]:
+    structured = extract_indicators_from_document(document, registry)
+    fallback: list[IndicatorResult] = []
+    if include_fallback:
+        structured_signatures = {_value_signature(result) for result in structured}
+        fallback_candidates = [
+            result
+            for page_no, markdown in pages.items()
+            for result in extract_indicators_from_page_text(page_no, markdown, registry)
+        ]
+        fallback = [
+            result
+            for result in fallback_candidates
+            if _value_signature(result) not in structured_signatures
+        ]
+    return _deduplicate(_attach_page_products(structured + fallback, pages))
 
 
 def _write_debug(
@@ -63,34 +142,30 @@ def extract_epd(
     all_text = "\n".join(pages.values())
 
     warnings: list[str] = []
+    detected_catalog, detection_warnings = detect_profile(all_text)
+    detected_profile = (
+        detected_catalog.rsplit("-ef", 1)[0]
+        if "-ef" in detected_catalog
+        else detected_catalog
+    )
     if options.profile == "auto":
-        catalog_profile, detection_warnings = detect_profile(all_text)
+        catalog_profile = detected_catalog
         warnings.extend(detection_warnings)
-        detected_profile = (
-            catalog_profile.rsplit("-ef", 1)[0]
-            if "-ef" in catalog_profile
-            else catalog_profile
-        )
     else:
         catalog_profile = options.profile
-        detected_profile = options.profile
+        requested_family = "a2" if "-a2-" in catalog_profile else "a1"
+        detected_family = "a2" if "-a2-" in detected_catalog else "a1"
+        if requested_family != detected_family:
+            warnings.append(
+                f"Requested {catalog_profile}, but PDF labels look like {detected_catalog}."
+            )
     registry = IndicatorRegistry(catalog_profile)
 
-    structured = extract_indicators_from_document(document, registry)
-    fallback: list[IndicatorResult] = []
-    if options.include_fallback:
-        structured_signatures = {_value_signature(result) for result in structured}
-        fallback_candidates = [
-            result
-            for page_no, markdown in pages.items()
-            for result in extract_indicators_from_page_text(page_no, markdown, registry)
-        ]
-        fallback = [
-            result
-            for result in fallback_candidates
-            if _value_signature(result) not in structured_signatures
-        ]
-    results = _deduplicate(structured + fallback)
+    results = _extract_document_results(document, pages, registry, options.include_fallback)
+    if not results and options.ocr == "auto":
+        split_results, ocr_warnings = extract_split_table_ocr(source, registry)
+        warnings.extend(ocr_warnings)
+        results = _deduplicate(split_results)
     if not results:
         warnings.append("No ILCD+EPD indicators were extracted.")
 

@@ -8,7 +8,11 @@ from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 
 
-def convert_pdf(path: str | Path, ocr: str = "auto") -> object:
+def convert_pdf(
+    path: str | Path,
+    ocr: str = "auto",
+    page_range: tuple[int, int] | None = None,
+) -> object:
     """Convert a local PDF and return its raw Docling document."""
 
     pdf_path = Path(path).expanduser().resolve()
@@ -23,10 +27,13 @@ def convert_pdf(path: str | Path, ocr: str = "auto") -> object:
     options.do_picture_description = False
     # Auto favors the PDF text layer. Scanned documents can explicitly enable OCR.
     options.do_ocr = ocr == "on"
+    if options.do_ocr:
+        options.ocr_options.force_full_page_ocr = True
     converter = DocumentConverter(
         format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
     )
-    return converter.convert(pdf_path).document
+    kwargs = {"page_range": page_range} if page_range else {}
+    return converter.convert(pdf_path, **kwargs).document
 
 
 def export_pages_markdown(document: object) -> dict[int, str]:
@@ -37,4 +44,3 @@ def export_pages_markdown(document: object) -> dict[int, str]:
         page_no: document.export_to_markdown(page_no=page_no)
         for page_no in sorted(pages.keys())
     }
-

@@ -1,0 +1,176 @@
+"""CLI for acquiring and evaluating public EPD benchmark samples."""
+
+import argparse
+import sys
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from epd_benchmark.adapters import EpdItalyAdapter
+from epd_benchmark.ingest import fetch_benchmark
+from epd_benchmark.models import EvaluationRun, ToleranceConfig
+from epd_benchmark.reporting import generate_report
+from epd_benchmark.runner import evaluate_benchmark
+
+
+def _positive_int(value: str) -> int:
+    parsed = int(value)
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return parsed
+
+
+def _nonnegative_int(value: str) -> int:
+    parsed = int(value)
+    if parsed < 0:
+        raise argparse.ArgumentTypeError("must not be negative")
+    return parsed
+
+
+def _nonnegative_float(value: str) -> float:
+    parsed = float(value)
+    if parsed < 0:
+        raise argparse.ArgumentTypeError("must not be negative")
+    return parsed
+
+
+def _nonnegative_decimal(value: str) -> Decimal:
+    try:
+        parsed = Decimal(value)
+    except InvalidOperation as exc:
+        raise argparse.ArgumentTypeError("must be a decimal number") from exc
+    if parsed < 0:
+        raise argparse.ArgumentTypeError("must not be negative")
+    return parsed
+
+
+def _adapter(name: str, timeout: float):
+    if name == "epditaly":
+        return EpdItalyAdapter(timeout=timeout)
+    raise ValueError(f"Unsupported source: {name}")
+
+
+def _add_fetch_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--source", choices=("epditaly",), default="epditaly")
+    parser.add_argument("--workspace", type=Path, default=Path("benchmark-data"))
+    parser.add_argument("--limit", type=_positive_int, default=10)
+    parser.add_argument("--start-index", type=_nonnegative_int, default=0)
+    parser.add_argument("--request-delay", type=_nonnegative_float, default=0.25)
+    parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--force-download", action="store_true")
+
+
+def _add_evaluate_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--workspace", type=Path, default=Path("benchmark-data"))
+    parser.add_argument("--run-id")
+    parser.add_argument(
+        "--absolute-tolerance",
+        type=_nonnegative_decimal,
+        default=Decimal("0.000001"),
+    )
+    parser.add_argument("--relative-tolerance", type=_nonnegative_decimal, default=Decimal("0.001"))
+    parser.add_argument("--no-rounding-tolerance", action="store_true")
+    parser.add_argument(
+        "--profile",
+        dest="profile_mode",
+        choices=("source", "auto", "en15804-a1", "en15804-a2-ef30", "en15804-a2-ef31"),
+        default="source",
+    )
+    parser.add_argument("--ocr", choices=("auto", "on", "off"), default="auto")
+    parser.add_argument("--workers", type=_positive_int, default=1)
+    parser.add_argument("--force-extraction", action="store_true")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="epd-benchmark",
+        description="Evaluate EPD PDF extraction against official digital EPD records.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    fetch = commands.add_parser("fetch", help="Download official public dataset/PDF pairs")
+    _add_fetch_options(fetch)
+    evaluate = commands.add_parser("evaluate", help="Run extraction and compare values")
+    _add_evaluate_options(evaluate)
+    report = commands.add_parser("report", help="Regenerate reports for an existing run")
+    report.add_argument("run_dir", type=Path)
+    run = commands.add_parser("run", help="Fetch, evaluate, and report")
+    _add_fetch_options(run)
+    run.add_argument("--run-id")
+    run.add_argument("--absolute-tolerance", type=_nonnegative_decimal, default=Decimal("0.000001"))
+    run.add_argument("--relative-tolerance", type=_nonnegative_decimal, default=Decimal("0.001"))
+    run.add_argument("--no-rounding-tolerance", action="store_true")
+    run.add_argument(
+        "--profile",
+        dest="profile_mode",
+        choices=("source", "auto", "en15804-a1", "en15804-a2-ef30", "en15804-a2-ef31"),
+        default="source",
+    )
+    run.add_argument("--ocr", choices=("auto", "on", "off"), default="auto")
+    run.add_argument("--workers", type=_positive_int, default=1)
+    run.add_argument("--force-extraction", action="store_true")
+    return parser
+
+
+def _run_id(value: str | None) -> str:
+    return value or datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
+
+
+def _tolerance(args) -> ToleranceConfig:
+    return ToleranceConfig(
+        absolute=args.absolute_tolerance,
+        relative=args.relative_tolerance,
+        use_pdf_rounding=not args.no_rounding_tolerance,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command in {"fetch", "run"}:
+            adapter = _adapter(args.source, args.timeout)
+            print(f"Using official source: {adapter.endpoint}", file=sys.stderr)
+            print(
+                "Downloaded source artifacts remain local and are excluded from Git.",
+                file=sys.stderr,
+            )
+            manifest = fetch_benchmark(
+                adapter,
+                args.workspace,
+                limit=args.limit,
+                start_index=args.start_index,
+                request_delay=args.request_delay,
+                force=args.force_download,
+            )
+            ready = sum(entry.fetch_status == "ready" for entry in manifest.entries)
+            print(f"Fetched {ready}/{len(manifest.entries)} usable PDF/dataset pairs.")
+            if args.command == "fetch":
+                return 0 if ready else 4
+        if args.command in {"evaluate", "run"}:
+            run, run_dir = evaluate_benchmark(
+                args.workspace,
+                run_id=_run_id(args.run_id),
+                tolerance=_tolerance(args),
+                profile_mode=args.profile_mode,
+                ocr=args.ocr,
+                workers=args.workers,
+                force=args.force_extraction,
+            )
+            summary = generate_report(run, run_dir)
+            print(f"Report: {run_dir / 'reports' / 'report.html'}")
+            print(
+                f"Records with errors: {summary['records_with_errors']}/"
+                f"{summary['documents_evaluated']}"
+            )
+            return 0
+        run_dir = args.run_dir.expanduser().resolve()
+        run = EvaluationRun.model_validate_json((run_dir / "run.json").read_text(encoding="utf-8"))
+        generate_report(run, run_dir)
+        print(f"Report: {run_dir / 'reports' / 'report.html'}")
+        return 0
+    except Exception as exc:  # Present a stable CLI error for source and backend failures.
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
