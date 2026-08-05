@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable
 
 from .indicators import IndicatorRegistry
-from .models import IndicatorDefinition, IndicatorResult, ModuleValue
+from .models import IndicatorDefinition, IndicatorResult, ModuleValue, UnmatchedIndicator
 from .normalization import (
     normalize_module,
     normalize_text,
@@ -269,4 +269,62 @@ def extract_indicators_from_document(
         result
         for table_index, table in enumerate(getattr(document, "tables", []) or [])
         for result in extract_indicators_from_table(table, table_index, registry)
+    ]
+
+
+def find_unmatched_indicators_in_table(
+    table: object, table_index: int, registry: IndicatorRegistry
+) -> list[UnmatchedIndicator]:
+    """Find likely OCR-corrupted indicator labels without assigning a canonical code."""
+
+    grid = table_to_grid(table)
+    if not grid:
+        return []
+    page_no = next((prov.page_no for prov in getattr(table, "prov", []) or []), 0)
+    definitions = {definition.code: definition for definition in registry.definitions}
+    unmatched: dict[tuple[str, int, int], UnmatchedIndicator] = {}
+    has_module_context = any(normalize_module(cell) for row in grid for cell in row)
+    if not has_module_context:
+        return []
+
+    for row_idx, row in enumerate(grid):
+        for col_idx, raw_label in enumerate(row):
+            if not raw_label or registry.match(raw_label) is not None:
+                continue
+            suggestions = registry.suggest(raw_label)
+            if not suggestions:
+                continue
+            surrounding = row + [candidate_row[col_idx] for candidate_row in grid]
+            raw_unit = next(
+                (
+                    cell
+                    for suggestion in suggestions
+                    for cell in surrounding
+                    if units_compatible(cell, definitions[suggestion.code].unit)
+                ),
+                None,
+            )
+            if raw_unit is None and suggestions[0].score < 0.86:
+                continue
+            key = (normalize_text(raw_label).casefold(), page_no, table_index)
+            unmatched[key] = UnmatchedIndicator(
+                raw_label=raw_label,
+                raw_unit=raw_unit,
+                page_no=page_no,
+                table_index=table_index,
+                source="table",
+                candidates=suggestions,
+            )
+    return list(unmatched.values())
+
+
+def find_unmatched_indicators_in_document(
+    document: object, registry: IndicatorRegistry
+) -> list[UnmatchedIndicator]:
+    """Collect likely unmatched labels from all Docling tables."""
+
+    return [
+        item
+        for table_index, table in enumerate(getattr(document, "tables", []) or [])
+        for item in find_unmatched_indicators_in_table(table, table_index, registry)
     ]

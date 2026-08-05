@@ -14,6 +14,8 @@ PDF path
   -> indicator label matching
   -> row- and column-oriented extraction
   -> page-text fallback for uncovered pages
+  -> document-local quality assessment
+  -> targeted OCR for empty or incomplete impact profiles
   -> deduplication and JSON output
 ```
 
@@ -24,7 +26,9 @@ PDF path
 - `normalization.py`: OCR text, module, unit, number, and status normalization.
 - `table_extractor.py`: both table orientations plus scenarios and raw header groups.
 - `text_fallback.py`: flattened `Parameter / Unit / module` blocks.
-- `pipeline.py`: orchestration, profile detection, fallback, deduplication, and debug artifacts.
+- `quality.py`: document-local completeness checks and fallback routing diagnostics.
+- `fallbacks.py`: the document-only contract used by targeted OCR and future model fallbacks.
+- `pipeline.py`: orchestration, profile detection, fallback merging, and debug artifacts.
 - `cli.py`: the `epd-extract` command.
 
 ## Catalogs and profiles
@@ -56,8 +60,10 @@ Decimal commas, scientific notation, and Unicode minus signs are normalized. `MN
 `INA`, `AGG`, and missing values are preserved as statuses. Each value retains `raw_value`.
 
 The top-level `DocumentExtraction` contains source/profile metadata, results, unmatched labels,
-and warnings. Each result contains canonical indicator metadata, page/table provenance,
-orientation, confidence, and module values:
+quality diagnostics, and warnings. Unmatched labels retain non-authoritative catalog suggestions
+but are never silently converted into results. Diagnostics state which fallbacks ran, why they ran,
+and how many new result occurrences they contributed. Each result contains canonical indicator
+metadata, page/table provenance, orientation, confidence, and module values:
 
 ```json
 {
@@ -81,11 +87,24 @@ The `group` field preserves raw multi-column grouping without claiming it is a p
 
 ## Fallback and limitations
 
-Structured tables are preferred. The fallback evaluates every page, so it can recover a flattened
-table even when another structured table was found on the same page. A fallback occurrence that
-has the same indicator, page, modules, scenarios, values, and statuses as a structured occurrence
-is discarded; remaining fallback records have lower confidence. `--debug-dir` exports page
-Markdown and the final JSON.
+Structured tables are preferred. The text fallback evaluates every page, so it can recover a
+flattened table even when another structured table was found on the same page. A fallback
+occurrence that has the same indicator, page, modules, scenarios, values, and statuses as a
+structured occurrence is discarded; remaining fallback records have lower confidence.
+
+With `ocr=auto`, targeted split-table OCR runs only when structured and page-text extraction are
+both empty. This parser assumes a horizontally split multi-product layout and must not be used as a
+general partial-result repair. Incomplete profiles and likely OCR-corrupted labels are retained in
+diagnostics so a later general vision fallback or reviewer can handle them safely. Fallback values
+are merged only when they add a previously uncovered indicator/module/scenario/product key; a
+fallback cannot replace an existing deterministic cell. `--debug-dir` exports page Markdown and
+the final JSON.
+
+All extraction fallbacks are document-only. Their request contract contains the local PDF, Docling
+page Markdown, the local indicator catalog, current document-derived results, unmatched labels,
+and missing catalog codes. Online EPD records and expected benchmark values are not available to
+this layer. Database acquisition, normalization, and comparison remain confined to
+`epd_benchmark` after extraction has completed.
 
 Current limitations:
 

@@ -12,6 +12,7 @@ ProfileName = Literal[
     "en15804-a2-ef31",
 ]
 ValueStatus = Literal["value", "MND", "MNR", "INA", "AGG", "missing"]
+IssueSeverity = Literal["info", "warning", "error"]
 
 
 class ExtractionOptions(BaseModel):
@@ -62,12 +63,50 @@ class IndicatorResult(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class IndicatorSuggestion(BaseModel):
+    """One non-authoritative catalog candidate for an unmatched label."""
+
+    code: str
+    name: str
+    score: float = Field(ge=0, le=1)
+
+
 class UnmatchedIndicator(BaseModel):
     """A likely indicator label that could not be mapped safely."""
 
     raw_label: str
     page_no: int
     table_index: int | None = None
+    raw_unit: str | None = None
+    source: Literal["table", "page_text", "split_table_ocr"] = "table"
+    candidates: list[IndicatorSuggestion] = Field(default_factory=list)
+
+
+class ExtractionIssue(BaseModel):
+    """A document-local quality signal emitted by the extraction pipeline."""
+
+    code: str
+    severity: IssueSeverity
+    message: str
+    page_no: int | None = None
+    table_index: int | None = None
+    indicator_codes: list[str] = Field(default_factory=list)
+
+
+class ExtractionDiagnostics(BaseModel):
+    """Explain why document-local fallbacks ran and what they contributed."""
+
+    initial_result_count: int = 0
+    final_result_count: int = 0
+    unique_indicator_count: int = 0
+    impact_indicator_count: int = 0
+    expected_impact_indicator_count: int = 0
+    missing_impact_indicators: list[str] = Field(default_factory=list)
+    fallback_attempted: bool = False
+    fallback_names: list[str] = Field(default_factory=list)
+    fallback_reasons: list[str] = Field(default_factory=list)
+    fallback_added_results: int = 0
+    issues: list[ExtractionIssue] = Field(default_factory=list)
 
 
 class DocumentExtraction(BaseModel):
@@ -79,4 +118,5 @@ class DocumentExtraction(BaseModel):
     catalog_profile: str
     results: list[IndicatorResult] = Field(default_factory=list)
     unmatched_indicators: list[UnmatchedIndicator] = Field(default_factory=list)
+    diagnostics: ExtractionDiagnostics = Field(default_factory=ExtractionDiagnostics)
     warnings: list[str] = Field(default_factory=list)

@@ -4,10 +4,15 @@ import re
 from pathlib import Path
 
 from .docling_adapter import convert_pdf, export_pages_markdown
+from .fallbacks import DocumentFallbackRequest, TargetedSplitTableOcrFallback
 from .indicators import IndicatorRegistry, detect_profile
-from .models import DocumentExtraction, ExtractionOptions, IndicatorResult
-from .split_table_ocr import extract_split_table_ocr
-from .table_extractor import extract_indicators_from_document
+from .models import DocumentExtraction, ExtractionOptions, IndicatorResult, UnmatchedIndicator
+from .normalization import normalized_key
+from .quality import assess_extraction_quality, build_diagnostics
+from .table_extractor import (
+    extract_indicators_from_document,
+    find_unmatched_indicators_in_document,
+)
 from .text_fallback import extract_indicators_from_page_text
 
 
@@ -43,6 +48,57 @@ def _value_signature(result: IndicatorResult) -> tuple:
         for value in result.values
     )
     return result.indicator.code, result.page_no, result.product, values
+
+
+def _coverage_key(result: IndicatorResult, value: object) -> tuple:
+    product = getattr(value, "product", None) or result.product
+    return (
+        result.indicator.code,
+        getattr(value, "module", None),
+        getattr(value, "scenario", None),
+        normalized_key(product) if product else None,
+    )
+
+
+def _merge_novel_results(
+    existing: list[IndicatorResult], candidates: list[IndicatorResult]
+) -> tuple[list[IndicatorResult], int]:
+    """Add fallback cells only when they expand document-derived key coverage."""
+
+    covered = {
+        _coverage_key(result, value)
+        for result in existing
+        for value in result.values
+    }
+    additions: list[IndicatorResult] = []
+    for candidate in candidates:
+        novel_values = [
+            value for value in candidate.values if _coverage_key(candidate, value) not in covered
+        ]
+        if not novel_values:
+            continue
+        addition = candidate.model_copy(update={"values": novel_values}, deep=True)
+        additions.append(addition)
+        covered.update(_coverage_key(addition, value) for value in novel_values)
+    return _deduplicate(existing + additions), len(additions)
+
+
+def _deduplicate_unmatched(
+    items: list[UnmatchedIndicator], results: list[IndicatorResult]
+) -> list[UnmatchedIndicator]:
+    matched_labels = {
+        (result.raw_label.casefold(), result.page_no, result.table_index) for result in results
+    }
+    unique: dict[tuple[str, int, int | None, str], UnmatchedIndicator] = {}
+    for item in items:
+        if (item.raw_label.casefold(), item.page_no, item.table_index) in matched_labels:
+            continue
+        key = (item.raw_label.casefold(), item.page_no, item.table_index, item.source)
+        unique[key] = item
+    return sorted(
+        unique.values(),
+        key=lambda item: (item.page_no, item.table_index or -1, item.raw_label.casefold()),
+    )
 
 
 _GENERIC_CONTEXT = {
@@ -162,10 +218,40 @@ def extract_epd(
     registry = IndicatorRegistry(catalog_profile)
 
     results = _extract_document_results(document, pages, registry, options.include_fallback)
-    if not results and options.ocr == "auto":
-        split_results, ocr_warnings = extract_split_table_ocr(source, registry)
-        warnings.extend(ocr_warnings)
-        results = _deduplicate(split_results)
+    unmatched = find_unmatched_indicators_in_document(document, registry)
+    initial_quality = assess_extraction_quality(results, registry, unmatched)
+    fallback_names: list[str] = []
+    fallback_added_results = 0
+    # The split-table parser assumes numeric columns are product variants and assigns
+    # A1-A3. It is safe only as a last resort when Docling found no structured results;
+    # incomplete structured documents remain diagnosed for a future general fallback.
+    if options.ocr == "auto" and not results:
+        fallback = TargetedSplitTableOcrFallback()
+        fallback_names.append(fallback.name)
+        fallback_output = fallback.extract(
+            DocumentFallbackRequest(
+                source_pdf=source,
+                catalog_profile=catalog_profile,
+                page_markdown=pages,
+                current_results=tuple(results),
+                unmatched_indicators=tuple(unmatched),
+                missing_indicator_codes=initial_quality.missing_impact_indicators,
+            ),
+            registry,
+        )
+        warnings.extend(fallback_output.warnings)
+        unmatched.extend(fallback_output.unmatched_indicators)
+        results, fallback_added_results = _merge_novel_results(
+            results, fallback_output.results
+        )
+    unmatched = _deduplicate_unmatched(unmatched, results)
+    final_quality = assess_extraction_quality(results, registry, unmatched)
+    diagnostics = build_diagnostics(
+        initial_quality,
+        final_quality,
+        fallback_names=fallback_names,
+        fallback_added_results=fallback_added_results,
+    )
     if not results:
         warnings.append("No ILCD+EPD indicators were extracted.")
 
@@ -175,6 +261,8 @@ def extract_epd(
         detected_profile=detected_profile,
         catalog_profile=catalog_profile,
         results=results,
+        unmatched_indicators=unmatched,
+        diagnostics=diagnostics,
         warnings=warnings,
     )
     if options.debug_dir:

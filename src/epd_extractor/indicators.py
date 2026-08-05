@@ -2,9 +2,10 @@
 
 import csv
 import re
+from difflib import SequenceMatcher
 from importlib.resources import files
 
-from .models import IndicatorDefinition
+from .models import IndicatorDefinition, IndicatorSuggestion
 from .normalization import normalized_key, normalize_text
 
 PROFILE_FILES = {
@@ -48,7 +49,9 @@ class IndicatorRegistry:
         if profile not in PROFILE_FILES:
             raise ValueError(f"Unsupported indicator profile: {profile}")
         self.profile = profile
-        self.definitions = self._load(COMMON_FILE) + self._load(PROFILE_FILES[profile])
+        self.common_definitions = self._load(COMMON_FILE)
+        self.impact_definitions = self._load(PROFILE_FILES[profile])
+        self.definitions = self.common_definitions + self.impact_definitions
         self._keys: dict[str, IndicatorDefinition] = {}
         for definition in self.definitions:
             candidates = [definition.code, definition.name, *ALIASES.get(definition.code, ())]
@@ -94,6 +97,28 @@ class IndicatorRegistry:
             if match:
                 return match
         return None
+
+    def suggest(
+        self, value: object, *, limit: int = 3, min_score: float = 0.72
+    ) -> list[IndicatorSuggestion]:
+        """Return fuzzy catalog candidates without treating them as matches."""
+
+        key = normalized_key(value)
+        if len(key) < 3:
+            return []
+        scores: dict[str, tuple[IndicatorDefinition, float]] = {}
+        for candidate_key, definition in self._keys.items():
+            if not candidate_key:
+                continue
+            score = SequenceMatcher(None, key, candidate_key).ratio()
+            previous = scores.get(definition.code)
+            if score >= min_score and (previous is None or score > previous[1]):
+                scores[definition.code] = (definition, score)
+        ranked = sorted(scores.values(), key=lambda item: (-item[1], item[0].code))[:limit]
+        return [
+            IndicatorSuggestion(code=definition.code, name=definition.name, score=score)
+            for definition, score in ranked
+        ]
 
     def count_matches(self, text: str) -> int:
         """Count distinct catalog codes present in page text."""
