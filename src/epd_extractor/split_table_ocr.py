@@ -44,12 +44,20 @@ def _cluster_columns(points: list[tuple[float, float, str]]) -> list[float]:
 def _product_labels(
     points: list[tuple[float, float, str]], columns: list[float]
 ) -> list[str]:
+    numeric_rows = [
+        y
+        for x, y, text in points
+        if _is_number(text) and any(abs(x - column) <= 35 for column in columns)
+    ]
+    first_numeric_row = min(numeric_rows) if numeric_rows else 400
+    header_top = max(0, first_numeric_row - 260)
+    header_bottom = first_numeric_row - 20
     labels: list[str] = []
     for index, column in enumerate(columns):
         parts = [
             (y, text)
             for x, y, text in points
-            if y < 380
+            if header_top <= y < header_bottom
             and abs(x - column) <= 58
             and not _is_number(text)
             and text.casefold() not in {"cem", "epd", "r"}

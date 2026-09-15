@@ -92,7 +92,45 @@ def test_builds_record_from_official_nested_pdf_url():
 
     assert record.profile == "en15804-a2-ef30"
     assert record.pdf_url == "https://www.epditaly.it/files/example.pdf?version=01.00.000"
+    assert record.pdf_version == "01.00.000"
+    assert record.revision_match is True
+    assert record.manufacturer == "Example owner"
     assert record.registration_number == "EPDITALY0001"
+
+
+def test_builds_richer_reference_product_identity_metadata():
+    dataset = _dataset()
+    dataset["processInformation"] = {
+        "dataSetInformation": {
+            "name": {"baseName": [{"lang": "en", "value": "Base Prontapresa"}]}
+        },
+        "quantitativeReference": {"referenceToReferenceFlow": [99]},
+        "geography": {"locationOfOperationSupplyOrProduction": {"location": "IT"}},
+        "technology": {
+            "technologicalApplicability": [
+                {"lang": "en", "value": "Binders — Base Prontapresa"}
+            ]
+        },
+    }
+    dataset["exchanges"]["exchange"].append(
+        {
+            "dataSetInternalID": 99,
+            "referenceFlow": True,
+            "referenceToFlowDataSet": {
+                "shortDescription": [{"lang": "en", "value": "1 t Base Prontapresa"}]
+            },
+            "flowProperties": [
+                {"referenceFlowProperty": True, "referenceUnit": "kg"}
+            ],
+        }
+    )
+
+    record = EpdItalyAdapter().build_record(_summary(), dataset)
+
+    assert record.reference_product == "1 t Base Prontapresa"
+    assert record.declared_unit == "kg"
+    assert record.geography == "IT"
+    assert "Base Prontapresa" in record.product_names
 
 
 def test_normalizes_impact_and_inventory_values_and_filters_undeclared_modules():
@@ -100,11 +138,13 @@ def test_normalizes_impact_and_inventory_values_and_filters_undeclared_modules()
     record = adapter.build_record(_summary(), _dataset())
     values, warnings = adapter.normalize_ground_truth(record, _dataset())
 
-    assert warnings == ["Excluded all-zero exchange FW as a possible digital placeholder."]
+    assert warnings == []
     assert {(item.indicator_code, item.module) for item in values} == {
         ("GWP-total", "A1"),
         ("GWP-total", "A2"),
         ("PERE", "A1"),
+        ("FW", "A1"),
+        ("FW", "A2"),
     }
     gwp = next(
         item
@@ -113,6 +153,9 @@ def test_normalizes_impact_and_inventory_values_and_filters_undeclared_modules()
     )
     assert gwp.value == Decimal("100.000000000000")
     assert gwp.unit == "kg CO2 eqv."
+    assert {
+        item.value for item in values if item.indicator_code == "FW"
+    } == {Decimal("0.000000000000")}
 
 
 def test_keeps_aggregate_value_when_all_component_modules_are_declared():

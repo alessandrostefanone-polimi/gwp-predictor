@@ -24,21 +24,38 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "EP-freshwater": ("EP freshwater", "EP fresh water", "EP-fw", "EP,f"),
     "EP-marine": ("EP marine", "EP,m"),
     "EP-terrestrial": ("EP terrestrial", "EP,t"),
-    "ETP-fw": ("ETP freshwater", "ETPfw"),
-    "HTP-c": ("HTP cancer", "HTPc"),
-    "HTP-nc": ("HTP non cancer", "HTPnc"),
+    "ETP-fw": ("ETP freshwater", "ETPfw", "Eco-toxicity freshwater"),
+    "HTP-c": ("HTP cancer", "HTPc", "Human toxicity cancer effects"),
+    "HTP-nc": (
+        "HTP non cancer",
+        "HTPnc",
+        "Human toxicity non cancer effects",
+    ),
+    "PM": ("Particulate matter emission",),
+    "IRP": ("Ionizing radiation human health",),
+    "SQP": ("Land use", "SOP", "Soil quality potential"),
+    "POCP": ("PCOP",),
     "ADPE": (
         "ADP elements",
         "ADP mineral metals",
         "ADP minerals metals",
+        "ADP minerals and metals",
         "ADP-mineral&metals",
         "ADP-minerals&metals",
         "ADP,e",
         "ADPM",
     ),
     "ADPF": ("ADP fossil", "ADP-fossil", "ADP,f"),
-    "SQP": ("SOP", "Soil quality potential"),
     "FW": ("Use of net fresh water",),
+    "PERE": ("Renewable primary energy as energy carrier",),
+    "PERM": ("Renewable primary energy resources as material utilization",),
+    "PERT": ("Total use of renewable primary energy resources",),
+    "PENRE": ("Non-renewable primary energy as energy carrier",),
+    "PENRM": (
+        "Non-renewable primary energy as material utilization",
+        "Non-renewable primary energy resources as material utilization",
+    ),
+    "PENRT": ("Total use of non-renewable primary energy resources",),
 }
 
 
@@ -54,7 +71,21 @@ class IndicatorRegistry:
         self.definitions = self.common_definitions + self.impact_definitions
         self._keys: dict[str, IndicatorDefinition] = {}
         for definition in self.definitions:
-            candidates = [definition.code, definition.name, *ALIASES.get(definition.code, ())]
+            # Catalog names conventionally end in their acronym, for example
+            # ``Use of secondary material (SM)``. EPD tables frequently omit that
+            # suffix, so both forms are authoritative aliases rather than fuzzy guesses.
+            name_without_code = re.sub(
+                rf"\s*\({re.escape(definition.code)}\)\s*$",
+                "",
+                definition.name,
+                flags=re.IGNORECASE,
+            )
+            candidates = [
+                definition.code,
+                definition.name,
+                name_without_code,
+                *ALIASES.get(definition.code, ()),
+            ]
             for candidate in candidates:
                 self._keys[normalized_key(candidate)] = definition
 
@@ -98,6 +129,16 @@ class IndicatorRegistry:
                 return match
         return None
 
+    def with_aliases(self, aliases: dict[str, str]) -> "IndicatorRegistry":
+        """Return an isolated registry extended with explicit label-to-code aliases."""
+
+        extended = IndicatorRegistry(self.profile)
+        by_code = {definition.code: definition for definition in extended.definitions}
+        for label, code in aliases.items():
+            if definition := by_code.get(code):
+                extended._keys[normalized_key(label)] = definition
+        return extended
+
     def suggest(
         self, value: object, *, limit: int = 3, min_score: float = 0.72
     ) -> list[IndicatorSuggestion]:
@@ -132,6 +173,18 @@ class IndicatorRegistry:
                 and normalized_key(definition.code) in compact
             }
         )
+
+    def find_mentions(self, text: str) -> set[str]:
+        """Find indicators named in document text without requiring numeric extraction."""
+
+        mentions: set[str] = set()
+        for raw_line in text.splitlines():
+            line = re.sub(r"^#{1,6}\s*", "", normalize_text(raw_line))
+            for segment in re.split(r"\s*\|\s*", line):
+                candidate = segment.strip(" *_`|:;.")
+                if definition := self.match(candidate):
+                    mentions.add(definition.code)
+        return mentions
 
 
 def detect_profile(text: str) -> tuple[str, list[str]]:

@@ -61,6 +61,7 @@ class IndicatorResult(BaseModel):
     orientation: Literal["row", "column", "page_text", "split_table_ocr"]
     source: Literal["table", "page_text"]
     confidence: float = Field(ge=0, le=1)
+    alignment_repaired: bool = False
 
 
 class IndicatorSuggestion(BaseModel):
@@ -102,6 +103,7 @@ class ExtractionDiagnostics(BaseModel):
     impact_indicator_count: int = 0
     expected_impact_indicator_count: int = 0
     missing_impact_indicators: list[str] = Field(default_factory=list)
+    missing_catalog_indicators: list[str] = Field(default_factory=list)
     fallback_attempted: bool = False
     fallback_names: list[str] = Field(default_factory=list)
     fallback_reasons: list[str] = Field(default_factory=list)
@@ -117,6 +119,7 @@ class DocumentExtraction(BaseModel):
     detected_profile: str | None
     catalog_profile: str
     results: list[IndicatorResult] = Field(default_factory=list)
+    published_indicator_codes: list[str] | None = None
     unmatched_indicators: list[UnmatchedIndicator] = Field(default_factory=list)
     diagnostics: ExtractionDiagnostics = Field(default_factory=ExtractionDiagnostics)
     warnings: list[str] = Field(default_factory=list)

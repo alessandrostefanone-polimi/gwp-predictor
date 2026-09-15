@@ -7,7 +7,7 @@ from .docling_adapter import convert_pdf, export_pages_markdown
 from .fallbacks import DocumentFallbackRequest, TargetedSplitTableOcrFallback
 from .indicators import IndicatorRegistry, detect_profile
 from .models import DocumentExtraction, ExtractionOptions, IndicatorResult, UnmatchedIndicator
-from .normalization import normalized_key
+from .normalization import normalize_text, normalized_key, units_compatible
 from .quality import assess_extraction_quality, build_diagnostics
 from .table_extractor import (
     extract_indicators_from_document,
@@ -65,11 +65,7 @@ def _merge_novel_results(
 ) -> tuple[list[IndicatorResult], int]:
     """Add fallback cells only when they expand document-derived key coverage."""
 
-    covered = {
-        _coverage_key(result, value)
-        for result in existing
-        for value in result.values
-    }
+    covered = {_coverage_key(result, value) for result in existing for value in result.values}
     additions: list[IndicatorResult] = []
     for candidate in candidates:
         novel_values = [
@@ -101,9 +97,81 @@ def _deduplicate_unmatched(
     )
 
 
+def _recovery_aliases(
+    unmatched: list[UnmatchedIndicator],
+    missing_codes: tuple[str, ...],
+    registry: IndicatorRegistry,
+) -> dict[str, str]:
+    """Select unambiguous fuzzy suggestions for a document-local recovery pass."""
+
+    missing = set(missing_codes)
+    definitions = {definition.code: definition for definition in registry.definitions}
+    aliases: dict[str, str] = {}
+    for item in unmatched:
+        candidates = [
+            candidate
+            for candidate in item.candidates
+            if candidate.code in missing
+            and (
+                not item.raw_unit
+                or units_compatible(item.raw_unit, definitions[candidate.code].unit)
+            )
+        ]
+        if not candidates:
+            continue
+        best = candidates[0]
+        second_score = candidates[1].score if len(candidates) > 1 else 0.0
+        if best.score >= 0.74 and best.score - second_score >= 0.05:
+            aliases[item.raw_label] = best.code
+    return aliases
+
+
+def _recover_incomplete_tables(
+    document: object,
+    pages: dict[int, str],
+    registry: IndicatorRegistry,
+    unmatched: list[UnmatchedIndicator],
+    missing_codes: tuple[str, ...],
+) -> list[IndicatorResult]:
+    """Re-read structured tables with safe aliases suggested by the same document."""
+
+    aliases = _recovery_aliases(unmatched, missing_codes, registry)
+    if not aliases:
+        return []
+    recovery_registry = registry.with_aliases(aliases)
+    target_codes = set(aliases.values())
+    recovered = [
+        result
+        for result in extract_indicators_from_document(document, recovery_registry)
+        if result.indicator.code in target_codes
+    ]
+    return _attach_page_products(recovered, pages)
+
+
+def _published_indicator_codes(
+    text: str,
+    registry: IndicatorRegistry,
+    results: list[IndicatorResult],
+    unmatched: list[UnmatchedIndicator],
+) -> list[str]:
+    """Collect document evidence that an indicator is actually published in the PDF."""
+
+    codes = {result.indicator.code for result in results} | registry.find_mentions(text)
+    for item in unmatched:
+        if not item.candidates:
+            continue
+        best = item.candidates[0]
+        second_score = item.candidates[1].score if len(item.candidates) > 1 else 0.0
+        if best.score >= 0.74 and best.score - second_score >= 0.05:
+            codes.add(best.code)
+    return sorted(codes)
+
+
 _GENERIC_CONTEXT = {
     "environmental information",
     "environmental performance",
+    "performance ambientali",
+    "prestazioni ambientali",
     "environmental impacts",
     "impact assessment",
     "resource use",
@@ -111,9 +179,78 @@ _GENERIC_CONTEXT = {
     "waste categories",
 }
 
+_PRODUCT_TERM_RE = re.compile(
+    r"\b(product|prodotto|type|tipo|model|modello|variant|variante)\b",
+    re.IGNORECASE,
+)
+_PERFORMANCE_CONTEXT_RE = re.compile(
+    r"\b(environmental\s+(?:performance|results?|information)|"
+    r"(?:prestazioni|performance)\s+ambientali)\b",
+    re.IGNORECASE,
+)
+_IDENTITY_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9][A-Za-z0-9/.,+_-]{3,}")
+_NON_PRODUCT_CODES = {"en15804", "iso14025", "iso21930"}
 
-def _page_product_context(markdown: str) -> str | None:
-    """Choose an explicit product-like heading or line from one rendered page."""
+
+def _variant_identity_tokens(value: str) -> list[str]:
+    """Return code-like tokens containing both letters and digits."""
+
+    tokens: list[str] = []
+    for match in _IDENTITY_TOKEN_RE.finditer(value):
+        token = match.group(0).strip(".,")
+        key = normalized_key(token)
+        if (
+            len(key) >= 4
+            and any(character.isalpha() for character in key)
+            and any(character.isdigit() for character in key)
+            and key not in _NON_PRODUCT_CODES
+        ):
+            tokens.append(token)
+    return tokens
+
+
+def _product_candidate(value: str, *, is_heading: bool) -> tuple[int, str] | None:
+    """Score one value-free page line as a possible product identity."""
+
+    normalized = normalize_text(value).strip("*_ `")
+    lowered = normalized.casefold()
+    if not normalized or len(normalized) > 180 or lowered in _GENERIC_CONTEXT:
+        return None
+
+    has_product_term = bool(_PRODUCT_TERM_RE.search(normalized))
+    has_performance_context = bool(_PERFORMANCE_CONTEXT_RE.search(normalized))
+    variants = _variant_identity_tokens(normalized)
+    label = normalized
+
+    # Section labels commonly place the actual identity after a colon or spaced dash.
+    # Strip the generic prefix so punctuation differences do not dilute identity scoring.
+    parts = re.split(r"\s+(?:-|\||:)\s*|:\s+", normalized, maxsplit=1)
+    if len(parts) == 2 and parts[1].strip():
+        prefix, suffix = parts[0].strip(), parts[1].strip()
+        if _PRODUCT_TERM_RE.search(prefix) or _PERFORMANCE_CONTEXT_RE.search(prefix):
+            label = suffix
+            variants = _variant_identity_tokens(label)
+
+    if not (has_product_term or has_performance_context or variants):
+        return None
+
+    letters = [character for character in normalized if character.isalpha()]
+    mostly_uppercase = (
+        bool(letters) and sum(character.isupper() for character in letters) / len(letters) >= 0.75
+    )
+    score = (
+        2 * int(is_heading)
+        + 3 * int(has_product_term)
+        + 3 * int(has_performance_context)
+        + min(4, 2 * len(variants))
+        + int(mostly_uppercase)
+        + int(label != normalized)
+    )
+    return score, label
+
+
+def _legacy_page_product_context(markdown: str) -> str | None:
+    """Return a narrow fallback for older explicit product/dimension headings."""
 
     candidates: list[tuple[int, str]] = []
     for raw_line in markdown.splitlines():
@@ -136,6 +273,33 @@ def _page_product_context(markdown: str) -> str | None:
             score = 3 + 2 * int(is_heading) + int(bool(re.search(r"\d", value)))
             candidates.append((score, value))
     return max(candidates, default=(0, None), key=lambda item: item[0])[1]
+
+
+def _page_product_context(markdown: str) -> str | None:
+    """Choose an unambiguous product-like heading or line from one rendered page."""
+
+    candidates: dict[str, tuple[int, str]] = {}
+    for raw_line in markdown.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("|") or line.startswith("<!--"):
+            continue
+        is_heading = bool(re.match(r"^#{1,6}\s+", line))
+        value = re.sub(r"^#{1,6}\s+", "", line).strip("*_ `")
+        candidate = _product_candidate(value, is_heading=is_heading)
+        if candidate is None:
+            continue
+        score, label = candidate
+        key = normalized_key(label)
+        previous = candidates.get(key)
+        if previous is None or score > previous[0]:
+            candidates[key] = (score, label)
+
+    ranked = sorted(candidates.values(), key=lambda item: (-item[0], item[1].casefold()))
+    if not ranked:
+        return _legacy_page_product_context(markdown)
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 2:
+        return None
+    return ranked[0][1]
 
 
 def _attach_page_products(
@@ -171,9 +335,7 @@ def _extract_document_results(
     return _deduplicate(_attach_page_products(structured + fallback, pages))
 
 
-def _write_debug(
-    debug_dir: Path, pages: dict[int, str], extraction: DocumentExtraction
-) -> None:
+def _write_debug(debug_dir: Path, pages: dict[int, str], extraction: DocumentExtraction) -> None:
     debug_dir.mkdir(parents=True, exist_ok=True)
     for page_no, markdown in pages.items():
         (debug_dir / f"page-{page_no}.md").write_text(markdown, encoding="utf-8")
@@ -200,9 +362,7 @@ def extract_epd(
     warnings: list[str] = []
     detected_catalog, detection_warnings = detect_profile(all_text)
     detected_profile = (
-        detected_catalog.rsplit("-ef", 1)[0]
-        if "-ef" in detected_catalog
-        else detected_catalog
+        detected_catalog.rsplit("-ef", 1)[0] if "-ef" in detected_catalog else detected_catalog
     )
     if options.profile == "auto":
         catalog_profile = detected_catalog
@@ -222,9 +382,20 @@ def extract_epd(
     initial_quality = assess_extraction_quality(results, registry, unmatched)
     fallback_names: list[str] = []
     fallback_added_results = 0
+    if options.ocr == "auto" and results and initial_quality.fallback_reasons:
+        fallback_names.append("suggested_table_recovery")
+        recovered = _recover_incomplete_tables(
+            document,
+            pages,
+            registry,
+            unmatched,
+            initial_quality.missing_catalog_indicators,
+        )
+        results, added = _merge_novel_results(results, recovered)
+        fallback_added_results += added
+
     # The split-table parser assumes numeric columns are product variants and assigns
-    # A1-A3. It is safe only as a last resort when Docling found no structured results;
-    # incomplete structured documents remain diagnosed for a future general fallback.
+    # A1-A3. Keep it as the last resort for documents with no structured result cells.
     if options.ocr == "auto" and not results:
         fallback = TargetedSplitTableOcrFallback()
         fallback_names.append(fallback.name)
@@ -241,9 +412,8 @@ def extract_epd(
         )
         warnings.extend(fallback_output.warnings)
         unmatched.extend(fallback_output.unmatched_indicators)
-        results, fallback_added_results = _merge_novel_results(
-            results, fallback_output.results
-        )
+        results, added = _merge_novel_results(results, fallback_output.results)
+        fallback_added_results += added
     unmatched = _deduplicate_unmatched(unmatched, results)
     final_quality = assess_extraction_quality(results, registry, unmatched)
     diagnostics = build_diagnostics(
@@ -261,6 +431,9 @@ def extract_epd(
         detected_profile=detected_profile,
         catalog_profile=catalog_profile,
         results=results,
+        published_indicator_codes=_published_indicator_codes(
+            all_text, registry, results, unmatched
+        ),
         unmatched_indicators=unmatched,
         diagnostics=diagnostics,
         warnings=warnings,

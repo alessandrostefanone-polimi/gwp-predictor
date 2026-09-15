@@ -15,6 +15,7 @@ class QualityAssessment:
     impact_indicator_count: int
     expected_impact_indicator_count: int
     missing_impact_indicators: tuple[str, ...]
+    missing_catalog_indicators: tuple[str, ...]
     issues: tuple[ExtractionIssue, ...]
 
     @property
@@ -36,6 +37,8 @@ def assess_extraction_quality(
     impact_codes = {definition.code for definition in registry.impact_definitions}
     covered_impact_codes = extracted_codes & impact_codes
     missing_impact_codes = tuple(sorted(impact_codes - covered_impact_codes))
+    catalog_codes = {definition.code for definition in registry.definitions}
+    missing_catalog_codes = tuple(sorted(catalog_codes - extracted_codes))
     issues: list[ExtractionIssue] = []
 
     if not results:
@@ -86,12 +89,27 @@ def assess_extraction_quality(
             )
         )
 
+    repaired = [result for result in results if result.alignment_repaired]
+    if repaired:
+        issues.append(
+            ExtractionIssue(
+                code="repaired_table_alignment",
+                severity="info",
+                message=(
+                    f"Reconstructed {len(repaired)} malformed table rows from ordered "
+                    "module/value sequences."
+                ),
+                indicator_codes=sorted({result.indicator.code for result in repaired}),
+            )
+        )
+
     return QualityAssessment(
         result_count=len(results),
         unique_indicator_count=len(extracted_codes),
         impact_indicator_count=len(covered_impact_codes),
         expected_impact_indicator_count=len(impact_codes),
         missing_impact_indicators=missing_impact_codes,
+        missing_catalog_indicators=missing_catalog_codes,
         issues=tuple(issues),
     )
 
@@ -113,6 +131,7 @@ def build_diagnostics(
         impact_indicator_count=final.impact_indicator_count,
         expected_impact_indicator_count=final.expected_impact_indicator_count,
         missing_impact_indicators=list(final.missing_impact_indicators),
+        missing_catalog_indicators=list(final.missing_catalog_indicators),
         fallback_attempted=bool(names),
         fallback_names=names,
         fallback_reasons=list(initial.fallback_reasons),

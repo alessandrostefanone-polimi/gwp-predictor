@@ -21,6 +21,10 @@ def test_registry_matches_ocr_spacing_aliases_and_merged_units():
     assert registry.match("ADP-minerals&metals*").code == "ADPE"
     assert registry.match("ADP-fossil*").code == "ADPF"
     assert registry.match("SM kg").code == "SM"
+    assert registry.match("Use of secondary material").code == "SM"
+    assert registry.match("Materials for recycling").code == "MFR"
+    assert registry.match("Renewable primary energy as energy carrier").code == "PERE"
+    assert registry.match("Non-renewable primary energy as energy carrier").code == "PENRE"
     assert registry.match("RSF MJ net calorific value").code == "RSF"
 
 

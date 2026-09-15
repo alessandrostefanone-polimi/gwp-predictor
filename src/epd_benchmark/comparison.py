@@ -2,11 +2,18 @@
 
 import re
 from decimal import Decimal, InvalidOperation
+from difflib import SequenceMatcher
+from hashlib import sha256
+from pathlib import PurePosixPath
+from typing import Callable
+from urllib.parse import unquote, urlparse
 
 from epd_benchmark.models import (
     CellDiff,
     ExpectedValue,
     ExtractedCell,
+    ProductAlignment,
+    ProductAlignmentCandidate,
     RecordEvaluation,
     SourceRecord,
     ToleranceConfig,
@@ -14,15 +21,20 @@ from epd_benchmark.models import (
 from epd_extractor.models import DocumentExtraction
 from epd_extractor.normalization import normalize_text, normalized_key, units_compatible
 
+ProductAdjudicator = Callable[[SourceRecord, tuple[ProductAlignmentCandidate, ...]], str | None]
+
 ERROR_STATUSES = {
-    "numeric_mismatch",
     "missing_extraction",
-    "unexpected_extraction",
     "status_mismatch",
     "unit_mismatch",
 }
+INCONSISTENCY_STATUSES = {"numeric_mismatch"}
 
-NON_DENOMINATOR_STATUSES = {"represented_by_aggregate"}
+NON_DENOMINATOR_STATUSES = {
+    "represented_by_aggregate",
+    "not_published",
+    "rounding_ambiguous",
+}
 
 
 def _number_text(raw: str | None) -> str | None:
@@ -64,10 +76,12 @@ def _rounding_tolerance(raw: str | None) -> Decimal:
     return Decimal(1).scaleb(exponent) / 2
 
 
-def _can_apply_rounding_tolerance(expected: Decimal, extracted: Decimal) -> bool:
-    """Do not let display rounding turn a reported zero into a non-zero match."""
+def _rounding_crosses_zero(expected: Decimal, extracted: Decimal) -> bool:
+    """Return whether a rounded interval would cross zero or change sign."""
 
-    return expected != 0 and extracted != 0 and (expected > 0) == (extracted > 0)
+    if expected == 0 or extracted == 0:
+        return expected != extracted
+    return (expected > 0) != (extracted > 0)
 
 
 def flatten_extraction(extraction: DocumentExtraction) -> list[ExtractedCell]:
@@ -116,8 +130,27 @@ def _compare_cell(
     expected: ExpectedValue,
     candidates: list[ExtractedCell],
     tolerance: ToleranceConfig,
+    *,
+    publication_known: bool = False,
+    published_indicator_codes: set[str] | None = None,
 ) -> CellDiff:
     if not candidates:
+        if publication_known and expected.indicator_code not in (
+            published_indicator_codes or set()
+        ):
+            return CellDiff(
+                indicator_code=expected.indicator_code,
+                module=expected.module,
+                scenario=expected.scenario,
+                status="not_published",
+                expected_value=expected.value,
+                expected_status=expected.status,
+                expected_raw=expected.raw_value,
+                message=(
+                    "The digital dataset contains this cell, but the indicator was not "
+                    "found in the PDF's published indicator set."
+                ),
+            )
         return CellDiff(
             indicator_code=expected.indicator_code,
             module=expected.module,
@@ -149,9 +182,7 @@ def _compare_cell(
         "product": selected.product,
         "confidence": selected.confidence,
         "comparison_basis": (
-            f"sum({', '.join(selected.derived_from)})"
-            if selected.derived_from
-            else "direct"
+            f"sum({', '.join(selected.derived_from)})" if selected.derived_from else "direct"
         ),
     }
     if expected.unit and selected.unit and not units_compatible(selected.unit, expected.unit):
@@ -159,8 +190,7 @@ def _compare_cell(
             **base,
             status="unit_mismatch",
             message=(
-                f"Database unit {expected.unit!r} is incompatible with "
-                f"PDF unit {selected.unit!r}."
+                f"Database unit {expected.unit!r} is incompatible with PDF unit {selected.unit!r}."
             ),
         )
     if expected.status != "value" or selected.status != "value":
@@ -179,19 +209,21 @@ def _compare_cell(
         )
 
     absolute_error = abs(selected.value - expected.value)
-    relative_error = (
-        absolute_error / abs(expected.value) if expected.value != 0 else None
+    relative_error = absolute_error / abs(expected.value) if expected.value != 0 else None
+    base_tolerance = max(tolerance.absolute, tolerance.relative * abs(expected.value))
+    rounding_tolerance = (
+        _rounding_tolerance(selected.raw_value) if tolerance.use_pdf_rounding else Decimal(0)
     )
-    thresholds = [tolerance.absolute, tolerance.relative * abs(expected.value)]
-    rounding_suppressed = tolerance.use_pdf_rounding and not _can_apply_rounding_tolerance(
-        expected.value, selected.value
-    )
-    if tolerance.use_pdf_rounding and not rounding_suppressed:
-        thresholds.append(_rounding_tolerance(selected.raw_value))
-    applied_tolerance = max(thresholds)
+    applied_tolerance = max(base_tolerance, rounding_tolerance)
     if absolute_error == 0:
         status = "match_exact"
-    elif absolute_error <= applied_tolerance:
+    elif absolute_error <= base_tolerance:
+        status = "match_within_tolerance"
+    elif absolute_error <= rounding_tolerance and _rounding_crosses_zero(
+        expected.value, selected.value
+    ):
+        status = "rounding_ambiguous"
+    elif absolute_error <= rounding_tolerance:
         status = "match_within_tolerance"
     else:
         status = "numeric_mismatch"
@@ -202,9 +234,14 @@ def _compare_cell(
         relative_error=relative_error,
         applied_tolerance=applied_tolerance,
         message=(
-            "PDF rounding tolerance was not applied because the comparison crosses zero."
-            if rounding_suppressed and absolute_error != 0
-            else None
+            "The PDF's displayed precision cannot distinguish this value from zero."
+            if status == "rounding_ambiguous"
+            else (
+                "The PDF and digital database publish different numeric values beyond "
+                "tolerance; review source revisions and OCR before assigning a cause."
+                if status == "numeric_mismatch"
+                else None
+            )
         ),
     )
 
@@ -243,7 +280,9 @@ def _variant_signatures(value: str) -> set[str]:
     }
 
 
-def _product_score(record_name: str, product: str) -> float:
+def _product_similarity(record_name: str, product: str) -> float:
+    """Score two product labels without consulting any environmental values."""
+
     record_key = normalized_key(record_name)
     product_key = normalized_key(product)
     if product_key and (product_key in record_key or record_key in product_key):
@@ -255,30 +294,232 @@ def _product_score(record_name: str, product: str) -> float:
     record_tokens = _product_tokens(record_name)
     product_tokens = _product_tokens(product)
     if not record_tokens or not product_tokens:
-        return 0.0
-    return len(record_tokens & product_tokens) / len(record_tokens)
+        return SequenceMatcher(None, record_key, product_key).ratio() * 0.75
+    overlap = len(record_tokens & product_tokens)
+    precision = overlap / len(product_tokens)
+    recall = overlap / len(record_tokens)
+    token_f1 = 2 * precision * recall / (precision + recall) if overlap else 0.0
+    character_score = SequenceMatcher(None, record_key, product_key).ratio()
+    return min(1.0, max(character_score * 0.82, 0.58 * token_f1 + 0.42 * character_score))
+
+
+def _record_identity_hints(record: SourceRecord) -> list[tuple[str, float, str]]:
+    """Return weighted textual identity evidence available before comparison."""
+
+    hints: list[tuple[str, float, str]] = [(record.name, 1.0, "record.name")]
+    if record.reference_product:
+        hints.append((record.reference_product, 0.98, "record.reference_product"))
+    hints.extend((name, 0.92, "record.product_names") for name in record.product_names)
+    if record.manufacturer:
+        hints.append((record.manufacturer, 0.45, "record.manufacturer"))
+    if record.geography:
+        hints.append((record.geography, 0.35, "record.geography"))
+    if record.pdf_url:
+        filename = unquote(PurePosixPath(urlparse(record.pdf_url).path).stem)
+        pdf_hint = re.sub(r"[_\-]+", " ", filename)
+        if pdf_hint:
+            hints.append((pdf_hint, 0.68, "record.pdf_filename"))
+    unique: dict[tuple[str, str], tuple[str, float, str]] = {}
+    for text, weight, source in hints:
+        if text and normalized_key(text):
+            unique[(normalized_key(text), source)] = (text, weight, source)
+    return list(unique.values())
+
+
+def _product_contexts(cells: list[ExtractedCell]) -> list[ProductAlignmentCandidate]:
+    grouped: dict[str, list[ExtractedCell]] = {}
+    for cell in cells:
+        if cell.product:
+            grouped.setdefault(normalized_key(cell.product), []).append(cell)
+    contexts: list[ProductAlignmentCandidate] = []
+    for normalized, occurrences in sorted(grouped.items()):
+        labels: dict[str, int] = {}
+        for cell in occurrences:
+            if cell.product:
+                labels[cell.product] = labels.get(cell.product, 0) + 1
+        product = max(labels, key=lambda label: (labels[label], len(label), label.casefold()))
+        contexts.append(
+            ProductAlignmentCandidate(
+                context_id=f"product-{sha256(normalized.encode('utf-8')).hexdigest()[:12]}",
+                product=product,
+                normalized_product=normalized,
+                score=0,
+                page_numbers=sorted({cell.page_no for cell in occurrences}),
+                table_indexes=sorted(
+                    {cell.table_index for cell in occurrences if cell.table_index is not None}
+                ),
+                confidence=max(cell.confidence for cell in occurrences),
+            )
+        )
+    return contexts
+
+
+def _rank_product_contexts(
+    record: SourceRecord, contexts: list[ProductAlignmentCandidate]
+) -> list[ProductAlignmentCandidate]:
+    hints = _record_identity_hints(record)
+    ranked: list[ProductAlignmentCandidate] = []
+    for context in contexts:
+        evidence: list[tuple[float, str]] = []
+        for hint, weight, source in hints:
+            raw_score = _product_similarity(hint, context.product)
+            weighted_score = raw_score * weight
+            if raw_score >= 0.35:
+                evidence.append((weighted_score, f"{source}={raw_score:.3f}"))
+        evidence.sort(reverse=True)
+        best = evidence[0][0] if evidence else 0.0
+        ranked.append(
+            context.model_copy(
+                update={
+                    # Repeated or descriptive metadata fields are not independent votes.
+                    # The strongest identity source decides the score; all evidence remains
+                    # available for deterministic auditing and optional adjudication.
+                    "score": best,
+                    "evidence": [item[1] for item in evidence],
+                }
+            )
+        )
+    return sorted(ranked, key=lambda item: (-item.score, item.product.casefold()))
+
+
+def _has_unresolved_contexts(cells: list[ExtractedCell]) -> bool:
+    """Detect repeated indicator keys that require product/table segmentation."""
+
+    locations: dict[tuple[str, str, str | None], set[tuple[int, int | None]]] = {}
+    for cell in cells:
+        key = (cell.indicator_code, cell.module, cell.scenario)
+        locations.setdefault(key, set()).add((cell.page_no, cell.table_index))
+    return any(len(items) > 1 for items in locations.values())
 
 
 def _align_product(
-    record: SourceRecord, cells: list[ExtractedCell]
-) -> tuple[list[ExtractedCell], str | None, str | None]:
-    products = sorted({cell.product for cell in cells if cell.product})
-    if len(products) <= 1:
-        return cells, products[0] if products else None, None
-    ranked = sorted(
-        ((_product_score(record.name, product), product) for product in products),
-        reverse=True,
-    )
-    best_score, selected = ranked[0]
-    second_score = ranked[1][0]
-    if best_score < 0.35 or best_score == second_score:
-        choices = ", ".join(repr(product) for product in products)
+    record: SourceRecord,
+    cells: list[ExtractedCell],
+    adjudicator: ProductAdjudicator | None = None,
+) -> tuple[list[ExtractedCell], str | None, str | None, ProductAlignment]:
+    contexts = _product_contexts(cells)
+    if not contexts:
+        if _has_unresolved_contexts(cells):
+            reason = (
+                "Repeated indicator/module keys occur in multiple PDF tables, but no "
+                "product contexts could be identified."
+            )
+            return (
+                [],
+                None,
+                f"Could not safely segment product contexts for record {record.name!r}.",
+                ProductAlignment(method="failed", reason=reason),
+            )
+        return cells, None, None, ProductAlignment(method="none")
+
+    ranked = _rank_product_contexts(record, contexts)
+    best = ranked[0]
+    margin = best.score - ranked[1].score if len(ranked) > 1 else best.score
+    method = "single" if len(ranked) == 1 else "deterministic"
+    selected = best if best.score >= 0.50 and (len(ranked) == 1 or margin >= 0.06) else None
+    if selected is None and adjudicator is not None:
+        selected_id = adjudicator(record, tuple(ranked))
+        selected = next((item for item in ranked if item.context_id == selected_id), None)
+        method = "adjudicated"
+    if selected is None:
+        choices = ", ".join(f"{item.product!r} ({item.score:.3f})" for item in ranked)
+        reason = (
+            f"Best product score {best.score:.3f} with margin {margin:.3f} did not meet "
+            "the conservative alignment thresholds."
+        )
         return (
             [],
             None,
             f"Could not uniquely align record {record.name!r} to PDF product contexts: {choices}.",
+            ProductAlignment(
+                method="failed",
+                score=best.score,
+                margin=margin,
+                candidates=ranked,
+                reason=reason,
+            ),
         )
-    return [cell for cell in cells if cell.product == selected], selected, None
+    return (
+        [cell for cell in cells if cell.product == selected.product],
+        selected.product,
+        None,
+        ProductAlignment(
+            method=method,
+            selected_context_id=selected.context_id,
+            selected_product=selected.product,
+            score=selected.score,
+            margin=margin,
+            candidates=ranked,
+            reason=(
+                "Selected from non-numeric record and PDF identity evidence."
+                if method in {"single", "deterministic"}
+                else "Selected by a value-free product adjudicator after deterministic abstention."
+            ),
+        ),
+    )
+
+
+def _values_agree_for_diagnosis(
+    expected: Decimal, extracted: Decimal, extracted_raw: str | None, tolerance: ToleranceConfig
+) -> bool:
+    threshold = max(tolerance.absolute, tolerance.relative * abs(expected))
+    if tolerance.use_pdf_rounding:
+        threshold = max(threshold, _rounding_tolerance(extracted_raw))
+    return abs(extracted - expected) <= threshold
+
+
+def _annotate_numeric_inconsistencies(
+    record: SourceRecord, diffs: list[CellDiff], tolerance: ToleranceConfig
+) -> list[CellDiff]:
+    """Explain likely cross-indicator permutations without changing any comparison."""
+
+    mismatches = [diff for diff in diffs if diff.status == "numeric_mismatch"]
+    annotated: list[CellDiff] = []
+    for diff in diffs:
+        if diff.status != "numeric_mismatch":
+            annotated.append(diff)
+            continue
+        related = []
+        if diff.extracted_value not in (None, 0):
+            related = [
+                other
+                for other in mismatches
+                if other is not diff
+                and other.indicator_code != diff.indicator_code
+                and other.module == diff.module
+                and other.scenario == diff.scenario
+                and other.expected_value not in (None, 0)
+                and _values_agree_for_diagnosis(
+                    other.expected_value,
+                    diff.extracted_value,
+                    diff.extracted_raw,
+                    tolerance,
+                )
+            ]
+        if len(related) == 1:
+            candidate = related[0]
+            annotated.append(
+                diff.model_copy(
+                    update={
+                        "inconsistency_kind": "possible_indicator_permutation",
+                        "related_indicator_code": candidate.indicator_code,
+                        "message": (
+                            "The PDF value disagrees with this database indicator but agrees "
+                            f"with database indicator {candidate.indicator_code!r} for the same "
+                            "module. The mismatch is retained; review the published table, "
+                            "database mapping, and revision history."
+                        ),
+                    }
+                )
+            )
+            continue
+        kind = (
+            "record_pdf_revision_mismatch"
+            if record.revision_match is False
+            else "unresolved_numeric_disagreement"
+        )
+        annotated.append(diff.model_copy(update={"inconsistency_kind": kind}))
+    return annotated
 
 
 def _module_components(module: str) -> tuple[str, ...]:
@@ -447,11 +688,12 @@ def compare_extraction(
     pdf_sha256: str | None = None,
     extraction_path: str | None = None,
     warnings: list[str] | None = None,
+    product_adjudicator: ProductAdjudicator | None = None,
 ) -> RecordEvaluation:
     """Compare all expected cells and identify extracted keys absent from the source."""
 
-    extracted_cells, selected_product, alignment_error = _align_product(
-        record, flatten_extraction(extraction)
+    extracted_cells, selected_product, alignment_error, product_alignment = _align_product(
+        record, flatten_extraction(extraction), product_adjudicator
     )
     combined_warnings = list(warnings or []) + extraction.warnings
     if alignment_error:
@@ -462,6 +704,7 @@ def compare_extraction(
             pdf_sha256=pdf_sha256,
             extraction_path=extraction_path,
             extraction=extraction,
+            product_alignment=product_alignment,
             warnings=combined_warnings,
             error=alignment_error,
         )
@@ -479,6 +722,8 @@ def compare_extraction(
         (item.indicator_code, item.module, item.scenario)
         for item in expected_values + prepared_expected
     }
+    publication_known = extraction.published_indicator_codes is not None
+    published_indicator_codes = set(extraction.published_indicator_codes or [])
     for expected in prepared_expected:
         candidates = [
             cell
@@ -487,7 +732,15 @@ def compare_extraction(
             and cell.module == expected.module
             and (expected.scenario is None or cell.scenario == expected.scenario)
         ]
-        diffs.append(_compare_cell(expected, candidates, tolerance))
+        diffs.append(
+            _compare_cell(
+                expected,
+                candidates,
+                tolerance,
+                publication_known=publication_known,
+                published_indicator_codes=published_indicator_codes,
+            )
+        )
 
     extracted_by_key: dict[tuple[str, str, str | None], list[ExtractedCell]] = {}
     for cell in extracted_cells:
@@ -525,12 +778,12 @@ def compare_extraction(
                     else "direct"
                 ),
                 message=(
-                    "The PDF extraction contains a key absent from the normalized "
-                    "digital record."
+                    "The PDF extraction contains a key absent from the normalized digital record."
                 ),
             )
         )
 
+    diffs = _annotate_numeric_inconsistencies(record, diffs, tolerance)
     return RecordEvaluation(
         record=record,
         status="evaluated",
@@ -540,7 +793,9 @@ def compare_extraction(
         expected_count=len(prepared_expected),
         diff_count=len(diffs),
         error_count=sum(diff.status in ERROR_STATUSES for diff in diffs),
+        inconsistency_count=sum(diff.status in INCONSISTENCY_STATUSES for diff in diffs),
         ambiguous_count=sum(diff.alignment_ambiguous for diff in diffs),
+        product_alignment=product_alignment,
         extraction=extraction,
         diffs=sorted(diffs, key=lambda item: (item.indicator_code, item.module)),
         warnings=combined_warnings,

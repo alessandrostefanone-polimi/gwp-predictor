@@ -5,13 +5,19 @@ import hashlib
 import html
 import json
 from collections import Counter, defaultdict
+from decimal import Decimal
 from pathlib import Path
 
-from epd_benchmark.comparison import ERROR_STATUSES, NON_DENOMINATOR_STATUSES
+from epd_benchmark.comparison import (
+    ERROR_STATUSES,
+    INCONSISTENCY_STATUSES,
+    NON_DENOMINATOR_STATUSES,
+)
 from epd_benchmark.models import EvaluationRun, RecordEvaluation
 
 PASS_STATUSES = {"match_exact", "match_within_tolerance", "match_status"}
-NON_ERROR_STATUSES = PASS_STATUSES | NON_DENOMINATOR_STATUSES
+INFORMATIONAL_STATUSES = {"unexpected_extraction"}
+NON_ERROR_STATUSES = PASS_STATUSES | NON_DENOMINATOR_STATUSES | INFORMATIONAL_STATUSES
 
 REVIEW_VERDICTS = (
     ("", "Unreviewed"),
@@ -41,10 +47,9 @@ REVIEW_REASONS = (
 )
 
 
-def summarize(run: EvaluationRun) -> dict:
-    """Calculate explicit document-, record-, and cell-level denominators."""
+def _cell_summary(evaluated: list[RecordEvaluation]) -> dict:
+    """Calculate cell metrics for a collection of evaluated records."""
 
-    evaluated = [record for record in run.records if record.status == "evaluated"]
     expected_diffs = [
         diff
         for record in evaluated
@@ -54,33 +59,178 @@ def summarize(run: EvaluationRun) -> dict:
     all_diffs = [diff for record in evaluated for diff in record.diffs]
     status_counts = Counter(diff.status for diff in all_diffs)
     accepted = sum(diff.status in PASS_STATUSES for diff in expected_diffs)
+    pipeline_successes = sum(
+        diff.status in PASS_STATUSES | INCONSISTENCY_STATUSES for diff in expected_diffs
+    )
     expected_count = len(expected_diffs)
     errors = sum(diff.status in ERROR_STATUSES for diff in all_diffs)
+    inconsistencies = sum(diff.status in INCONSISTENCY_STATUSES for diff in all_diffs)
     return {
-        "run_id": run.run_id,
-        "source": evaluated[0].record.source if evaluated else None,
-        "documents_total": len(run.records),
-        "documents_evaluated": len(evaluated),
-        "documents_extraction_failed": sum(
-            record.status == "extraction_failed" for record in run.records
-        ),
-        "documents_alignment_failed": sum(
-            record.status == "alignment_failed" for record in run.records
-        ),
-        "documents_source_or_normalization_failed": sum(
-            record.status == "normalization_failed" for record in run.records
-        ),
-        "records_with_errors": sum(record.error_count > 0 for record in evaluated),
-        "records_with_ambiguities": sum(record.ambiguous_count > 0 for record in evaluated),
         "expected_cells": expected_count,
         "accepted_expected_cells": accepted,
         "expected_cell_accuracy": accepted / expected_count if expected_count else None,
+        "pipeline_successful_expected_cells": pipeline_successes,
+        "pipeline_cell_success_rate": (
+            pipeline_successes / expected_count if expected_count else None
+        ),
         "reported_error_diffs": errors,
-        "unexpected_extractions": status_counts.get("unexpected_extraction", 0),
+        "reported_inconsistency_diffs": inconsistencies,
+        "numeric_inconsistencies": status_counts.get("numeric_mismatch", 0),
+        "unexpected_pdf_cells": status_counts.get("unexpected_extraction", 0),
+        "not_published_expected_cells": status_counts.get("not_published", 0),
+        "rounding_ambiguous_cells": status_counts.get("rounding_ambiguous", 0),
         "cells_represented_by_aggregate": status_counts.get(
             "represented_by_aggregate", 0
         ),
         "status_counts": dict(sorted(status_counts.items())),
+    }
+
+
+def _record_error_count(record: RecordEvaluation) -> int:
+    """Recompute errors under current policy, including for legacy run artifacts."""
+
+    return sum(diff.status in ERROR_STATUSES for diff in record.diffs)
+
+
+def _record_inconsistency_count(record: RecordEvaluation) -> int:
+    """Count comparable PDF/database disagreements, including in legacy runs."""
+
+    return sum(diff.status in INCONSISTENCY_STATUSES for diff in record.diffs)
+
+
+def _pdf_key(record: RecordEvaluation) -> str:
+    """Return a stable identity for one physical PDF, with safe fallbacks."""
+
+    return (
+        record.pdf_sha256
+        or record.pdf_path
+        or record.record.pdf_url
+        or f"record:{record.record.record_id}"
+    )
+
+
+def summarize(run: EvaluationRun) -> dict:
+    """Calculate explicit unique-PDF, record, and cell-level denominators."""
+
+    evaluated = [record for record in run.records if record.status == "evaluated"]
+    cells = _cell_summary(evaluated)
+    pdf_groups: dict[str, list[RecordEvaluation]] = defaultdict(list)
+    for record in run.records:
+        pdf_groups[_pdf_key(record)].append(record)
+
+    pdf_rows: list[dict] = []
+    for pdf_id, records in sorted(pdf_groups.items()):
+        evaluated_records = [record for record in records if record.status == "evaluated"]
+        pdf_cells = _cell_summary(evaluated_records)
+        statuses = Counter(record.status for record in records)
+        if len(evaluated_records) == len(records):
+            status = "evaluated"
+        elif evaluated_records:
+            status = "partially_evaluated"
+        elif statuses.get("alignment_failed"):
+            status = "alignment_failed"
+        elif statuses.get("extraction_failed"):
+            status = "extraction_failed"
+        else:
+            status = "normalization_failed"
+        pdf_rows.append(
+            {
+                "pdf_id": pdf_id,
+                "pdf_path": next((record.pdf_path for record in records if record.pdf_path), None),
+                "status": status,
+                "records_total": len(records),
+                "records_evaluated": len(evaluated_records),
+                "records_with_errors": sum(
+                    _record_error_count(record) > 0 for record in evaluated_records
+                ),
+                "records_with_inconsistencies": sum(
+                    _record_inconsistency_count(record) > 0
+                    for record in evaluated_records
+                ),
+                "has_alignment_failure": bool(statuses.get("alignment_failed")),
+                "has_revision_mismatch": any(
+                    record.record.revision_match is False for record in records
+                ),
+                **pdf_cells,
+            }
+        )
+
+    pdf_accuracies = [
+        row["expected_cell_accuracy"]
+        for row in pdf_rows
+        if row["expected_cell_accuracy"] is not None
+    ]
+    unique_pdf_level = {
+        "pdfs_total": len(pdf_rows),
+        "pdfs_evaluated": sum(bool(row["records_evaluated"]) for row in pdf_rows),
+        "pdfs_fully_evaluated": sum(row["status"] == "evaluated" for row in pdf_rows),
+        "pdfs_with_alignment_failures": sum(
+            row["has_alignment_failure"] for row in pdf_rows
+        ),
+        "pdfs_with_revision_mismatches": sum(
+            row["has_revision_mismatch"] for row in pdf_rows
+        ),
+        "pdfs_with_errors": sum(row["records_with_errors"] > 0 for row in pdf_rows),
+        "pdfs_with_inconsistencies": sum(
+            row["records_with_inconsistencies"] > 0 for row in pdf_rows
+        ),
+        "macro_expected_cell_accuracy": (
+            sum(pdf_accuracies) / len(pdf_accuracies) if pdf_accuracies else None
+        ),
+        "pdfs": pdf_rows,
+    }
+    record_level = {
+        "records_total": len(run.records),
+        "records_evaluated": len(evaluated),
+        "records_extraction_failed": sum(
+            record.status == "extraction_failed" for record in run.records
+        ),
+        "records_alignment_failed": sum(
+            record.status == "alignment_failed" for record in run.records
+        ),
+        "records_source_or_normalization_failed": sum(
+            record.status == "normalization_failed" for record in run.records
+        ),
+        "records_with_errors": sum(_record_error_count(record) > 0 for record in evaluated),
+        "records_with_inconsistencies": sum(
+            _record_inconsistency_count(record) > 0 for record in evaluated
+        ),
+        "records_with_revision_mismatches": sum(
+            record.record.revision_match is False for record in run.records
+        ),
+        "records_with_ambiguities": sum(record.ambiguous_count > 0 for record in evaluated),
+        **cells,
+    }
+    return {
+        "run_id": run.run_id,
+        "source": evaluated[0].record.source if evaluated else None,
+        "records_total": record_level["records_total"],
+        "records_evaluated": record_level["records_evaluated"],
+        "records_extraction_failed": record_level["records_extraction_failed"],
+        "records_alignment_failed": record_level["records_alignment_failed"],
+        "records_source_or_normalization_failed": record_level[
+            "records_source_or_normalization_failed"
+        ],
+        "documents_total": unique_pdf_level["pdfs_total"],
+        "documents_evaluated": unique_pdf_level["pdfs_evaluated"],
+        "documents_extraction_failed": sum(
+            row["status"] == "extraction_failed" for row in pdf_rows
+        ),
+        "documents_alignment_failed": unique_pdf_level["pdfs_with_alignment_failures"],
+        "documents_source_or_normalization_failed": sum(
+            row["status"] == "normalization_failed" for row in pdf_rows
+        ),
+        "records_with_errors": record_level["records_with_errors"],
+        "records_with_inconsistencies": record_level["records_with_inconsistencies"],
+        "records_with_revision_mismatches": record_level[
+            "records_with_revision_mismatches"
+        ],
+        "records_with_ambiguities": record_level["records_with_ambiguities"],
+        **cells,
+        # Backward-compatible name; these are informational PDF cells, not errors.
+        "unexpected_extractions": cells["unexpected_pdf_cells"],
+        "record_level": record_level,
+        "unique_pdf_level": unique_pdf_level,
         "tolerance": run.tolerance.model_dump(mode="json"),
     }
 
@@ -93,17 +243,32 @@ def _value_or_status(value: object, status: object) -> object:
     return value if value is not None else status
 
 
+def _percentage(value: Decimal | None) -> str:
+    """Display a fractional value as a percentage without implying false precision."""
+
+    if value is None:
+        return "—"
+    return f"{format(value * Decimal('100'), '.6g')}%"
+
+
 def _record_html(record: RecordEvaluation) -> str:
     rows = []
     for diff in record.diffs:
-        css_class = "pass" if diff.status in NON_ERROR_STATUSES else "error"
+        if diff.status in PASS_STATUSES:
+            css_class = "pass"
+        elif diff.status in INCONSISTENCY_STATUSES:
+            css_class = "inconsistency"
+        elif diff.status in NON_ERROR_STATUSES:
+            css_class = "info"
+        else:
+            css_class = "error"
         if diff.alignment_ambiguous:
             css_class += " ambiguous"
         location = f"page {diff.page_no or '—'}, table {_display(diff.table_index)}"
         rows.append(
             "<tr class='{css}' data-status='{status}'>"
             "<td>{indicator}</td><td>{module}</td><td>{scenario}</td><td>{product}</td>"
-            "<td>{expected}</td><td>{extracted}</td><td>{delta}</td>"
+            "<td>{expected}</td><td>{extracted}</td><td>{delta}</td><td>{percentage}</td>"
             "<td><code>{status}</code>{ambiguous}</td><td>{location}</td><td>{basis}</td>"
             "<td>{message}</td></tr>".format(
                 css=css_class,
@@ -119,6 +284,7 @@ def _record_html(record: RecordEvaluation) -> str:
                     _display(_value_or_status(diff.extracted_value, diff.extracted_status))
                 ),
                 delta=html.escape(_display(diff.absolute_error)),
+                percentage=html.escape(_percentage(diff.relative_error)),
                 ambiguous=(
                     f" <span title='Candidates: {diff.candidate_count}'>ambiguous</span>"
                     if diff.alignment_ambiguous
@@ -138,6 +304,26 @@ def _record_html(record: RecordEvaluation) -> str:
         if record.warnings
         else ""
     )
+    alignment = record.product_alignment
+    alignment_details = ""
+    if alignment is not None:
+        candidate_rows = "".join(
+            "<li><code>{context}</code> {product} — score {score:.3f}; "
+            "evidence: {evidence}; pages: {pages}</li>".format(
+                context=html.escape(candidate.context_id),
+                product=html.escape(candidate.product),
+                score=candidate.score,
+                evidence=html.escape(", ".join(candidate.evidence) or "none"),
+                pages=html.escape(", ".join(map(str, candidate.page_numbers)) or "—"),
+            )
+            for candidate in alignment.candidates
+        )
+        alignment_details = (
+            "<details><summary>Product alignment: "
+            f"{html.escape(alignment.method)} — "
+            f"{html.escape(alignment.selected_product or 'abstained')}</summary>"
+            f"<p>{html.escape(alignment.reason or '')}</p><ul>{candidate_rows}</ul></details>"
+        )
     status_options = "".join(
         f"<option>{html.escape(status)}</option>"
         for status in sorted({diff.status for diff in record.diffs})
@@ -149,19 +335,25 @@ def _record_html(record: RecordEvaluation) -> str:
 <h1>{html.escape(record.record.name)}</h1>
 <p><strong>Record:</strong> {html.escape(record.record.record_id)} ·
 <strong>Version:</strong> {html.escape(_display(record.record.version))} ·
+<strong>PDF version:</strong> {html.escape(_display(record.record.pdf_version))} ·
+<strong>Revision match:</strong> {html.escape(_display(record.record.revision_match))} ·
 <strong>Profile:</strong> {html.escape(record.record.profile)}</p>
 <p><a href="{source_link}">Digital source record</a>
 {f' · <a href="{pdf_link}">Official source PDF</a>' if pdf_link else ''}</p>
-<p><strong>Errors:</strong> {record.error_count} ·
+<p><strong>Extraction errors:</strong> {_record_error_count(record)} ·
+<strong>PDF/database inconsistencies:</strong> {_record_inconsistency_count(record)} ·
 <strong>Ambiguous alignments:</strong> {record.ambiguous_count} ·
 <strong>Expected cells:</strong> {record.expected_count}</p>
 {warning_details}
+{alignment_details}
 <label>Status <select id="status-filter"><option value="">all</option>
 {status_options}
 </select></label>
 <label> Search <input id="search" type="search" placeholder="indicator, module, message"></label>
 <table id="diff-table"><thead><tr><th>Indicator</th><th>Module</th><th>Scenario</th><th>Product</th>
-<th>Database</th><th>Extracted</th><th>|Δ|</th><th>Result</th><th>Location</th>
+<th>Database</th><th>Extracted</th><th>|Δ|</th>
+<th title="|PDF − database| / |database| × 100">Percentage error</th>
+<th>Result</th><th>Location</th>
 <th>Basis</th><th>Explanation</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
 <script>
 const statusFilter = document.getElementById('status-filter');
@@ -206,6 +398,7 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
         for diff in diffs:
             if diff is None:
                 indicator = module = scenario = product = expected = extracted = ""
+                absolute_error = percentage_error = ""
                 status = record.status
                 location = "record level"
                 message = record.error or "Record was not evaluated at cell level."
@@ -222,6 +415,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 extracted = _display(
                     _value_or_status(diff.extracted_value, diff.extracted_status)
                 )
+                absolute_error = _display(diff.absolute_error)
+                percentage_error = _percentage(diff.relative_error)
                 status = diff.status
                 location = f"page {_display(diff.page_no)}, table {_display(diff.table_index)}"
                 message = diff.message or ""
@@ -256,6 +451,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                     product,
                     expected,
                     extracted,
+                    absolute_error,
+                    percentage_error,
                     status,
                     location,
                     message,
@@ -282,6 +479,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 f"data-status='{html.escape(status, quote=True)}' "
                 f"data-expected='{html.escape(expected, quote=True)}' "
                 f"data-extracted='{html.escape(extracted, quote=True)}' "
+                f"data-absolute-error='{html.escape(absolute_error, quote=True)}' "
+                f"data-percentage-error='{html.escape(percentage_error, quote=True)}' "
                 f"data-location='{html.escape(location, quote=True)}' "
                 f"data-message='{html.escape(message, quote=True)}' "
                 f"data-has-expected='{int(has_expected)}' "
@@ -291,6 +490,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 f"<td>{html.escape(module or '—')}</td>"
                 f"<td>{html.escape(scenario)}<br><small>{html.escape(product)}</small></td>"
                 f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}</td>"
+                f"<td>{html.escape(absolute_error)}</td>"
+                f"<td>{html.escape(percentage_error)}</td>"
                 f"<td><code>{html.escape(status)}</code><br><small>{html.escape(message)}</small></td>"
                 f"<td>{html.escape(location)}</td>"
                 "<td><select class='review-verdict' aria-label='Human verdict'></select></td>"
@@ -355,7 +556,9 @@ never modified by these annotations.</p>
 </div>
 <div class="review-table-wrap"><table id="review-table"><thead><tr>
 <th>Record/source</th><th>Indicator</th><th>Module</th><th>Scenario/product</th>
-<th>Database</th><th>Extracted</th><th>Automated result</th><th>Location</th>
+<th>Database</th><th>Extracted</th><th>|Δ|</th>
+<th title="|PDF − database| / |database| × 100">Percentage error</th>
+<th>Automated result</th><th>Location</th>
 <th>Human verdict</th><th>Error type</th><th>Note</th>
 </tr></thead><tbody>__REVIEW_ROWS__</tbody></table></div>
 </section>
@@ -487,6 +690,8 @@ never modified by these annotations.</p>
       automated_status: row.dataset.status,
       expected: row.dataset.expected,
       extracted: row.dataset.extracted,
+      absolute_error: row.dataset.absoluteError,
+      percentage_error: row.dataset.percentageError,
       location: row.dataset.location,
       automated_message: row.dataset.message,
       has_expected: row.dataset.hasExpected === '1',
@@ -519,8 +724,8 @@ never modified by these annotations.</p>
     const cells = rows.map(cellData).filter(cell => cell.verdict || cell.reason || cell.note);
     const fields = [
       'review_key','record_id','record_name','indicator','module','scenario','product',
-      'automated_status','expected','extracted','location','reviewer','verdict','reason','note',
-      'reviewed_at'
+      'automated_status','expected','extracted','absolute_error','percentage_error','location',
+      'reviewer','verdict','reason','note','reviewed_at'
     ];
     const lines = [fields.map(csvValue).join(',')];
     for (const cell of cells) lines.push(fields.map(field => csvValue(cell[field])).join(','));
@@ -612,7 +817,8 @@ padding:0 1rem;color:#202124}}
 table{{border-collapse:collapse;width:100%;margin-top:1rem}}
 th,td{{border:1px solid #ddd;padding:.45rem;text-align:left}}
 th{{background:#f4f5f6;position:sticky;top:0}}
-tr.error{{background:#fff0f0}}tr.pass{{background:#f2fff4}}
+tr.error{{background:#fff0f0}}tr.pass{{background:#f2fff4}}tr.info{{background:#f3f6fa}}
+tr.inconsistency{{background:#fff8e6}}
 tr.ambiguous{{box-shadow:inset 4px 0 #d98b00}}code{{font-size:.85em}}label{{margin-right:1rem}}
 .metric{{display:inline-block;padding:.7rem 1rem;margin:.25rem;
 background:#f4f5f6;border-radius:.3rem}}
@@ -660,6 +866,8 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
         "orientation",
         "product",
         "comparison_basis",
+        "inconsistency_kind",
+        "related_indicator",
         "message",
     ]
     with path.open("w", encoding="utf-8", newline="") as stream:
@@ -687,6 +895,8 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
                         "orientation": diff.orientation,
                         "product": diff.product,
                         "comparison_basis": diff.comparison_basis,
+                        "inconsistency_kind": diff.inconsistency_kind,
+                        "related_indicator": diff.related_indicator_code,
                         "message": diff.message,
                     }
                 )
@@ -712,59 +922,138 @@ def generate_report(run: EvaluationRun, run_dir: Path) -> dict:
             indicator_stats[diff.indicator_code][diff.status] += 1
         detail_name = f"{record.record.record_id}.html"
         (records_dir / detail_name).write_text(_record_html(record), encoding="utf-8")
-        css = "error" if record.error_count or record.status != "evaluated" else "pass"
+        current_error_count = _record_error_count(record)
+        current_inconsistency_count = _record_inconsistency_count(record)
+        css = (
+            "error"
+            if current_error_count or record.status != "evaluated"
+            else "inconsistency" if current_inconsistency_count else "pass"
+        )
         record_rows.append(
             f"<tr class='{css}'><td><a href='records/{html.escape(detail_name)}'>"
             f"{html.escape(record.record.name)}</a></td><td>{html.escape(record.status)}</td>"
-            f"<td>{record.expected_count}</td><td>{record.error_count}</td>"
+            f"<td>{record.expected_count}</td><td>{current_error_count}</td>"
+            f"<td>{current_inconsistency_count}</td>"
             f"<td>{record.ambiguous_count}</td><td>{html.escape(record.error or '')}</td></tr>"
         )
     indicator_rows = "".join(
         f"<tr><td>{html.escape(indicator)}</td><td>{sum(counts.values())}</td>"
         f"<td>{sum(count for status, count in counts.items() if status in PASS_STATUSES)}</td>"
         f"<td>{sum(count for status, count in counts.items() if status in ERROR_STATUSES)}"
+        f"</td><td>{sum(count for status, count in counts.items() if status in INCONSISTENCY_STATUSES)}"
         "</td></tr>"
         for indicator, counts in sorted(indicator_stats.items())
     )
+    unique_pdf_rows = "".join(
+        "<tr><td><code>{pdf_id}</code></td><td>{status}</td><td>{records}</td>"
+        "<td>{evaluated}</td><td>{expected}</td><td>{accepted}</td><td>{accuracy}</td>"
+        "<td>{errors}</td><td>{inconsistencies}</td><td>{unexpected}</td></tr>".format(
+            pdf_id=html.escape(row["pdf_id"][:16]),
+            status=html.escape(row["status"]),
+            records=row["records_total"],
+            evaluated=row["records_evaluated"],
+            expected=row["expected_cells"],
+            accepted=row["accepted_expected_cells"],
+            accuracy=(
+                f"{row['expected_cell_accuracy']:.2%}"
+                if row["expected_cell_accuracy"] is not None
+                else "—"
+            ),
+            errors=row["reported_error_diffs"],
+            inconsistencies=row["reported_inconsistency_diffs"],
+            unexpected=row["unexpected_pdf_cells"],
+        )
+        for row in summary["unique_pdf_level"]["pdfs"]
+    )
     accuracy = summary["expected_cell_accuracy"]
     accuracy_text = f"{accuracy:.2%}" if accuracy is not None else "—"
+    pipeline_rate = summary["pipeline_cell_success_rate"]
+    pipeline_rate_text = f"{pipeline_rate:.2%}" if pipeline_rate is not None else "—"
+    pdf_macro_accuracy = summary["unique_pdf_level"]["macro_expected_cell_accuracy"]
+    pdf_macro_accuracy_text = (
+        f"{pdf_macro_accuracy:.2%}" if pdf_macro_accuracy is not None else "—"
+    )
     human_review = _human_review_html(run)
     body = f"""
 <h1>EPD extraction benchmark — {html.escape(run.run_id)}</h1>
 <p>Extractor {html.escape(run.extractor_version)} ·
 profile mode {html.escape(run.profile_mode)} · OCR {html.escape(run.ocr)}</p>
-<div class="metric"><strong>{summary['documents_evaluated']}</strong><br>documents evaluated</div>
-<div class="metric"><strong>{summary['records_with_errors']}</strong><br>records with errors</div>
+<div class="metric"><strong>{summary['records_evaluated']}</strong><br>records evaluated</div>
+<div class="metric"><strong>{summary['documents_evaluated']}</strong><br>unique PDFs evaluated</div>
+<div class="metric"><strong>{summary['records_with_errors']}</strong><br>records with extraction errors</div>
+<div class="metric"><strong>{summary['records_with_inconsistencies']}</strong><br>records with PDF/database inconsistencies</div>
+<div class="metric"><strong>{summary['numeric_inconsistencies']}</strong><br>numeric inconsistencies</div>
+<div class="metric"><strong>{summary['records_with_revision_mismatches']}</strong><br>record/PDF revision mismatches</div>
 <div class="metric"><strong>{summary['expected_cells']}</strong><br>expected cells</div>
-<div class="metric"><strong>{accuracy_text}</strong><br>tolerance-adjusted accuracy</div>
+<div class="metric"><strong>{pipeline_rate_text}</strong><br>pipeline cell success</div>
+<div class="metric"><strong>{accuracy_text}</strong><br>PDF/database agreement</div>
+<div class="metric"><strong>{pdf_macro_accuracy_text}</strong><br>unique-PDF macro accuracy</div>
+<div class="metric"><strong>{summary['unexpected_pdf_cells']}</strong><br>informational PDF-only cells</div>
 <p>Tolerance: absolute {html.escape(str(run.tolerance.absolute))},
-relative {html.escape(str(run.tolerance.relative))},
+relative {html.escape(str(run.tolerance.relative))} ({html.escape(_percentage(run.tolerance.relative))}),
 PDF rounding {run.tolerance.use_pdf_rounding}.</p>
 <p><a href="summary.json">Summary JSON</a> ·
 <a href="diffs.csv">All diffs CSV</a> ·
 <a href="report.md">Markdown report</a></p>
 <h2>Records</h2><table><thead><tr><th>Record</th><th>Status</th>
-<th>Expected cells</th><th>Errors</th><th>Ambiguous</th><th>Failure</th></tr></thead>
+<th>Expected cells</th><th>Extraction errors</th><th>Inconsistencies</th><th>Ambiguous</th><th>Failure</th></tr></thead>
 <tbody>{''.join(record_rows)}</tbody></table>
+<h2>Unique PDFs</h2><table><thead><tr><th>PDF</th><th>Status</th><th>Records</th>
+<th>Evaluated</th><th>Expected cells</th><th>Accepted</th><th>Accuracy</th>
+<th>Extraction errors</th><th>Inconsistencies</th><th>PDF-only cells</th></tr></thead><tbody>{unique_pdf_rows}</tbody></table>
 <h2>Indicators</h2><table><thead><tr><th>Indicator</th><th>Diffs</th>
-<th>Accepted</th><th>Errors</th></tr></thead><tbody>{indicator_rows}</tbody></table>
+<th>Accepted</th><th>Extraction errors</th><th>Inconsistencies</th></tr></thead><tbody>{indicator_rows}</tbody></table>
 {human_review}
 """
     (reports_dir / "report.html").write_text(
         _page(f"EPD benchmark {run.run_id}", body), encoding="utf-8"
     )
+    pdf_markdown_rows = "\n".join(
+        "| `{pdf_id}` | {status} | {records} | {evaluated} | {accuracy} | {errors} | {inconsistencies} | {unexpected} |".format(
+            pdf_id=row["pdf_id"][:16],
+            status=row["status"],
+            records=row["records_total"],
+            evaluated=row["records_evaluated"],
+            accuracy=(
+                f"{row['expected_cell_accuracy']:.2%}"
+                if row["expected_cell_accuracy"] is not None
+                else "—"
+            ),
+            errors=row["reported_error_diffs"],
+            inconsistencies=row["reported_inconsistency_diffs"],
+            unexpected=row["unexpected_pdf_cells"],
+        )
+        for row in summary["unique_pdf_level"]["pdfs"]
+    )
     markdown = f"""# EPD extraction benchmark: {run.run_id}
 
-- Documents evaluated: {summary['documents_evaluated']} / {summary['documents_total']}
-- Product alignment failures: {summary['documents_alignment_failed']}
-- Records with errors: {summary['records_with_errors']} / {summary['documents_evaluated']}
+- Records evaluated: {summary['records_evaluated']} / {summary['records_total']}
+- Unique PDFs evaluated: {summary['documents_evaluated']} / {summary['documents_total']}
+- Record alignment failures: {summary['records_alignment_failed']}
+- Unique PDFs with alignment failures: {summary['documents_alignment_failed']}
+- Records with extraction errors: {summary['records_with_errors']} / {summary['records_evaluated']}
+- Records with PDF/database inconsistencies: {summary['records_with_inconsistencies']} / {summary['records_evaluated']}
+- Numeric inconsistencies: {summary['numeric_inconsistencies']}
+- Record/PDF revision mismatches: {summary['records_with_revision_mismatches']}
 - Records with ambiguous alignments: {summary['records_with_ambiguities']}
 - Detailed cells represented by aggregate comparisons: {summary['cells_represented_by_aggregate']}
+- Expected cells not published in PDFs: {summary['not_published_expected_cells']}
+- PDF-rounding ambiguous cells: {summary['rounding_ambiguous_cells']}
+- Informational PDF-only cells: {summary['unexpected_pdf_cells']}
 - Accepted expected cells: {summary['accepted_expected_cells']} / {summary['expected_cells']}
-- Tolerance-adjusted accuracy: {accuracy_text}
+- Pipeline-successful expected cells: {summary['pipeline_successful_expected_cells']} / {summary['expected_cells']}
+- Pipeline cell success rate: {pipeline_rate_text}
+- Record-weighted PDF/database agreement: {accuracy_text}
+- Unique-PDF macro expected-cell accuracy: {pdf_macro_accuracy_text}
 - Absolute tolerance: `{run.tolerance.absolute}`
 - Relative tolerance: `{run.tolerance.relative}`
 - PDF rounding tolerance enabled: `{run.tolerance.use_pdf_rounding}`
+
+## Unique PDFs
+
+| PDF | Status | Records | Evaluated | Accuracy | Extraction errors | Inconsistencies | PDF-only cells |
+|---|---:|---:|---:|---:|---:|---:|---:|
+{pdf_markdown_rows}
 
 See [the interactive HTML report](report.html) and [all cell diffs](diffs.csv).
 """

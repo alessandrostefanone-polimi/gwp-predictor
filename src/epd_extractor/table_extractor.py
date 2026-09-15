@@ -6,6 +6,10 @@ from collections.abc import Iterable
 from .indicators import IndicatorRegistry
 from .models import IndicatorDefinition, IndicatorResult, ModuleValue, UnmatchedIndicator
 from .normalization import (
+    EpdUnitMatch,
+    extract_epd_value_tokens,
+    extract_module_tokens,
+    match_epd_unit,
     normalize_module,
     normalize_text,
     parse_epd_value,
@@ -61,12 +65,135 @@ def _module_and_group(parts: Iterable[str]) -> tuple[str | None, str | None]:
     return None, None
 
 
-def _find_row_unit(row: list[str], definition: IndicatorDefinition) -> str | None:
-    return next((cell for cell in row if units_compatible(cell, definition.unit)), None)
+def _find_row_unit(row: list[str], definition: IndicatorDefinition) -> EpdUnitMatch | None:
+    return next(
+        (match for cell in row if (match := match_epd_unit(cell, definition.unit))),
+        None,
+    )
 
 
 def _confidence(value_count: int, has_unit: bool) -> float:
     return min(0.99, 0.60 + (0.18 if has_unit else 0) + min(value_count, 10) * 0.02)
+
+
+def _row_module_columns(
+    table: object,
+    grid: list[list[str]],
+    row_idx: int,
+) -> list[tuple[str, str | None]]:
+    """Return module/group pairs in physical column order for one row."""
+
+    columns: list[tuple[str, str | None]] = []
+    for col_idx in range(len(grid[row_idx])):
+        module, group = _module_and_group(_header_parts(table, grid, row_idx, col_idx))
+        if module is not None:
+            columns.append((module, group))
+    return columns
+
+
+def _header_module_columns(
+    table: object,
+    grid: list[list[str]],
+    row_idx: int,
+) -> list[tuple[str, None]]:
+    """Recover modules from merged header cells in physical reading order."""
+
+    cells = getattr(getattr(table, "data", None), "table_cells", []) or []
+    headers = sorted(
+        (
+            cell
+            for cell in cells
+            if getattr(cell, "column_header", False) and cell.start_row_offset_idx < row_idx
+        ),
+        key=lambda cell: (cell.start_row_offset_idx, cell.start_col_offset_idx),
+    )
+    modules = [module for cell in headers for module in extract_module_tokens(cell.text)]
+    if not modules:
+        modules = [
+            module
+            for header_row in grid[:row_idx]
+            for cell in header_row
+            for module in extract_module_tokens(cell)
+        ]
+    return [(module, None) for module in modules]
+
+
+def _remove_indicator_prefix(text: str, definition: IndicatorDefinition) -> str:
+    """Remove a leading indicator code while retaining merged unit/value content."""
+
+    code_pattern = re.escape(definition.code).replace(r"\-", r"[\s-]*")
+    return normalize_text(re.sub(rf"^\s*{code_pattern}\b", "", text, count=1, flags=re.I))
+
+
+def _ordered_row_tokens(
+    row: list[str],
+    label_col: int,
+    definition: IndicatorDefinition,
+) -> list[str]:
+    """Collect EPD values in reading order after removing labels and unit fragments."""
+
+    tokens: list[str] = []
+    for col_idx, cell in enumerate(row):
+        residual = _remove_indicator_prefix(cell, definition) if col_idx == label_col else cell
+        if unit_match := match_epd_unit(residual, definition.unit):
+            residual = unit_match.residual
+        tokens.extend(extract_epd_value_tokens(residual))
+    return tokens
+
+
+def _repair_row_alignment(
+    table: object,
+    grid: list[list[str]],
+    row_idx: int,
+    label_col: int,
+    definition: IndicatorDefinition,
+    positional_values: list[ModuleValue],
+    unit_match: EpdUnitMatch | None,
+) -> list[ModuleValue] | None:
+    """Repair a row only when value order and module cardinality are unambiguous."""
+
+    raw_values = _ordered_row_tokens(grid[row_idx], label_col, definition)
+    physical_columns = _row_module_columns(table, grid, row_idx)
+    header_columns = _header_module_columns(table, grid, row_idx)
+    module_columns = next(
+        (
+            columns
+            for columns in (physical_columns, header_columns)
+            if len(columns) == len(raw_values)
+            and len(columns) >= 2
+            and len({module for module, _ in columns}) == len(columns)
+        ),
+        None,
+    )
+    if module_columns is None:
+        return None
+
+    modules = [module for module, _ in module_columns]
+    covered_modules = {value.module for value in positional_values}
+    has_merged_values = any(len(extract_epd_value_tokens(cell)) > 1 for cell in grid[row_idx])
+    suspicious = (
+        covered_modules != set(modules)
+        or len(positional_values) != len(module_columns)
+        or has_merged_values
+        or bool(unit_match and unit_match.embedded_values)
+    )
+    if not suspicious:
+        return None
+
+    repaired: list[ModuleValue] = []
+    for (module, group), raw_value in zip(module_columns, raw_values, strict=True):
+        parsed = parse_epd_value(raw_value)
+        repaired.append(
+            ModuleValue(
+                module=module,
+                group=group,
+                product=group if _looks_like_product_label(group) else None,
+                value=parsed.value,
+                status=parsed.status,
+                raw_value=parsed.raw,
+            )
+        )
+    return repaired
 
 
 def _row_result(
@@ -80,7 +207,8 @@ def _row_result(
     definition: IndicatorDefinition,
 ) -> IndicatorResult | None:
     row = grid[row_idx]
-    raw_unit = _find_row_unit(row, definition)
+    unit_match = _find_row_unit(row, definition)
+    raw_unit = unit_match.raw_unit if unit_match else None
     values: list[ModuleValue] = []
     for col_idx, raw_value in enumerate(row):
         if col_idx == label_col:
@@ -101,6 +229,25 @@ def _row_result(
                 raw_value=parsed.raw,
             )
         )
+    repaired_values = _repair_row_alignment(
+        table,
+        grid,
+        row_idx,
+        label_col,
+        definition,
+        values,
+        unit_match,
+    )
+    alignment_repaired = repaired_values is not None
+    if repaired_values is not None:
+        values = repaired_values
+    elif any(len(extract_epd_value_tokens(cell)) > 1 for cell in row) or bool(
+        unit_match and unit_match.embedded_values
+    ):
+        # The physical cells are known to be merged, but header/value cardinality
+        # could not establish a unique reconstruction. Dropping the row produces a
+        # visible missing extraction instead of shifted numeric mismatches.
+        return None
     if not values:
         return None
     return IndicatorResult(
@@ -112,7 +259,11 @@ def _row_result(
         table_index=table_index,
         orientation="row",
         source="table",
-        confidence=_confidence(len(values), raw_unit is not None),
+        confidence=max(
+            0.0,
+            _confidence(len(values), raw_unit is not None) - (0.08 if alignment_repaired else 0),
+        ),
+        alignment_repaired=alignment_repaired,
     )
 
 
@@ -173,14 +324,19 @@ def _column_result(
         return None
     raw_unit = next(
         (
-            grid[row_idx][indicator_col]
+            match.raw_unit
             for row_idx in range(header_row + 1, first_module_row)
-            if units_compatible(grid[row_idx][indicator_col], definition.unit)
+            if (match := match_epd_unit(grid[row_idx][indicator_col], definition.unit))
+            and not match.embedded_values
         ),
         None,
     )
-    if raw_unit is None and units_compatible(raw_label, definition.unit):
-        raw_unit = raw_label
+    if (
+        raw_unit is None
+        and (label_unit := match_epd_unit(raw_label, definition.unit))
+        and not label_unit.embedded_values
+    ):
+        raw_unit = label_unit.raw_unit
     # This guard rejects contribution tables whose cells are percentages.
     if raw_unit is None:
         return None
@@ -253,7 +409,9 @@ def extract_indicators_from_table(
             )
             candidates = [item for item in (row_result, column_result) if item is not None]
             if candidates:
-                results.append(max(candidates, key=lambda item: (len(item.values), item.confidence)))
+                results.append(
+                    max(candidates, key=lambda item: (len(item.values), item.confidence))
+                )
     deduplicated: dict[tuple, IndicatorResult] = {}
     for result in results:
         deduplicated[_result_key(result)] = result

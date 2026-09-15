@@ -79,6 +79,18 @@ def _add_evaluate_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ocr", choices=("auto", "on", "off"), default="auto")
     parser.add_argument("--workers", type=_positive_int, default=1)
     parser.add_argument("--force-extraction", action="store_true")
+    parser.add_argument(
+        "--product-adjudicator",
+        choices=("none", "ollama"),
+        default="none",
+        help="Use a value-free local LLM only after deterministic product alignment abstains.",
+    )
+    parser.add_argument("--product-adjudicator-model", default="qwen3.5:4b")
+    parser.add_argument(
+        "--ollama-endpoint",
+        default="http://127.0.0.1:11434/api/chat",
+        help="Local Ollama chat endpoint; non-local URLs are rejected.",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -108,6 +120,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--ocr", choices=("auto", "on", "off"), default="auto")
     run.add_argument("--workers", type=_positive_int, default=1)
     run.add_argument("--force-extraction", action="store_true")
+    run.add_argument(
+        "--product-adjudicator", choices=("none", "ollama"), default="none"
+    )
+    run.add_argument("--product-adjudicator-model", default="qwen3.5:4b")
+    run.add_argument("--ollama-endpoint", default="http://127.0.0.1:11434/api/chat")
     return parser
 
 
@@ -154,12 +171,17 @@ def main(argv: list[str] | None = None) -> int:
                 ocr=args.ocr,
                 workers=args.workers,
                 force=args.force_extraction,
+                product_adjudicator=args.product_adjudicator,
+                product_adjudicator_model=args.product_adjudicator_model,
+                ollama_endpoint=args.ollama_endpoint,
             )
             summary = generate_report(run, run_dir)
             print(f"Report: {run_dir / 'reports' / 'report.html'}")
             print(
-                f"Records with errors: {summary['records_with_errors']}/"
-                f"{summary['documents_evaluated']}"
+                f"Records with extraction errors: {summary['records_with_errors']}/"
+                f"{summary['records_evaluated']}; PDF/database inconsistencies: "
+                f"{summary['records_with_inconsistencies']} records, "
+                f"{summary['numeric_inconsistencies']} cells"
             )
             return 0
         run_dir = args.run_dir.expanduser().resolve()

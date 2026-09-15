@@ -78,18 +78,31 @@ The adapter normalizes both:
 
 ILCD UUIDs are mapped to the same canonical catalogs used by `epd-extractor`. Where the digital
 record supplies an explicit module declaration, database placeholder values for undeclared
-modules are excluded. An exchange block that is zero for every declared module is also excluded as
-an unverified placeholder; true zero LCIA results remain eligible. This conservative rule reduces
-coverage instead of incorrectly treating an unpopulated digital field as ground truth. The adapter
-selects A1, A2 EF 3.0, or A2 EF 3.1 metadata from compliance and method UUIDs.
+modules are excluded. Explicit zero values for declared modules are retained for both LCIA results
+and exchanges: a present zero is distinct from an absent value. The adapter selects A1, A2 EF 3.0,
+or A2 EF 3.1 metadata from compliance and method UUIDs.
 
 ## Comparison rules
 
 Cells are keyed by indicator, lifecycle module, scenario, and—where present—product variant.
-Multi-product PDFs are aligned to the digital record from normalized product/variant labels before
-any values are compared. Numeric proximity is never used to select a product. If product labels do
-not produce one unique alignment, the record is reported as `alignment_failed` rather than expanded
-into cell-level mismatches.
+Multi-product PDFs are represented as stable, value-free product contexts with label, page/table
+provenance, and extraction confidence. Alignment ranks them against the record name, reference-flow
+name, alternative product names, manufacturer/geography metadata, variant signatures, and the linked
+PDF filename. Numeric proximity is never used to select a product. The selected context, candidate
+scores, score margin, and evidence are persisted in `ProductAlignment`.
+
+Result pages are segmented before comparison. Product identities may come from explicit product
+terms, environmental-performance section labels, or punctuation-insensitive alphanumeric variant
+codes. Generic section prefixes are removed before scoring. Once a context is selected, unlabeled
+cells and cells belonging to every other context are excluded. A lone detected label is still scored
+against record identity; it is not accepted merely because it is the only label. Repeated
+indicator/module keys without usable contexts produce `alignment_failed` instead of numeric diffs.
+
+If deterministic evidence is insufficient, the default behavior remains `alignment_failed`. An
+optional local Ollama adjudicator can inspect the same value-free identity payload by passing
+`--product-adjudicator ollama`; it must return one supplied context ID or abstain. Responses are
+cached by model, prompt version, record metadata, and candidates. Non-local Ollama endpoints are
+rejected. Expected or extracted environmental values are absent from this interface.
 
 Module granularity is reconciled without inventing component values. If one source publishes
 `A1-A3` and the other publishes A1, A2, and A3, the detailed side is summed and compared once as
@@ -108,15 +121,29 @@ max(
 )
 ```
 
+Relative tolerance is expressed as a fraction: for example, `0.001` is `0.1%`. The absolute or PDF
+rounding tolerance can still be larger, especially for small database values. HTML diff and review
+tables show percentage error as `|PDF − database| / |database| × 100`; it is undefined when the
+database value is zero.
+
 The evaluator uses decimal arithmetic. It separately reports exact matches, accepted tolerance
 matches, numeric mismatches, missing extractions, unexpected extractions, status mismatches, and
 unit mismatches. `MND`, `MNR`, `INA`, `AGG`, and missing statuses are compared without converting
-them to zero.
+them to zero. Numeric mismatches remain comparable PDF/database inconsistencies: they reduce the
+agreement rate and are never rewritten, but they do not count as extraction errors. Reports expose
+both pipeline cell success and PDF/database agreement. When a mismatched PDF value agrees with a
+different database indicator for the same module, the diff is annotated as a possible indicator
+permutation without changing either mapping or number.
 
 When more than one PDF value can match the same database indicator/module, the numerically closest
 candidate is not selected. After product alignment, remaining duplicate occurrences are selected by
 unit, status, confidence, and stable document order; the alignment is marked ambiguous. Ambiguities
-are counted separately from numerical errors.
+are counted separately from both extraction errors and source inconsistencies.
+
+Merged table cells are tokenized before scalar parsing. When the ordered value-token count matches
+the ordered lifecycle-module headers, the row is reconstructed and marked `alignment_repaired`.
+Cells containing multiple numeric tokens are never concatenated into one number; an irreconcilable
+row remains an extraction/alignment problem rather than becoming a numeric inconsistency.
 
 With `--ocr auto`, the normal text/table path runs first. When it extracts no indicators, the
 extractor scans numeric pages in the latter half of the document and applies a targeted OCR parser

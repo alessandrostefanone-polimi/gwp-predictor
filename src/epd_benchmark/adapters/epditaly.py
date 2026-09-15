@@ -162,6 +162,66 @@ def _unit_from_item(item: dict[str, Any]) -> str | None:
     return None
 
 
+def _reference_product(dataset: dict[str, Any]) -> tuple[str | None, str | None]:
+    """Return the declared reference-flow label and unit when available."""
+
+    process_info = dataset.get("processInformation", {})
+    quantitative = process_info.get("quantitativeReference", {})
+    reference_ids = quantitative.get("referenceToReferenceFlow", []) or []
+    if not isinstance(reference_ids, list):
+        reference_ids = [reference_ids]
+    reference_ids = {str(value) for value in reference_ids}
+    exchanges = dataset.get("exchanges", {}).get("exchange", []) or []
+    if isinstance(exchanges, dict):
+        exchanges = [exchanges]
+    for exchange in exchanges:
+        if not isinstance(exchange, dict):
+            continue
+        is_reference = exchange.get("referenceFlow") is True
+        if not is_reference and str(exchange.get("dataSetInternalID")) not in reference_ids:
+            continue
+        reference = exchange.get("referenceToFlowDataSet") or {}
+        label = _english_description(reference) if isinstance(reference, dict) else ""
+        flow_properties = exchange.get("flowProperties", []) or []
+        if isinstance(flow_properties, dict):
+            flow_properties = [flow_properties]
+        unit = next(
+            (
+                str(item.get("referenceUnit"))
+                for item in flow_properties
+                if isinstance(item, dict)
+                and item.get("referenceFlowProperty") is True
+                and item.get("referenceUnit")
+            ),
+            None,
+        )
+        return label or None, unit
+    return None, None
+
+
+def _record_identity_metadata(dataset: dict[str, Any]) -> tuple[list[str], str | None]:
+    """Collect concise product-name and geography hints from process metadata."""
+
+    process_info = dataset.get("processInformation", {})
+    names: list[str] = []
+    for item in _walk_key(process_info.get("dataSetInformation", {}), "baseName"):
+        candidates = item if isinstance(item, list) else [item]
+        for candidate in candidates:
+            if isinstance(candidate, dict) and candidate.get("value"):
+                names.append(normalize_text(candidate["value"]))
+    for item in _walk_key(process_info.get("technology", {}), "technologicalApplicability"):
+        candidates = item if isinstance(item, list) else [item]
+        for candidate in candidates:
+            if isinstance(candidate, dict) and candidate.get("value"):
+                names.append(normalize_text(candidate["value"]))
+    location = (
+        process_info.get("geography", {})
+        .get("locationOfOperationSupplyOrProduction", {})
+        .get("location")
+    )
+    return list(dict.fromkeys(name for name in names if name)), location
+
+
 class EpdItalyAdapter(BenchmarkSource):
     """Read official public EPD Italy digital data and linked declarations."""
 
@@ -209,16 +269,35 @@ class EpdItalyAdapter(BenchmarkSource):
     ) -> SourceRecord:
         record_id = str(summary["uuid"])
         pdf_urls = _official_pdf_urls(dataset)
+        pdf_version = (
+            parse_qs(urlparse(pdf_urls[0]).query).get("version", [None])[0]
+            if pdf_urls
+            else None
+        )
+        record_version = str(summary.get("version")) if summary.get("version") else None
+        reference_product, declared_unit = _reference_product(dataset)
+        product_names, geography = _record_identity_metadata(dataset)
         return SourceRecord(
             source=self.name,
             record_id=record_id,
             name=normalize_text(summary.get("name")) or record_id,
-            version=str(summary.get("version")) if summary.get("version") else None,
+            version=record_version,
             registration_number=summary.get("regNo"),
             owner=summary.get("owner"),
+            reference_product=reference_product,
+            product_names=product_names,
+            manufacturer=summary.get("owner"),
+            geography=geography,
+            declared_unit=declared_unit,
             profile=_infer_profile(summary, dataset),
             dataset_url=f"{self.endpoint}/processes/{record_id}",
             pdf_url=pdf_urls[0] if pdf_urls else None,
+            pdf_version=pdf_version,
+            revision_match=(
+                record_version == pdf_version
+                if record_version is not None and pdf_version is not None
+                else None
+            ),
             source_terms_url=TERMS_URL,
             attribution="EPDItaly — official public soda4LCA dataset and linked EPD",
         )
@@ -282,19 +361,6 @@ class EpdItalyAdapter(BenchmarkSource):
                 )
                 value, status, raw_value = _value_status(entry.get("value"))
                 module_entries.append((module, scenario, value, status, raw_value))
-            if (
-                reference_key == "referenceToFlowDataSet"
-                and module_entries
-                and all(
-                    status == "value" and value == 0
-                    for _, _, value, status, _ in module_entries
-                )
-            ):
-                warnings.append(
-                    f"Excluded all-zero exchange {definition.code} as a possible "
-                    "digital placeholder."
-                )
-                continue
             for module, scenario, value, status, raw_value in module_entries:
                 expected = ExpectedValue(
                     indicator_code=definition.code,

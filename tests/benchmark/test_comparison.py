@@ -84,7 +84,7 @@ def test_accepts_difference_implied_by_pdf_rounding():
     assert evaluation.error_count == 0
 
 
-def test_pdf_zero_does_not_match_a_nonzero_database_value_by_rounding():
+def test_pdf_zero_is_reported_as_rounding_ambiguous_for_a_tiny_database_value():
     evaluation = compare_extraction(
         _record(),
         [_expected("0.002160000000")],
@@ -93,11 +93,12 @@ def test_pdf_zero_does_not_match_a_nonzero_database_value_by_rounding():
     )
 
     diff = evaluation.diffs[0]
-    assert diff.status == "numeric_mismatch"
-    assert diff.applied_tolerance == Decimal("0.000002160000000")
+    assert diff.status == "rounding_ambiguous"
+    assert diff.applied_tolerance == Decimal("0.005")
     assert diff.message == (
-        "PDF rounding tolerance was not applied because the comparison crosses zero."
+        "The PDF's displayed precision cannot distinguish this value from zero."
     )
+    assert evaluation.error_count == 0
 
 
 def test_applies_relative_tolerance_and_reports_real_mismatches():
@@ -116,7 +117,8 @@ def test_applies_relative_tolerance_and_reports_real_mismatches():
 
     assert accepted.diffs[0].status == "match_within_tolerance"
     assert rejected.diffs[0].status == "numeric_mismatch"
-    assert rejected.error_count == 1
+    assert rejected.error_count == 0
+    assert rejected.inconsistency_count == 1
 
 
 def test_reports_missing_expected_cells():
@@ -132,13 +134,38 @@ def test_reports_missing_expected_cells():
     assert "unexpected_extraction" in statuses
 
 
+def test_reports_indicator_absent_from_scanned_pdf_as_not_published():
+    extraction = _extraction("1", 1, module="A1")
+    extraction.published_indicator_codes = ["GWP-total"]
+    expected = _expected("2", module="A2").model_copy(
+        update={
+            "indicator_code": "HTP-c",
+            "indicator_uuid": "htp-c",
+            "raw_indicator": "HTP-c",
+        }
+    )
+
+    evaluation = compare_extraction(_record(), [expected], extraction, ToleranceConfig())
+
+    expected_diff = next(diff for diff in evaluation.diffs if diff.expected_status is not None)
+    assert expected_diff.status == "not_published"
+    assert evaluation.error_count == 0
+
+
+def test_unexpected_pdf_cells_are_informational_not_errors():
+    evaluation = compare_extraction(
+        _record(), [_expected("1", module="A2")], _extraction("1", 1), ToleranceConfig()
+    )
+
+    assert any(diff.status == "unexpected_extraction" for diff in evaluation.diffs)
+    assert evaluation.error_count == 1
+
+
 def test_selects_product_by_label_before_comparing_values():
     selected = _extraction("10", 10, product="FS17QOR16H1R16 10X2X0,5")
     other = _extraction("20", 20, product="FS17QOR16H1R16 20X2X0,5")
     selected.results.extend(other.results)
-    record = _record().model_copy(
-        update={"name": "0.6/1 kV cable type FS17QOR16H1R16 10X2X0,5"}
-    )
+    record = _record().model_copy(update={"name": "0.6/1 kV cable type FS17QOR16H1R16 10X2X0,5"})
 
     evaluation = compare_extraction(record, [_expected("10")], selected, ToleranceConfig())
 
@@ -150,12 +177,8 @@ def test_selects_product_by_label_before_comparing_values():
 
 def test_product_alignment_uses_full_variant_signature():
     extraction = _extraction("10", 10, product="Cavo FS17QR16H1R16NR16 2X2X 0,5")
-    extraction.results.extend(
-        _extraction("20", 20, product="Cavo FS17QOR16H1R16 20X2X0,5").results
-    )
-    record = _record().model_copy(
-        update={"name": "Cable type FS17QOR16H1R16 2X2X 0,5"}
-    )
+    extraction.results.extend(_extraction("20", 20, product="Cavo FS17QOR16H1R16 20X2X0,5").results)
+    record = _record().model_copy(update={"name": "Cable type FS17QOR16H1R16 2X2X 0,5"})
 
     evaluation = compare_extraction(record, [_expected("10")], extraction, ToleranceConfig())
 
@@ -163,14 +186,147 @@ def test_product_alignment_uses_full_variant_signature():
     assert evaluation.diffs[0].product == "Cavo FS17QR16H1R16NR16 2X2X 0,5"
 
 
+def test_product_alignment_uses_non_numeric_pdf_filename_evidence():
+    extraction = _extraction("10", 10, product="TRINO (VC) PRONTAPRESA")
+    extraction.results.extend(
+        _extraction("20", 20, product="PERFORMANCE AMBIENTALI (SR03) BASE NEXT").results
+    )
+    record = _record().model_copy(
+        update={
+            "name": "1 Base Prontapresa",
+            "pdf_url": "https://example.test/Buzzi-Unicem_EPD1120_Trino_leganti.pdf",
+        }
+    )
+
+    evaluation = compare_extraction(record, [_expected("10")], extraction, ToleranceConfig())
+
+    assert evaluation.status == "evaluated"
+    assert evaluation.diffs[0].product == "TRINO (VC) PRONTAPRESA"
+    assert evaluation.product_alignment is not None
+    assert evaluation.product_alignment.method == "deterministic"
+    assert evaluation.product_alignment.candidates[0].evidence
+
+
+def test_primary_record_identity_outranks_description_listing_all_products():
+    target = _extraction("10", 10, product="R37C3D31S4XC3/XC2/XC1")
+    target.results.extend(_extraction("20", 20, product="R15C3D31S2X0").results)
+    record = _record().model_copy(
+        update={
+            "name": "Multibeton R37C3D31S4XC3XC2XC1",
+            "reference_product": "Multibeton R37C3D31S4XC3XC2XC1",
+            "product_names": ["Available mixtures include R37C3D31S4XC3/XC2/XC1 and R15C3D31S2X0."],
+        }
+    )
+
+    evaluation = compare_extraction(record, [_expected("10")], target, ToleranceConfig())
+
+    assert evaluation.status == "evaluated"
+    assert evaluation.product_alignment is not None
+    assert evaluation.product_alignment.selected_product == "R37C3D31S4XC3/XC2/XC1"
+    assert evaluation.diffs[0].status == "match_exact"
+
+
+def test_value_free_product_adjudicator_can_resolve_deterministic_abstention():
+    extraction = _extraction("10", 10, product="Alpha")
+    extraction.results.extend(_extraction("20", 20, product="Beta").results)
+    observed = []
+
+    def adjudicate(record, candidates):
+        observed.extend(candidates)
+        return next(item.context_id for item in candidates if item.product == "Alpha")
+
+    evaluation = compare_extraction(
+        _record(),
+        [_expected("10")],
+        extraction,
+        ToleranceConfig(),
+        product_adjudicator=adjudicate,
+    )
+
+    assert evaluation.status == "evaluated"
+    assert evaluation.product_alignment is not None
+    assert evaluation.product_alignment.method == "adjudicated"
+    assert evaluation.product_alignment.selected_product == "Alpha"
+    assert observed
+    assert "value" not in type(observed[0]).model_fields
+
+
+def test_single_matching_context_filters_unlabeled_cells_instead_of_mixing_products():
+    extraction = _extraction("10", 10, product="R37C3D31S4XC3/XC2/XC1")
+    unlabeled = _extraction("999", 999)
+    unlabeled.results[0].page_no = 8
+    extraction.results.extend(unlabeled.results)
+    record = _record().model_copy(update={"name": "Multibeton R37C3D31S4XC3XC2XC1"})
+
+    evaluation = compare_extraction(record, [_expected("10")], extraction, ToleranceConfig())
+
+    assert evaluation.status == "evaluated"
+    assert evaluation.diffs[0].status == "match_exact"
+    assert evaluation.diffs[0].candidate_count == 1
+    assert evaluation.product_alignment is not None
+    assert evaluation.product_alignment.method == "single"
+
+
+def test_single_unrelated_context_is_not_accepted_only_because_it_is_detected():
+    extraction = _extraction("10", 10, product="R15C3D31S2X0")
+    unlabeled = _extraction("20", 20)
+    unlabeled.results[0].page_no = 8
+    extraction.results.extend(unlabeled.results)
+    record = _record().model_copy(update={"name": "Multibeton R37C3D31S4XC3XC2XC1"})
+
+    evaluation = compare_extraction(record, [_expected("20")], extraction, ToleranceConfig())
+
+    assert evaluation.status == "alignment_failed"
+    assert evaluation.diffs == []
+    assert evaluation.product_alignment is not None
+    assert evaluation.product_alignment.method == "failed"
+
+
+def test_repeated_unlabeled_tables_require_product_segmentation():
+    extraction = _extraction("10", 10)
+    second = _extraction("20", 20)
+    second.results[0].page_no = 8
+    extraction.results.extend(second.results)
+
+    evaluation = compare_extraction(_record(), [_expected("10")], extraction, ToleranceConfig())
+
+    assert evaluation.status == "alignment_failed"
+    assert "safely segment" in (evaluation.error or "")
+
+
+def test_numeric_permutation_is_annotated_without_remapping_values():
+    first = _extraction("2", 2)
+    second_result = _extraction("1", 1).results[0]
+    second_result.indicator = second_result.indicator.model_copy(
+        update={"code": "AP", "uuid": "ap", "name": "Acidification potential (AP)"}
+    )
+    first.results.append(second_result)
+    second_expected = _expected("2").model_copy(
+        update={"indicator_code": "AP", "indicator_uuid": "ap", "raw_indicator": "AP"}
+    )
+
+    evaluation = compare_extraction(
+        _record(), [_expected("1"), second_expected], first, ToleranceConfig()
+    )
+
+    assert evaluation.error_count == 0
+    assert evaluation.inconsistency_count == 2
+    assert {diff.inconsistency_kind for diff in evaluation.diffs} == {
+        "possible_indicator_permutation"
+    }
+    assert {diff.related_indicator_code for diff in evaluation.diffs} == {
+        "AP",
+        "GWP-total",
+    }
+    assert {diff.extracted_value for diff in evaluation.diffs} == {Decimal("1"), Decimal("2")}
+
+
 def test_does_not_use_expected_number_to_choose_an_ambiguous_candidate():
     extraction = _extraction("10", 10, confidence=0.70)
     preferred = _extraction("100", 100, confidence=0.99)
     extraction.results.extend(preferred.results)
 
-    evaluation = compare_extraction(
-        _record(), [_expected("10")], extraction, ToleranceConfig()
-    )
+    evaluation = compare_extraction(_record(), [_expected("10")], extraction, ToleranceConfig())
 
     diff = next(diff for diff in evaluation.diffs if diff.expected_status is not None)
     assert diff.status == "numeric_mismatch"

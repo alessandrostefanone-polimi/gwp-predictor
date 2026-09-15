@@ -7,6 +7,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from epd_benchmark.adapters import EpdItalyAdapter
+from epd_benchmark.adjudication import OllamaProductAdjudicator
 from epd_benchmark.comparison import compare_extraction
 from epd_benchmark.models import (
     BenchmarkManifest,
@@ -132,6 +133,15 @@ def _evaluate_entry(payload: dict) -> RecordEvaluation:
         pdf_sha256=entry.pdf_sha256,
         extraction_path=extraction_path.relative_to(run_dir).as_posix(),
         warnings=warnings,
+        product_adjudicator=(
+            OllamaProductAdjudicator(
+                model=payload["product_adjudicator_model"],
+                endpoint=payload["ollama_endpoint"],
+                cache_dir=run_dir / "alignments",
+            )
+            if payload["product_adjudicator"] == "ollama"
+            else None
+        ),
     )
     evaluation.extraction = None
     (record_dir / "comparison.json").write_text(
@@ -149,6 +159,9 @@ def evaluate_benchmark(
     ocr: str = "auto",
     workers: int = 1,
     force: bool = False,
+    product_adjudicator: str = "none",
+    product_adjudicator_model: str = "qwen3.5:4b",
+    ollama_endpoint: str = "http://127.0.0.1:11434/api/chat",
 ) -> tuple[EvaluationRun, Path]:
     """Evaluate every ready manifest entry and save a reproducible run."""
 
@@ -170,6 +183,9 @@ def evaluate_benchmark(
             "profile_mode": profile_mode,
             "ocr": ocr,
             "force": force,
+            "product_adjudicator": product_adjudicator,
+            "product_adjudicator_model": product_adjudicator_model,
+            "ollama_endpoint": ollama_endpoint,
         }
         for entry in manifest.entries
     ]
@@ -185,6 +201,10 @@ def evaluate_benchmark(
         extractor_version=_package_version(),
         profile_mode=profile_mode,
         ocr=ocr,
+        product_adjudicator=product_adjudicator,
+        product_adjudicator_model=(
+            product_adjudicator_model if product_adjudicator == "ollama" else None
+        ),
         tolerance=tolerance,
         records=records,
     )

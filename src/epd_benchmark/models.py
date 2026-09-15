@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
+from urllib.parse import parse_qs, urlparse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from epd_extractor.models import DocumentExtraction, ValueStatus
 
@@ -14,6 +15,8 @@ ComparisonStatus = Literal[
     "match_status",
     "numeric_mismatch",
     "missing_extraction",
+    "not_published",
+    "rounding_ambiguous",
     "unexpected_extraction",
     "status_mismatch",
     "unit_mismatch",
@@ -30,11 +33,30 @@ class SourceRecord(BaseModel):
     version: str | None = None
     registration_number: str | None = None
     owner: str | None = None
+    reference_product: str | None = None
+    product_names: list[str] = Field(default_factory=list)
+    manufacturer: str | None = None
+    geography: str | None = None
+    declared_unit: str | None = None
     profile: str
     dataset_url: str
     pdf_url: str | None = None
+    pdf_version: str | None = None
+    revision_match: bool | None = None
     source_terms_url: str | None = None
     attribution: str
+
+    @model_validator(mode="after")
+    def infer_linked_pdf_revision(self) -> "SourceRecord":
+        """Backfill revision metadata when loading legacy manifests and runs."""
+
+        if self.pdf_version is None and self.pdf_url:
+            linked = parse_qs(urlparse(self.pdf_url).query).get("version", [None])[0]
+            if linked:
+                self.pdf_version = linked
+        if self.revision_match is None and self.version and self.pdf_version:
+            self.revision_match = self.version == self.pdf_version
+        return self
 
 
 class ExpectedValue(BaseModel):
@@ -126,7 +148,34 @@ class CellDiff(BaseModel):
     product: str | None = None
     confidence: float | None = None
     comparison_basis: str | None = None
+    inconsistency_kind: str | None = None
+    related_indicator_code: str | None = None
     message: str | None = None
+
+
+class ProductAlignmentCandidate(BaseModel):
+    """One value-free PDF product context considered during record alignment."""
+
+    context_id: str
+    product: str
+    normalized_product: str
+    score: float = Field(ge=0, le=1)
+    evidence: list[str] = Field(default_factory=list)
+    page_numbers: list[int] = Field(default_factory=list)
+    table_indexes: list[int] = Field(default_factory=list)
+    confidence: float = Field(ge=0, le=1)
+
+
+class ProductAlignment(BaseModel):
+    """Auditable product-context selection, including abstentions."""
+
+    method: Literal["none", "single", "deterministic", "adjudicated", "failed"]
+    selected_context_id: str | None = None
+    selected_product: str | None = None
+    score: float | None = None
+    margin: float | None = None
+    candidates: list[ProductAlignmentCandidate] = Field(default_factory=list)
+    reason: str | None = None
 
 
 class RecordEvaluation(BaseModel):
@@ -146,6 +195,8 @@ class RecordEvaluation(BaseModel):
     diff_count: int = 0
     error_count: int = 0
     ambiguous_count: int = 0
+    inconsistency_count: int = 0
+    product_alignment: ProductAlignment | None = None
     extraction: DocumentExtraction | None = None
     diffs: list[CellDiff] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -162,5 +213,7 @@ class EvaluationRun(BaseModel):
     extractor_version: str
     profile_mode: str
     ocr: str
+    product_adjudicator: str = "none"
+    product_adjudicator_model: str | None = None
     tolerance: ToleranceConfig
     records: list[RecordEvaluation] = Field(default_factory=list)

@@ -60,9 +60,11 @@ Decimal commas, scientific notation, and Unicode minus signs are normalized. `MN
 `INA`, `AGG`, and missing values are preserved as statuses. Each value retains `raw_value`.
 
 The top-level `DocumentExtraction` contains source/profile metadata, results, unmatched labels,
-quality diagnostics, and warnings. Unmatched labels retain non-authoritative catalog suggestions
-but are never silently converted into results. Diagnostics state which fallbacks ran, why they ran,
-and how many new result occurrences they contributed. Each result contains canonical indicator
+quality diagnostics, and warnings. Catalog names are normalized with and without their conventional
+trailing acronym. A high-confidence unmatched label may be recovered in a document-local second
+pass only when its catalog candidate is unique by a safe score margin; all other suggestions remain
+non-authoritative. Diagnostics state which fallbacks ran, why they ran, and how many new result
+occurrences they contributed. Each result contains canonical indicator
 metadata, page/table provenance, orientation, confidence, and module values:
 
 ```json
@@ -92,10 +94,11 @@ flattened table even when another structured table was found on the same page. A
 occurrence that has the same indicator, page, modules, scenarios, values, and statuses as a
 structured occurrence is discarded; remaining fallback records have lower confidence.
 
-With `ocr=auto`, targeted split-table OCR runs only when structured and page-text extraction are
-both empty. This parser assumes a horizontally split multi-product layout and must not be used as a
-general partial-result repair. Incomplete profiles and likely OCR-corrupted labels are retained in
-diagnostics so a later general vision fallback or reviewer can handle them safely. Fallback values
+With `ocr=auto`, safe catalog-alias recovery first re-reads structured tables containing unresolved
+labels, including resource, waste, output-flow, and impact indicators. Targeted split-table OCR runs
+only when structured and page-text extraction are both empty. This parser assumes a horizontally
+split multi-product layout and must not be used as a general partial-result repair. Remaining
+incomplete profiles and likely OCR-corrupted labels are retained in diagnostics. Fallback values
 are merged only when they add a previously uncovered indicator/module/scenario/product key; a
 fallback cannot replace an existing deterministic cell. `--debug-dir` exports page Markdown and
 the final JSON.
@@ -108,7 +111,8 @@ this layer. Database acquisition, normalization, and comparison remain confined 
 
 Current limitations:
 
-- Product names are not resolved.
+- Product contexts are preserved for the benchmark alignment layer; extraction itself does not use
+  database identity or values to select one.
 - EF 3.0 versus EF 3.1 requires an explicit profile when method UUIDs are absent.
 - Non-canonical combined indicators such as `EE` are not silently mapped to `EEE` or `EET`.
 - `ocr=auto` favors the PDF text layer; use `--ocr on` for scans.

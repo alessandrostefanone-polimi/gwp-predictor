@@ -3,8 +3,18 @@ from types import SimpleNamespace as NS
 
 from epd_extractor.fallbacks import DocumentFallbackRequest
 from epd_extractor.indicators import IndicatorRegistry
-from epd_extractor.models import IndicatorResult, ModuleValue
-from epd_extractor.pipeline import _merge_novel_results, extract_epd
+from epd_extractor.models import (
+    IndicatorResult,
+    IndicatorSuggestion,
+    ModuleValue,
+    UnmatchedIndicator,
+)
+from epd_extractor.pipeline import (
+    _merge_novel_results,
+    _page_product_context,
+    _recovery_aliases,
+    extract_epd,
+)
 from epd_extractor.quality import assess_extraction_quality
 from epd_extractor.split_table_ocr import SplitTableOcrOutcome
 from epd_extractor.table_extractor import find_unmatched_indicators_in_table
@@ -50,7 +60,19 @@ def test_quality_flags_incomplete_profile_without_external_ground_truth():
 
     assert assessment.expected_impact_indicator_count == 19
     assert "AP" in assessment.missing_impact_indicators
+    assert "SM" in assessment.missing_catalog_indicators
     assert assessment.fallback_reasons == ("incomplete_impact_profile",)
+
+
+def test_quality_reports_repaired_table_alignment():
+    repaired = _result("FW", 3.23)
+    repaired.alignment_repaired = True
+
+    assessment = assess_extraction_quality([repaired], IndicatorRegistry("en15804-a2-ef30"), [])
+
+    issue = next(item for item in assessment.issues if item.code == "repaired_table_alignment")
+    assert issue.severity == "info"
+    assert issue.indicator_codes == ["FW"]
 
 
 def test_collects_likely_ocr_corruption_as_unmatched_indicator():
@@ -65,9 +87,7 @@ def test_collects_likely_ocr_corruption_as_unmatched_indicator():
     ]
     table = NS(data=NS(table_cells=cells, num_rows=2, num_cols=3), prov=[NS(page_no=4)])
 
-    unmatched = find_unmatched_indicators_in_table(
-        table, 2, IndicatorRegistry("en15804-a2-ef30")
-    )
+    unmatched = find_unmatched_indicators_in_table(table, 2, IndicatorRegistry("en15804-a2-ef30"))
 
     assert len(unmatched) == 1
     assert unmatched[0].raw_label == "ETP-fvv"
@@ -90,9 +110,43 @@ def test_fallback_merge_keeps_existing_cell_and_adds_new_indicator():
     assert gwp.values[0].value == 10.0
 
 
-def test_partial_structured_results_do_not_trigger_specialized_split_ocr(
-    monkeypatch, tmp_path
-):
+def test_page_context_extracts_variant_identity_without_language_specific_product_word():
+    markdown = """
+Environmental Product Declaration
+## PRESTAZIONI AMBIENTALI - R37C3D31S4XC3/XC2/XC1
+| INDICATORI | UNITÀ | A1 |
+"""
+
+    assert _page_product_context(markdown) == "R37C3D31S4XC3/XC2/XC1"
+
+
+def test_page_context_abstains_between_equally_strong_product_headings():
+    markdown = """
+## Environmental performance - ALPHA42
+## Environmental performance - BETA42
+"""
+
+    assert _page_product_context(markdown) is None
+
+
+def test_recovery_reranking_enforces_unit_compatibility():
+    registry = IndicatorRegistry("en15804-a2-ef30")
+    unmatched = UnmatchedIndicator(
+        raw_label="secondary resource",
+        raw_unit="kg",
+        page_no=1,
+        candidates=[
+            IndicatorSuggestion(code="PERE", name="renewable energy", score=0.95),
+            IndicatorSuggestion(code="SM", name="secondary material", score=0.90),
+        ],
+    )
+
+    aliases = _recovery_aliases([unmatched], ("PERE", "SM"), registry)
+
+    assert aliases == {"secondary resource": "SM"}
+
+
+def test_partial_structured_results_trigger_safe_incomplete_table_recovery(monkeypatch, tmp_path):
     initial = [_result("GWP-total", 10.0)]
     calls: list[tuple[str, str]] = []
 
@@ -126,9 +180,20 @@ def test_partial_structured_results_do_not_trigger_specialized_split_ocr(
 
     assert calls == []
     assert {result.indicator.code for result in extraction.results} == {"GWP-total"}
-    assert extraction.diagnostics.fallback_attempted is False
+    assert extraction.diagnostics.fallback_attempted is True
+    assert extraction.diagnostics.fallback_names == ["suggested_table_recovery"]
     assert extraction.diagnostics.fallback_reasons == ["incomplete_impact_profile"]
     assert extraction.diagnostics.fallback_added_results == 0
+
+
+def test_publication_scan_recognizes_additional_impact_aliases():
+    registry = IndicatorRegistry("en15804-a2-ef30")
+
+    mentions = registry.find_mentions(
+        "Particulate matter emission\nHuman toxicity cancer effects\nLand Use"
+    )
+
+    assert {"PM", "HTP-c", "SQP"} <= mentions
 
 
 def test_empty_results_trigger_document_only_targeted_ocr(monkeypatch, tmp_path):
