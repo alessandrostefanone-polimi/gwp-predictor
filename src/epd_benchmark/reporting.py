@@ -112,6 +112,8 @@ def _pdf_key(record: RecordEvaluation) -> str:
 def summarize(run: EvaluationRun) -> dict:
     """Calculate explicit unique-PDF, record, and cell-level denominators."""
 
+    if any(record.evaluation_mode != run.evaluation_mode for record in run.records):
+        raise ValueError("Cannot combine automated and oracle records in one report.")
     evaluated = [record for record in run.records if record.status == "evaluated"]
     cells = _cell_summary(evaluated)
     pdf_groups: dict[str, list[RecordEvaluation]] = defaultdict(list)
@@ -203,6 +205,7 @@ def summarize(run: EvaluationRun) -> dict:
     }
     return {
         "run_id": run.run_id,
+        "evaluation_mode": run.evaluation_mode,
         "source": evaluated[0].record.source if evaluated else None,
         "records_total": record_level["records_total"],
         "records_evaluated": record_level["records_evaluated"],
@@ -848,6 +851,7 @@ a{{color:#075db3}}
 
 def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
     fields = [
+        "evaluation_mode",
         "record_id",
         "record_name",
         "indicator",
@@ -865,6 +869,9 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
         "table",
         "orientation",
         "product",
+        "product_context_id",
+        "slot_id",
+        "source_cell_ids",
         "comparison_basis",
         "inconsistency_kind",
         "related_indicator",
@@ -877,6 +884,7 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
             for diff in record.diffs:
                 writer.writerow(
                     {
+                        "evaluation_mode": run.evaluation_mode,
                         "record_id": record.record.record_id,
                         "record_name": record.record.name,
                         "indicator": diff.indicator_code,
@@ -894,6 +902,9 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
                         "table": diff.table_index,
                         "orientation": diff.orientation,
                         "product": diff.product,
+                        "product_context_id": diff.product_context_id,
+                        "slot_id": diff.slot_id,
+                        "source_cell_ids": json.dumps(diff.source_cell_ids),
                         "comparison_basis": diff.comparison_basis,
                         "inconsistency_kind": diff.inconsistency_kind,
                         "related_indicator": diff.related_indicator_code,
@@ -1058,4 +1069,13 @@ PDF rounding {run.tolerance.use_pdf_rounding}.</p>
 See [the interactive HTML report](report.html) and [all cell diffs](diffs.csv).
 """
     (reports_dir / "report.md").write_text(markdown, encoding="utf-8")
+    if run.evaluation_mode == "oracle_header_map":
+        banner = ("<div class='warning'><strong>ORACLE DIAGNOSTIC</strong>: "
+                  "manually supplied product identity; not automated performance.</div>")
+        for path in [reports_dir / "report.html", *records_dir.glob("*.html")]:
+            content = path.read_text(encoding="utf-8")
+            path.write_text(content.replace("<body>", "<body>" + banner, 1), encoding="utf-8")
+        markdown = reports_dir / "report.md"
+        markdown.write_text("# ORACLE DIAGNOSTIC — not automated performance\n\n" +
+                            markdown.read_text(encoding="utf-8"), encoding="utf-8")
     return summary

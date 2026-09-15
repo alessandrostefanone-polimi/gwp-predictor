@@ -1,12 +1,19 @@
 """Targeted OCR for EPD tables whose labels and product values are page images."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
 
 from .indicators import IndicatorRegistry
-from .models import IndicatorResult, ModuleValue, UnmatchedIndicator
+from .models import (
+    AxisSlot,
+    IndicatorResult,
+    LayoutCell,
+    ModuleValue,
+    TableLayout,
+    UnmatchedIndicator,
+)
 from .normalization import parse_epd_value, units_compatible
 
 
@@ -17,6 +24,7 @@ class SplitTableOcrOutcome:
     results: list[IndicatorResult]
     unmatched_indicators: list[UnmatchedIndicator]
     warnings: list[str]
+    layouts: list[TableLayout] = field(default_factory=list)
 
 
 def _is_number(value: str) -> bool:
@@ -41,9 +49,7 @@ def _cluster_columns(points: list[tuple[float, float, str]]) -> list[float]:
     return [sum(cluster) / len(cluster) for cluster in clusters if len(cluster) >= 3]
 
 
-def _product_labels(
-    points: list[tuple[float, float, str]], columns: list[float]
-) -> list[str]:
+def _product_labels(points: list[tuple[float, float, str]], columns: list[float]) -> list[str]:
     numeric_rows = [
         y
         for x, y, text in points
@@ -65,6 +71,73 @@ def _product_labels(
         value = " ".join(dict.fromkeys(text for _, text in sorted(parts)))
         labels.append(value or f"Product column {index + 1}")
     return labels
+
+
+def _ocr_layout(output: object, columns: list[float], page_no: int) -> TableLayout:
+    """Persist original OCR boxes in PDF points (render scale 2, top-left origin)."""
+    identity = f"page{page_no}:ocr0"
+    points = [
+        (*_center(box), text.strip())
+        for box, text in zip(output.boxes, output.txts)
+        if text.strip()
+    ]
+    first_numeric = min(
+        (y for x, y, text in points if _is_number(text) and any(abs(x - c) <= 35 for c in columns)),
+        default=400,
+    )
+    rows = sorted({y for _, y, _ in points if y >= first_numeric})
+    cells = []
+    for index, (box, raw_text) in enumerate(zip(output.boxes, output.txts)):
+        if not raw_text.strip():
+            continue
+        x, y = _center(box)
+        header = y < first_numeric - 20
+        col = (
+            0
+            if x < 190
+            else 1
+            if x < 270
+            else 2 + min(range(len(columns)), key=lambda i: abs(x - columns[i]))
+        )
+        row = 0 if y < first_numeric else 1 + rows.index(y)
+        cells.append(
+            LayoutCell(
+                cell_id=f"{identity}:cell{index}",
+                page_no=page_no,
+                table_id=identity,
+                row_start=row,
+                row_end=row + 1,
+                col_start=col,
+                col_end=col + 1,
+                text=raw_text.strip(),
+                column_header=header,
+                source="ocr",
+                bbox={
+                    "l": min(float(p[0]) for p in box) / 2,
+                    "r": max(float(p[0]) for p in box) / 2,
+                    "t": min(float(p[1]) for p in box) / 2,
+                    "b": max(float(p[1]) for p in box) / 2,
+                },
+                coord_origin="TOPLEFT",
+            )
+        )
+    return TableLayout(
+        table_id=identity,
+        page_no=page_no,
+        cells=cells,
+        slots=[
+            AxisSlot(
+                slot_id=f"{identity}:column{i + 2}",
+                table_id=identity,
+                axis="column",
+                index=i + 2,
+                header_cell_ids=[
+                    c.cell_id for c in cells if c.column_header and c.col_start == i + 2
+                ],
+            )
+            for i in range(len(columns))
+        ],
+    )
 
 
 def _ocr_engine():
@@ -122,6 +195,7 @@ def extract_split_table_ocr_detailed(
 
     results: list[IndicatorResult] = []
     unmatched: dict[tuple[str, int], UnmatchedIndicator] = {}
+    layouts: list[TableLayout] = []
     canonical_products: list[str] | None = None
     definitions = {definition.code: definition for definition in registry.definitions}
     for page_index in pages:
@@ -136,6 +210,8 @@ def extract_split_table_ocr_detailed(
         columns = _cluster_columns(points)
         if not columns:
             continue
+        layout = _ocr_layout(output, columns, page_index + 1)
+        layouts.append(layout)
         products = _product_labels(points, columns)
         if canonical_products is None:
             canonical_products = products
@@ -166,7 +242,11 @@ def extract_split_table_ocr_detailed(
                         for item in suggestions
                     )
                 )
-                if row_has_values and suggestions and (unit_support or suggestions[0].score >= 0.86):
+                if (
+                    row_has_values
+                    and suggestions
+                    and (unit_support or suggestions[0].score >= 0.86)
+                ):
                     unmatched[(raw_label.casefold(), page_index + 1)] = UnmatchedIndicator(
                         raw_label=raw_label,
                         raw_unit=raw_unit,
@@ -178,14 +258,12 @@ def extract_split_table_ocr_detailed(
             if raw_unit and not units_compatible(raw_unit, definition.unit):
                 raw_unit = None
             values: list[ModuleValue] = []
-            for column, product in zip(columns, products):
+            for column_index, (column, product) in enumerate(zip(columns, products)):
                 candidate = min(
                     (
-                        (abs(x - column) + 2 * abs(y - label_y), text)
-                        for x, y, text in points
-                        if _is_number(text)
-                        and abs(x - column) <= 35
-                        and abs(y - label_y) <= 18
+                        (abs(x - column) + 2 * abs(y - label_y), text, point_index)
+                        for point_index, (x, y, text) in enumerate(points)
+                        if _is_number(text) and abs(x - column) <= 35 and abs(y - label_y) <= 18
                     ),
                     default=None,
                 )
@@ -196,6 +274,8 @@ def extract_split_table_ocr_detailed(
                     ModuleValue(
                         module="A1-A3",
                         product=product,
+                        slot_id=layout.slots[column_index].slot_id,
+                        source_cell_ids=[layout.cells[candidate[2]].cell_id],
                         value=parsed.value,
                         status=parsed.status,
                         raw_value=parsed.raw,
@@ -223,6 +303,7 @@ def extract_split_table_ocr_detailed(
         results=results,
         unmatched_indicators=list(unmatched.values()),
         warnings=[warning],
+        layouts=layouts,
     )
 
 

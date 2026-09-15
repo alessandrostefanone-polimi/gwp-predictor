@@ -13,6 +13,55 @@ ProfileName = Literal[
 ]
 ValueStatus = Literal["value", "MND", "MNR", "INA", "AGG", "missing"]
 IssueSeverity = Literal["info", "warning", "error"]
+ContextKind = Literal["product", "plant", "lifecycle_stage", "section_title", "unknown"]
+
+
+class LayoutCell(BaseModel):
+    """One original cell; spans are half-open, coordinates retain their source origin."""
+
+    cell_id: str
+    page_no: int
+    table_id: str
+    row_start: int
+    row_end: int
+    col_start: int
+    col_end: int
+    text: str
+    bbox: dict[str, float] | None = None
+    coord_origin: str | None = None
+    column_header: bool = False
+    row_header: bool = False
+    source: Literal["docling", "ocr"] = "docling"
+
+
+class AxisSlot(BaseModel):
+    """Physical position whose ID is independent of recognized header text."""
+
+    slot_id: str
+    table_id: str
+    axis: Literal["row", "column"]
+    index: int
+    header_cell_ids: list[str] = Field(default_factory=list)
+
+
+class TableLayout(BaseModel):
+    table_id: str
+    page_no: int
+    cells: list[LayoutCell] = Field(default_factory=list)
+    slots: list[AxisSlot] = Field(default_factory=list)
+
+
+class ProductContext(BaseModel):
+    """Document-derived identity evidence, kept separate from physical positions."""
+
+    context_id: str
+    label: str
+    kind: ContextKind
+    scope: Literal["page", "table", "row", "column"]
+    page_no: int
+    source_cell_ids: list[str] = Field(default_factory=list)
+    slot_ids: list[str] = Field(default_factory=list)
+    method: Literal["rule", "oracle"] = "rule"
 
 
 class ExtractionOptions(BaseModel):
@@ -43,6 +92,9 @@ class ModuleValue(BaseModel):
     scenario: str | None = None
     group: str | None = None
     product: str | None = None
+    product_context_id: str | None = None
+    slot_id: str | None = None
+    source_cell_ids: list[str] = Field(default_factory=list)
     value: float | None = None
     status: ValueStatus = "value"
     raw_value: str | None = None
@@ -55,6 +107,7 @@ class IndicatorResult(BaseModel):
     raw_label: str
     raw_unit: str | None = None
     product: str | None = None
+    product_context_id: str | None = None
     values: list[ModuleValue] = Field(default_factory=list)
     page_no: int
     table_index: int | None = None
@@ -123,3 +176,8 @@ class DocumentExtraction(BaseModel):
     unmatched_indicators: list[UnmatchedIndicator] = Field(default_factory=list)
     diagnostics: ExtractionDiagnostics = Field(default_factory=ExtractionDiagnostics)
     warnings: list[str] = Field(default_factory=list)
+    layouts: list[TableLayout] = Field(default_factory=list)
+    layout_fingerprint: str | None = None
+    pdf_sha256: str | None = None
+    product_contexts: list[ProductContext] = Field(default_factory=list)
+    evaluation_mode: Literal["automated", "oracle_header_map"] = "automated"

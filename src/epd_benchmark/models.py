@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 
 from pydantic import BaseModel, Field, model_validator
 
-from epd_extractor.models import DocumentExtraction, ValueStatus
+from epd_extractor.models import ContextKind, DocumentExtraction, ValueStatus
 
 ComparisonStatus = Literal[
     "match_exact",
@@ -112,6 +112,10 @@ class ExtractedCell(BaseModel):
     scenario: str | None = None
     group: str | None = None
     product: str | None = None
+    product_context_id: str | None = None
+    context_kind: ContextKind = "unknown"
+    slot_id: str | None = None
+    source_cell_ids: list[str] = Field(default_factory=list)
     unit: str | None = None
     value: Decimal | None = None
     status: ValueStatus
@@ -146,6 +150,9 @@ class CellDiff(BaseModel):
     orientation: str | None = None
     group: str | None = None
     product: str | None = None
+    product_context_id: str | None = None
+    slot_id: str | None = None
+    source_cell_ids: list[str] = Field(default_factory=list)
     confidence: float | None = None
     comparison_basis: str | None = None
     inconsistency_kind: str | None = None
@@ -157,6 +164,8 @@ class ProductAlignmentCandidate(BaseModel):
     """One value-free PDF product context considered during record alignment."""
 
     context_id: str
+    context_kind: ContextKind = "product"
+    identity_supported: bool = False
     product: str
     normalized_product: str
     score: float = Field(ge=0, le=1)
@@ -201,12 +210,16 @@ class RecordEvaluation(BaseModel):
     diffs: list[CellDiff] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: str | None = None
+    evaluation_mode: Literal["automated", "oracle_header_map"] = "automated"
 
 
 class EvaluationRun(BaseModel):
     """Reproducibility metadata and record results for one run."""
 
     schema_version: str = "1"
+    evaluation_mode: Literal["automated", "oracle_header_map"] = "automated"
+    oracle_map_sha256: str | None = None
+    source_run_sha256: str | None = None
     run_id: str
     created_at: datetime
     source_manifest: str

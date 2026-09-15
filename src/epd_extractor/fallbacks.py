@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .indicators import IndicatorRegistry
-from .models import IndicatorResult, UnmatchedIndicator
+from .models import IndicatorResult, TableLayout, UnmatchedIndicator
 from .split_table_ocr import extract_split_table_ocr_detailed
 
 
@@ -33,6 +33,7 @@ class DocumentFallbackOutput:
     results: list[IndicatorResult] = field(default_factory=list)
     unmatched_indicators: list[UnmatchedIndicator] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    layouts: list[TableLayout] = field(default_factory=list)
 
 
 class DocumentExtractionFallback(Protocol):
@@ -61,4 +62,5 @@ class TargetedSplitTableOcrFallback:
             results=outcome.results,
             unmatched_indicators=outcome.unmatched_indicators,
             warnings=outcome.warnings,
+            layouts=outcome.layouts,
         )

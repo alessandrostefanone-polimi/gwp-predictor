@@ -227,16 +227,16 @@ def test_primary_record_identity_outranks_description_listing_all_products():
 
 
 def test_value_free_product_adjudicator_can_resolve_deterministic_abstention():
-    extraction = _extraction("10", 10, product="Alpha")
-    extraction.results.extend(_extraction("20", 20, product="Beta").results)
+    extraction = _extraction("10", 10, product="Fixture Alpha")
+    extraction.results.extend(_extraction("20", 20, product="Fixture Beta").results)
     observed = []
 
     def adjudicate(record, candidates):
         observed.extend(candidates)
-        return next(item.context_id for item in candidates if item.product == "Alpha")
+        return next(item.context_id for item in candidates if item.product == "Fixture Alpha")
 
     evaluation = compare_extraction(
-        _record(),
+        _record().model_copy(update={"name": "Fixture"}),
         [_expected("10")],
         extraction,
         ToleranceConfig(),
@@ -246,7 +246,7 @@ def test_value_free_product_adjudicator_can_resolve_deterministic_abstention():
     assert evaluation.status == "evaluated"
     assert evaluation.product_alignment is not None
     assert evaluation.product_alignment.method == "adjudicated"
-    assert evaluation.product_alignment.selected_product == "Alpha"
+    assert evaluation.product_alignment.selected_product == "Fixture Alpha"
     assert observed
     assert "value" not in type(observed[0]).model_fields
 
@@ -363,3 +363,92 @@ def test_aggregates_detailed_pdf_modules_for_aggregate_database_value():
     assert aggregate.status == "match_exact"
     assert aggregate.comparison_basis == "sum(A1, A2, A3)"
     assert not any(diff.status == "unexpected_extraction" for diff in evaluation.diffs)
+
+
+def test_llm_cannot_select_plant_stage_or_unknown_column_even_when_name_matches():
+    for label in ["ROBILANTE(CN)", "Product stage", "Product column 7"]:
+        extraction = _extraction("10", 10, product=label)
+        calls = []
+
+        def adjudicate(record, candidates):
+            calls.append(candidates)
+            return candidates[0].context_id
+
+        evaluation = compare_extraction(
+            _record().model_copy(update={"name": label}),
+            [_expected("10")],
+            extraction,
+            ToleranceConfig(),
+            product_adjudicator=adjudicate,
+        )
+        assert evaluation.status == "alignment_failed"
+        assert not calls
+
+
+def test_unrelated_llm_selection_is_rejected():
+    calls = []
+
+    def adjudicate(record, candidates):
+        calls.append(candidates)
+        return candidates[0].context_id
+
+    evaluation = compare_extraction(
+        _record(),
+        [_expected("10")],
+        _extraction("10", 10, product="Alpha"),
+        ToleranceConfig(),
+        product_adjudicator=adjudicate,
+    )
+    assert evaluation.status == "alignment_failed"
+    assert not calls
+
+
+def test_equal_names_with_distinct_context_ids_do_not_mix_values():
+    extraction = _extraction("10", 10, product="Product Alpha")
+    extraction.results[0].product_context_id = "physical-a"
+    other = _extraction("20", 20, product="Product Alpha")
+    other.results[0].product_context_id = "physical-b"
+    extraction.results.extend(other.results)
+    evaluation = compare_extraction(
+        _record().model_copy(update={"name": "Product Alpha"}),
+        [_expected("20")],
+        extraction,
+        ToleranceConfig(),
+        product_adjudicator=lambda record, candidates: "physical-b",
+    )
+    assert evaluation.status == "evaluated"
+    assert evaluation.diffs[0].extracted_value == Decimal("20")
+    assert evaluation.diffs[0].candidate_count == 1
+    assert evaluation.product_alignment.selected_context_id == "physical-b"
+
+
+def test_legacy_equal_names_on_different_tables_abstain():
+    extraction = _extraction("10", 10, product="Product Alpha")
+    other = _extraction("20", 20, product="Product Alpha")
+    other.results[0].table_index = 22
+    extraction.results.extend(other.results)
+    evaluation = compare_extraction(
+        _record().model_copy(update={"name": "Product Alpha"}),
+        [_expected("10")],
+        extraction,
+        ToleranceConfig(),
+    )
+    assert evaluation.status == "alignment_failed"
+
+
+def test_llm_cannot_override_contradictory_dimensions():
+    calls = []
+
+    def adjudicate(record, candidates):
+        calls.append(candidates)
+        return candidates[0].context_id
+
+    evaluation = compare_extraction(
+        _record().model_copy(update={"name": "Cable FS17 10X2X0,5"}),
+        [_expected("10")],
+        _extraction("10", 10, product="Cable FS17 20X2X0,5"),
+        ToleranceConfig(),
+        product_adjudicator=adjudicate,
+    )
+    assert evaluation.status == "alignment_failed"
+    assert not calls

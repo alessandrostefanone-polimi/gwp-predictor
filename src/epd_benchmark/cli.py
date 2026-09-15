@@ -99,6 +99,12 @@ def build_parser() -> argparse.ArgumentParser:
         description="Evaluate EPD PDF extraction against official digital EPD records.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    oracle = commands.add_parser(
+        "oracle-replay", help="Replay a manual identity map as an oracle diagnostic"
+    )
+    oracle.add_argument("run_dir", type=Path)
+    oracle.add_argument("--header-map", type=Path, required=True)
+    oracle.add_argument("--output-dir", type=Path, required=True)
     fetch = commands.add_parser("fetch", help="Download official public dataset/PDF pairs")
     _add_fetch_options(fetch)
     evaluate = commands.add_parser("evaluate", help="Run extraction and compare values")
@@ -120,9 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--ocr", choices=("auto", "on", "off"), default="auto")
     run.add_argument("--workers", type=_positive_int, default=1)
     run.add_argument("--force-extraction", action="store_true")
-    run.add_argument(
-        "--product-adjudicator", choices=("none", "ollama"), default="none"
-    )
+    run.add_argument("--product-adjudicator", choices=("none", "ollama"), default="none")
     run.add_argument("--product-adjudicator-model", default="qwen3.5:4b")
     run.add_argument("--ollama-endpoint", default="http://127.0.0.1:11434/api/chat")
     return parser
@@ -143,6 +147,13 @@ def _tolerance(args) -> ToleranceConfig:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "oracle-replay":
+            from epd_benchmark.oracle import replay_oracle
+
+            run = replay_oracle(args.run_dir, args.header_map, args.output_dir)
+            generate_report(run, args.output_dir)
+            print(f"ORACLE DIAGNOSTIC: {args.output_dir / 'reports' / 'report.html'}")
+            return 0
         if args.command in {"fetch", "run"}:
             adapter = _adapter(args.source, args.timeout)
             print(f"Using official source: {adapter.endpoint}", file=sys.stderr)

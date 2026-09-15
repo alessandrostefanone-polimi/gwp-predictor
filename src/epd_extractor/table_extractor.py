@@ -4,7 +4,13 @@ import re
 from collections.abc import Iterable
 
 from .indicators import IndicatorRegistry
-from .models import IndicatorDefinition, IndicatorResult, ModuleValue, UnmatchedIndicator
+from .layout import slot_id, source_cell_ids
+from .models import (
+    IndicatorDefinition,
+    IndicatorResult,
+    ModuleValue,
+    UnmatchedIndicator,
+)
 from .normalization import (
     EpdUnitMatch,
     extract_epd_value_tokens,
@@ -15,6 +21,7 @@ from .normalization import (
     parse_epd_value,
     units_compatible,
 )
+from .product_context import classify_context
 
 
 def table_to_grid(table: object) -> list[list[str]]:
@@ -222,6 +229,8 @@ def _row_result(
         values.append(
             ModuleValue(
                 module=module,
+                slot_id=slot_id(page_no, table_index, "column", col_idx),
+                source_cell_ids=source_cell_ids(table, table_index, row_idx, col_idx),
                 group=group,
                 product=group if _looks_like_product_label(group) else None,
                 value=parsed.value,
@@ -240,6 +249,15 @@ def _row_result(
     )
     alignment_repaired = repaired_values is not None
     if repaired_values is not None:
+        for value in repaired_values:
+            value.source_cell_ids = source_cell_ids(table, table_index, row_idx)
+            columns = [
+                col
+                for col in range(len(row))
+                if _module_and_group(_header_parts(table, grid, row_idx, col))[0] == value.module
+            ]
+            if len(columns) == 1:
+                value.slot_id = slot_id(page_no, table_index, "column", columns[0])
         values = repaired_values
     elif any(len(extract_epd_value_tokens(cell)) > 1 for cell in row) or bool(
         unit_match and unit_match.embedded_values
@@ -278,13 +296,7 @@ def _is_scenario_heading(text: str) -> bool:
 def _looks_like_product_label(text: str | None) -> bool:
     """Recognize explicit product/variant headers without treating groups as products."""
 
-    if not text:
-        return False
-    lowered = normalize_text(text).casefold()
-    return bool(
-        re.search(r"\b(product|prodotto|type|tipo|model|modello|variant|variante)\b", lowered)
-        or re.search(r"\d+\s*[xÃ—]\s*\d+", lowered)
-    )
+    return classify_context(text) == "product"
 
 
 def _row_product(row: list[str], indicator_col: int) -> str | None:
@@ -304,6 +316,7 @@ def _row_product(row: list[str], indicator_col: int) -> str | None:
 
 
 def _column_result(
+    table: object,
     grid: list[list[str]],
     table_index: int,
     page_no: int,
@@ -357,6 +370,8 @@ def _column_result(
         values.append(
             ModuleValue(
                 module=module,
+                slot_id=slot_id(page_no, table_index, "row", row_idx),
+                source_cell_ids=source_cell_ids(table, table_index, row_idx, indicator_col),
                 scenario=scenario,
                 product=_row_product(row, indicator_col),
                 value=parsed.value,
@@ -405,7 +420,7 @@ def extract_indicators_from_table(
                 table, grid, table_index, page_no, row_idx, col_idx, raw_label, definition
             )
             column_result = _column_result(
-                grid, table_index, page_no, row_idx, col_idx, raw_label, definition
+                table, grid, table_index, page_no, row_idx, col_idx, raw_label, definition
             )
             candidates = [item for item in (row_result, column_result) if item is not None]
             if candidates:

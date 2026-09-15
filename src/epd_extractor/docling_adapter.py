@@ -3,10 +3,6 @@
 import os
 from pathlib import Path
 
-from docling.datamodel.base_models import InputFormat
-from docling.datamodel.pipeline_options import PdfPipelineOptions
-from docling.document_converter import DocumentConverter, PdfFormatOption
-
 
 def convert_pdf(
     path: str | Path,
@@ -20,6 +16,10 @@ def convert_pdf(
         raise FileNotFoundError(f"PDF file not found: {pdf_path}")
     if pdf_path.suffix.casefold() != ".pdf":
         raise ValueError(f"Expected a PDF file, got: {pdf_path}")
+
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    from docling.document_converter import DocumentConverter, PdfFormatOption
 
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS", "1")
     os.environ.setdefault("DOCLING_INFERENCE_COMPILE_TORCH_MODELS", "false")
@@ -41,6 +41,5 @@ def export_pages_markdown(document: object) -> dict[int, str]:
 
     pages = getattr(document, "pages", {}) or {}
     return {
-        page_no: document.export_to_markdown(page_no=page_no)
-        for page_no in sorted(pages.keys())
+        page_no: document.export_to_markdown(page_no=page_no) for page_no in sorted(pages.keys())
     }

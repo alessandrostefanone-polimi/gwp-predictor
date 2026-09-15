@@ -20,6 +20,7 @@ from epd_benchmark.models import (
 )
 from epd_extractor.models import DocumentExtraction
 from epd_extractor.normalization import normalize_text, normalized_key, units_compatible
+from epd_extractor.product_context import classify_context
 
 ProductAdjudicator = Callable[[SourceRecord, tuple[ProductAlignmentCandidate, ...]], str | None]
 
@@ -87,16 +88,26 @@ def _rounding_crosses_zero(expected: Decimal, extracted: Decimal) -> bool:
 def flatten_extraction(extraction: DocumentExtraction) -> list[ExtractedCell]:
     """Flatten indicator occurrences while retaining table/page provenance."""
 
+    contexts = {c.context_id: c for c in extraction.product_contexts}
     cells: list[ExtractedCell] = []
     for result in extraction.results:
         for item in result.values:
+            identity = item.product_context_id or result.product_context_id
+            context = contexts.get(identity)
+            label = context.label if context else item.product or result.product
             cells.append(
                 ExtractedCell(
                     indicator_code=result.indicator.code,
                     module=item.module,
                     scenario=item.scenario,
                     group=item.group,
-                    product=item.product or result.product,
+                    product=label,
+                    product_context_id=identity,
+                    context_kind=(
+                        context.kind if context else classify_context(label, product_position=True)
+                    ),
+                    slot_id=item.slot_id,
+                    source_cell_ids=item.source_cell_ids,
                     unit=result.raw_unit or result.indicator.unit,
                     value=_decimal_from_raw(item.raw_value, item.value),
                     status=item.status,
@@ -180,6 +191,9 @@ def _compare_cell(
         "orientation": selected.orientation,
         "group": selected.group,
         "product": selected.product,
+        "product_context_id": selected.product_context_id,
+        "slot_id": selected.slot_id,
+        "source_cell_ids": selected.source_cell_ids,
         "confidence": selected.confidence,
         "comparison_basis": (
             f"sum({', '.join(selected.derived_from)})" if selected.derived_from else "direct"
@@ -326,13 +340,21 @@ def _record_identity_hints(record: SourceRecord) -> list[tuple[str, float, str]]
     return list(unique.values())
 
 
+def _cell_context_id(cell: ExtractedCell) -> str:
+    if cell.product_context_id:
+        return cell.product_context_id
+    # Legacy artifacts have no geometry IDs; scope equal labels to their source table.
+    scope = f"{cell.page_no}:{cell.table_index}:{normalized_key(cell.product)}"
+    return f"product-{sha256(scope.encode()).hexdigest()[:12]}"
+
+
 def _product_contexts(cells: list[ExtractedCell]) -> list[ProductAlignmentCandidate]:
     grouped: dict[str, list[ExtractedCell]] = {}
     for cell in cells:
         if cell.product:
-            grouped.setdefault(normalized_key(cell.product), []).append(cell)
+            grouped.setdefault(_cell_context_id(cell), []).append(cell)
     contexts: list[ProductAlignmentCandidate] = []
-    for normalized, occurrences in sorted(grouped.items()):
+    for identity, occurrences in sorted(grouped.items()):
         labels: dict[str, int] = {}
         for cell in occurrences:
             if cell.product:
@@ -340,9 +362,14 @@ def _product_contexts(cells: list[ExtractedCell]) -> list[ProductAlignmentCandid
         product = max(labels, key=lambda label: (labels[label], len(label), label.casefold()))
         contexts.append(
             ProductAlignmentCandidate(
-                context_id=f"product-{sha256(normalized.encode('utf-8')).hexdigest()[:12]}",
+                context_id=identity,
+                context_kind=(
+                    occurrences[0].context_kind
+                    if len({c.context_kind for c in occurrences}) == 1
+                    else "unknown"
+                ),
                 product=product,
-                normalized_product=normalized,
+                normalized_product=normalized_key(product),
                 score=0,
                 page_numbers=sorted({cell.page_no for cell in occurrences}),
                 table_indexes=sorted(
@@ -368,6 +395,17 @@ def _rank_product_contexts(
                 evidence.append((weighted_score, f"{source}={raw_score:.3f}"))
         evidence.sort(reverse=True)
         best = evidence[0][0] if evidence else 0.0
+        primary_names = [record.name, record.reference_product or ""]
+        identity_supported = any(
+            _product_similarity(name, context.product) >= 0.35
+            and bool(_product_tokens(name) & _product_tokens(context.product))
+            and not (
+                _variant_signatures(name)
+                and _variant_signatures(context.product)
+                and not _variant_signatures(name) & _variant_signatures(context.product)
+            )
+            for name in primary_names
+        )
         ranked.append(
             context.model_copy(
                 update={
@@ -375,6 +413,7 @@ def _rank_product_contexts(
                     # The strongest identity source decides the score; all evidence remains
                     # available for deterministic auditing and optional adjudication.
                     "score": best,
+                    "identity_supported": identity_supported,
                     "evidence": [item[1] for item in evidence],
                 }
             )
@@ -413,19 +452,30 @@ def _align_product(
         return cells, None, None, ProductAlignment(method="none")
 
     ranked = _rank_product_contexts(record, contexts)
-    best = ranked[0]
-    margin = best.score - ranked[1].score if len(ranked) > 1 else best.score
+    eligible = tuple(
+        item for item in ranked if item.context_kind == "product" and item.identity_supported
+    )
+    pool = eligible or tuple(ranked)
+    best = pool[0]
+    margin = best.score - pool[1].score if len(pool) > 1 else best.score
     method = "single" if len(ranked) == 1 else "deterministic"
-    selected = best if best.score >= 0.50 and (len(ranked) == 1 or margin >= 0.06) else None
+    selected = (
+        best
+        if best.context_kind == "product"
+        and best.identity_supported
+        and best.score >= 0.50
+        and (len(pool) == 1 or margin >= 0.06)
+        else None
+    )
     if selected is None and adjudicator is not None:
-        selected_id = adjudicator(record, tuple(ranked))
-        selected = next((item for item in ranked if item.context_id == selected_id), None)
+        selected_id = adjudicator(record, eligible) if eligible else None
+        selected = next((item for item in eligible if item.context_id == selected_id), None)
         method = "adjudicated"
     if selected is None:
         choices = ", ".join(f"{item.product!r} ({item.score:.3f})" for item in ranked)
         reason = (
             f"Best product score {best.score:.3f} with margin {margin:.3f} did not meet "
-            "the conservative alignment thresholds."
+            "the identity/type and conservative alignment requirements."
         )
         return (
             [],
@@ -440,7 +490,7 @@ def _align_product(
             ),
         )
     return (
-        [cell for cell in cells if cell.product == selected.product],
+        [cell for cell in cells if _cell_context_id(cell) == selected.context_id],
         selected.product,
         None,
         ProductAlignment(
@@ -657,6 +707,9 @@ def _reconcile_extracted_aggregates(
                 module=expected.module,
                 scenario=expected.scenario,
                 product=products.pop() if len(products) == 1 else None,
+                product_context_id=selected[0].product_context_id,
+                context_kind=selected[0].context_kind,
+                source_cell_ids=sorted({cid for cell in selected for cid in cell.source_cell_ids}),
                 unit=selected[0].unit,
                 value=total,
                 status="value",
@@ -700,6 +753,7 @@ def compare_extraction(
         return RecordEvaluation(
             record=record,
             status="alignment_failed",
+            evaluation_mode=extraction.evaluation_mode,
             pdf_path=pdf_path,
             pdf_sha256=pdf_sha256,
             extraction_path=extraction_path,
@@ -771,6 +825,9 @@ def compare_extraction(
                 orientation=selected.orientation,
                 group=selected.group,
                 product=selected.product,
+                product_context_id=selected.product_context_id,
+                slot_id=selected.slot_id,
+                source_cell_ids=selected.source_cell_ids,
                 confidence=selected.confidence,
                 comparison_basis=(
                     f"sum({', '.join(selected.derived_from)})"
@@ -787,6 +844,7 @@ def compare_extraction(
     return RecordEvaluation(
         record=record,
         status="evaluated",
+        evaluation_mode=extraction.evaluation_mode,
         pdf_path=pdf_path,
         pdf_sha256=pdf_sha256,
         extraction_path=extraction_path,

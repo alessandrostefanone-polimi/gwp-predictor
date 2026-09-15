@@ -1,13 +1,21 @@
 """End-to-end public extraction pipeline."""
 
+import hashlib
 import re
 from pathlib import Path
 
 from .docling_adapter import convert_pdf, export_pages_markdown
 from .fallbacks import DocumentFallbackRequest, TargetedSplitTableOcrFallback
 from .indicators import IndicatorRegistry, detect_profile
-from .models import DocumentExtraction, ExtractionOptions, IndicatorResult, UnmatchedIndicator
+from .layout import build_table_layout, layout_fingerprint
+from .models import (
+    DocumentExtraction,
+    ExtractionOptions,
+    IndicatorResult,
+    UnmatchedIndicator,
+)
 from .normalization import normalize_text, normalized_key, units_compatible
+from .product_context import attach_context_ids, classify_context
 from .quality import assess_extraction_quality, build_diagnostics
 from .table_extractor import (
     extract_indicators_from_document,
@@ -24,13 +32,20 @@ def _deduplicate(results: list[IndicatorResult]) -> list[IndicatorResult]:
                 value.module,
                 value.scenario,
                 value.group,
-                value.product,
+                value.product_context_id or value.product,
+                value.slot_id if value.product else None,
                 value.value,
                 value.status,
             )
             for value in result.values
         )
-        key = (result.indicator.code, result.page_no, result.product, values)
+        key = (
+            result.indicator.code,
+            result.page_no,
+            result.table_index,
+            result.product_context_id or result.product,
+            values,
+        )
         previous = deduplicated.get(key)
         if previous is None or result.confidence > previous.confidence:
             deduplicated[key] = result
@@ -56,7 +71,13 @@ def _coverage_key(result: IndicatorResult, value: object) -> tuple:
         result.indicator.code,
         getattr(value, "module", None),
         getattr(value, "scenario", None),
-        normalized_key(product) if product else None,
+        getattr(value, "product_context_id", None)
+        or result.product_context_id
+        or (
+            (result.table_index, getattr(value, "slot_id", None), normalized_key(product))
+            if product
+            else None
+        ),
     )
 
 
@@ -214,7 +235,12 @@ def _product_candidate(value: str, *, is_heading: bool) -> tuple[int, str] | Non
 
     normalized = normalize_text(value).strip("*_ `")
     lowered = normalized.casefold()
-    if not normalized or len(normalized) > 180 or lowered in _GENERIC_CONTEXT:
+    if (
+        not normalized
+        or len(normalized) > 180
+        or lowered in _GENERIC_CONTEXT
+        or classify_context(normalized) in {"plant", "lifecycle_stage", "section_title"}
+    ):
         return None
 
     has_product_term = bool(_PRODUCT_TERM_RE.search(normalized))
@@ -260,7 +286,12 @@ def _legacy_page_product_context(markdown: str) -> str | None:
         is_heading = bool(re.match(r"^#{1,6}\s+", line))
         value = re.sub(r"^#{1,6}\s+", "", line).strip("*_ `")
         lowered = value.casefold()
-        if not value or len(value) > 180 or lowered in _GENERIC_CONTEXT:
+        if (
+            not value
+            or len(value) > 180
+            or lowered in _GENERIC_CONTEXT
+            or classify_context(value) in {"plant", "lifecycle_stage", "section_title"}
+        ):
             continue
         explicit = bool(
             re.search(
@@ -377,6 +408,10 @@ def extract_epd(
             )
     registry = IndicatorRegistry(catalog_profile)
 
+    layouts = [
+        build_table_layout(table, index)
+        for index, table in enumerate(getattr(document, "tables", []) or [])
+    ]
     results = _extract_document_results(document, pages, registry, options.include_fallback)
     unmatched = find_unmatched_indicators_in_document(document, registry)
     initial_quality = assess_extraction_quality(results, registry, unmatched)
@@ -410,6 +445,7 @@ def extract_epd(
             ),
             registry,
         )
+        layouts.extend(fallback_output.layouts)
         warnings.extend(fallback_output.warnings)
         unmatched.extend(fallback_output.unmatched_indicators)
         results, added = _merge_novel_results(results, fallback_output.results)
@@ -425,7 +461,12 @@ def extract_epd(
     if not results:
         warnings.append("No ILCD+EPD indicators were extracted.")
 
+    product_contexts = attach_context_ids(results, layouts)
     extraction = DocumentExtraction(
+        layouts=layouts,
+        layout_fingerprint=layout_fingerprint(layouts),
+        pdf_sha256=hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None,
+        product_contexts=product_contexts,
         source_pdf=str(source),
         requested_profile=options.profile,
         detected_profile=detected_profile,

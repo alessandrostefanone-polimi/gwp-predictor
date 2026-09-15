@@ -214,3 +214,8 @@ Implement `epd_benchmark.adapters.base.BenchmarkSource` for another official API
 The adapter must provide listing, complete digital datasets, official PDF downloads, canonical
 normalization, attribution, and terms URLs. Add a source only after confirming its licence and API
 conditions; never substitute HTML scraping for a restricted API.
+
+## Product-context diagnostics
+
+See [product context and oracle replay](PRODUCT_CONTEXT.md) for the geometry/context
+artifacts, conservative identity checks, and the `oracle-replay` diagnostic command.

@@ -75,7 +75,9 @@ def _evaluate_entry(payload: dict) -> RecordEvaluation:
         )
 
     extraction_path = record_dir / "extraction.json"
-    extraction_cache = run_dir / "extractions" / f"{entry.pdf_sha256 or entry.record.record_id}.json"
+    extraction_cache = (
+        run_dir / "extractions" / f"{entry.pdf_sha256 or entry.record.record_id}.json"
+    )
     try:
         if extraction_path.exists() and not payload["force"]:
             extraction = DocumentExtraction.model_validate_json(
@@ -100,9 +102,9 @@ def _evaluate_entry(payload: dict) -> RecordEvaluation:
             extraction_cache.write_text(
                 extraction.model_dump_json(indent=2) + "\n", encoding="utf-8"
             )
-        extraction_path.write_text(
-            extraction.model_dump_json(indent=2) + "\n", encoding="utf-8"
-        )
+        if extraction.evaluation_mode != "automated":
+            raise ValueError("Oracle extractions cannot be reused in an automated run.")
+        extraction_path.write_text(extraction.model_dump_json(indent=2) + "\n", encoding="utf-8")
         if not extraction.results:
             return RecordEvaluation(
                 record=entry.record,
@@ -169,6 +171,12 @@ def evaluate_benchmark(
     manifest_path = workspace / "manifest.json"
     manifest = BenchmarkManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
     run_dir = workspace / "runs" / run_id
+    if (run_dir / "run.json").exists():
+        previous = EvaluationRun.model_validate_json(
+            (run_dir / "run.json").read_text(encoding="utf-8")
+        )
+        if previous.evaluation_mode != "automated":
+            raise ValueError("An oracle run cannot be overwritten by automated evaluation.")
     run_dir.mkdir(parents=True, exist_ok=True)
     extraction_cache = run_dir / "extractions"
     if force and extraction_cache.exists():
