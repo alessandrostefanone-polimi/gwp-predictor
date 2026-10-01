@@ -238,6 +238,7 @@ def test_fallback_contract_contains_document_context_only():
     field_names = {item.name for item in fields(DocumentFallbackRequest)}
 
     assert field_names == {
+        "auto_profile",
         "source_pdf",
         "catalog_profile",
         "page_markdown",
@@ -245,3 +246,32 @@ def test_fallback_contract_contains_document_context_only():
         "unmatched_indicators",
         "missing_indicator_codes",
     }
+
+
+def test_auto_profile_is_reconsidered_after_ocr(monkeypatch, tmp_path):
+    monkeypatch.setattr("epd_extractor.pipeline.convert_pdf", lambda source, ocr: NS())
+    monkeypatch.setattr("epd_extractor.pipeline.export_pages_markdown", lambda doc: {1: "GWP"})
+    monkeypatch.setattr("epd_extractor.pipeline._extract_document_results", lambda *args: [])
+    monkeypatch.setattr(
+        "epd_extractor.pipeline.find_unmatched_indicators_in_document", lambda *args: []
+    )
+
+    def fake_ocr(source, registry, **kwargs):
+        assert registry.profile == "en15804-a1"
+        assert kwargs["auto_profile"] is True
+        return SplitTableOcrOutcome(
+            results=[_result("GWP-total", 2.0)],
+            unmatched_indicators=[],
+            warnings=[],
+            resolved_profile="en15804-a2-ef30",
+            profile_text="GWP,t GWP,f GWP,b",
+        )
+
+    monkeypatch.setattr("epd_extractor.fallbacks.extract_split_table_ocr_detailed", fake_ocr)
+    source = tmp_path / "ocr.pdf"
+    source.touch()
+    output = extract_epd(source, profile="auto", ocr="auto")
+    assert output.detected_profile == "en15804-a2"
+    assert output.catalog_profile == "en15804-a2-ef30"
+    assert output.results[0].indicator.code == "GWP-total"
+    assert any("OCR" in item for item in output.profile_evidence)

@@ -2,15 +2,20 @@
 
 import hashlib
 import json
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
-from epd_benchmark.models import ProductAlignmentCandidate, SourceRecord
+from epd_benchmark.models import (
+    AdjudicationAttempt,
+    ProductAlignmentCandidate,
+    SourceRecord,
+)
 
-PROMPT_VERSION = "product-alignment-v1"
+PROMPT_VERSION = "product-alignment-v2"
 
 
 @dataclass(frozen=True)
@@ -59,11 +64,31 @@ class OllamaProductAdjudicator:
     def __call__(
         self, record: SourceRecord, candidates: tuple[ProductAlignmentCandidate, ...]
     ) -> str | None:
+        return self.adjudicate(record, candidates).selected_context_id
+
+    def adjudicate(
+        self, record: SourceRecord, candidates: tuple[ProductAlignmentCandidate, ...]
+    ) -> AdjudicationAttempt:
+        started = time.perf_counter()
+        if not candidates:
+            return AdjudicationAttempt(
+                status="no_eligible_candidates", model=self.model, prompt_version=PROMPT_VERSION
+            )
         request_data = self._request_data(record, candidates)
         cache_path = self._cache_path(request_data)
         if cache_path is not None and cache_path.exists():
-            cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            return self._validated_selection(cached.get("selected_context_id"), candidates)
+            try:
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                attempt = AdjudicationAttempt.model_validate(cached.get("attempt", {}))
+            except (OSError, ValueError, TypeError, AttributeError):
+                attempt = None
+            if attempt and attempt.status in {"selected", "abstained"}:
+                if attempt.status == "abstained" or self._validated_selection(
+                    attempt.selected_context_id, candidates
+                ):
+                    return attempt.model_copy(
+                        update={"cached": True, "elapsed_seconds": time.perf_counter() - started}
+                    )
 
         payload = {
             "model": self.model,
@@ -98,24 +123,63 @@ class OllamaProductAdjudicator:
                 body = json.loads(response.read().decode("utf-8"))
             content = body.get("message", {}).get("content", "")
             decision = json.loads(content) if isinstance(content, str) else content
-            selected = self._validated_selection(
-                decision.get("selected_context_id") if isinstance(decision, dict) else None,
-                candidates,
+            raw_selection = (
+                decision.get("selected_context_id") if isinstance(decision, dict) else None
             )
-        except (OSError, TimeoutError, ValueError, TypeError, json.JSONDecodeError):
-            selected = None
-
+            selected = self._validated_selection(raw_selection, candidates)
+            if not isinstance(decision, dict) or "selected_context_id" not in decision:
+                attempt = AdjudicationAttempt(
+                    status="invalid_response", error="Missing selected_context_id field."
+                )
+            elif raw_selection is None:
+                attempt = AdjudicationAttempt(status="abstained")
+            elif selected:
+                attempt = AdjudicationAttempt(status="selected", selected_context_id=selected)
+            else:
+                attempt = AdjudicationAttempt(
+                    status="invalid_response", error="Selection is not a supplied candidate ID."
+                )
+        except TimeoutError:
+            attempt = AdjudicationAttempt(status="timeout", error="Ollama request timed out.")
+        except urllib.error.URLError as exc:
+            attempt = AdjudicationAttempt(
+                status="timeout" if isinstance(exc.reason, TimeoutError) else "request_failed",
+                error=str(exc),
+            )
+        except (ValueError, TypeError, AttributeError):
+            attempt = AdjudicationAttempt(
+                status="invalid_response", error="Invalid Ollama JSON response."
+            )
+        except OSError as exc:
+            attempt = AdjudicationAttempt(status="request_failed", error=str(exc))
+        attempt.model = self.model
+        attempt.prompt_version = PROMPT_VERSION
+        attempt.elapsed_seconds = time.perf_counter() - started
         if cache_path is not None:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text(
-                json.dumps({"selected_context_id": selected}, indent=2) + "\n",
+            # Transport/format failures are auditable but must not poison retry caches.
+            target = (
+                cache_path
+                if attempt.status in {"selected", "abstained"}
+                else cache_path.with_suffix(".attempt.json")
+            )
+            target.write_text(
+                json.dumps(
+                    {
+                        "selected_context_id": attempt.selected_context_id,
+                        "attempt": attempt.model_dump(mode="json"),
+                        "request": request_data,
+                    },
+                    indent=2,
+                )
+                + "\n",
                 encoding="utf-8",
             )
-        return selected
+        return attempt
 
     @staticmethod
     def _validated_selection(
         selected: object, candidates: tuple[ProductAlignmentCandidate, ...]
     ) -> str | None:
         valid_ids = {candidate.context_id for candidate in candidates}
-        return str(selected) if selected in valid_ids else None
+        return selected if isinstance(selected, str) and selected in valid_ids else None

@@ -6,7 +6,7 @@ from difflib import SequenceMatcher
 from importlib.resources import files
 
 from .models import IndicatorDefinition, IndicatorSuggestion
-from .normalization import normalized_key, normalize_text
+from .normalization import normalize_text, normalized_key
 
 PROFILE_FILES = {
     "en15804-a1": "en15804_a1.csv",
@@ -110,7 +110,7 @@ class IndicatorRegistry:
     def match(self, value: object) -> IndicatorDefinition | None:
         """Match a complete table cell to one catalog indicator."""
 
-        text = normalize_text(value).strip("* .:;")
+        text = re.sub(r"\s*\[\d+\]", "", normalize_text(value)).strip("* .:;")
         key = normalized_key(text)
         if key in self._keys:
             return self._keys[key]
@@ -187,12 +187,19 @@ class IndicatorRegistry:
         return mentions
 
 
-def detect_profile(text: str) -> tuple[str, list[str]]:
+def detect_profile(text: str) -> tuple[str | None, list[str]]:
     """Detect A1 versus A2; explain the unavoidable EF-version ambiguity."""
 
     key = normalized_key(text)
     a2_markers = ("gwptotal", "gwpfossil", "gwpbiogenic", "gwpluluc", "epmarine", "wdp")
-    if any(marker in key for marker in a2_markers):
+    explicit_a2 = bool(re.search(r"EN\s*15804[^\n]{0,35}\+\s*A2\b", text, re.I))
+    explicit_a1 = bool(re.search(r"EN\s*15804[^\n]{0,35}\+\s*A1\b", text, re.I))
+    a2_labels = any(marker in key for marker in a2_markers) or bool(
+        re.search(r"\b(?:GWP\s*[,\-]\s*(?:t|f|b|luluc)|EP\s*[,\-]\s*(?:f|m|t))\b", text, re.I)
+    )
+    if explicit_a1 and not explicit_a2 and a2_labels:
+        return None, ["Conflicting profile evidence: EN 15804+A1 declaration and A2 indicators."]
+    if explicit_a2 or a2_labels:
         return (
             "en15804-a2-ef30",
             [
@@ -200,4 +207,6 @@ def detect_profile(text: str) -> tuple[str, list[str]]:
                 "EF 3.0 from EF 3.1; auto mode uses EF 3.0. Use --profile to override it."
             ],
         )
-    return "en15804-a1", []
+    if explicit_a1 or re.search(r"\bGWP\b", text, re.I):
+        return "en15804-a1", []
+    return None, ["Insufficient document evidence to determine the EN 15804 profile."]

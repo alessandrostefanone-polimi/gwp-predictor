@@ -1,14 +1,14 @@
-$sample = "benchmark-data\samples\epditaly-offset-300-n100"
+$sample = "benchmark-data\samples\epditaly-offset-400-n100"
 
 epd-benchmark fetch `
   --source epditaly `
   --workspace $sample `
-  --start-index 300 `
-  --limit 100
+  --start-index 400 `
+  --limit 1
 
   epd-benchmark evaluate `
-  --workspace benchmark-data\samples\epditaly-offset-300-n100 `
-  --run-id extraction-quality-offset-300 `
+  --workspace $sample `
+  --run-id extraction-quality-test `
   --workers 1 `
   --ocr auto `
   --product-adjudicator ollama `

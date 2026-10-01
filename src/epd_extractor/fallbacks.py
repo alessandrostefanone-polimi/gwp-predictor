@@ -24,6 +24,7 @@ class DocumentFallbackRequest:
     current_results: tuple[IndicatorResult, ...] = ()
     unmatched_indicators: tuple[UnmatchedIndicator, ...] = ()
     missing_indicator_codes: tuple[str, ...] = ()
+    auto_profile: bool = False
 
 
 @dataclass
@@ -34,6 +35,8 @@ class DocumentFallbackOutput:
     unmatched_indicators: list[UnmatchedIndicator] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     layouts: list[TableLayout] = field(default_factory=list)
+    resolved_profile: str | None = None
+    profile_text: str = ""
 
 
 class DocumentExtractionFallback(Protocol):
@@ -57,10 +60,20 @@ class TargetedSplitTableOcrFallback:
     ) -> DocumentFallbackOutput:
         """Run targeted OCR against the request's local PDF."""
 
-        outcome = extract_split_table_ocr_detailed(request.source_pdf, registry)
+        if request.auto_profile:
+            outcome = extract_split_table_ocr_detailed(
+                request.source_pdf,
+                registry,
+                auto_profile=True,
+                profile_text="\n".join(request.page_markdown.values()),
+            )
+        else:
+            outcome = extract_split_table_ocr_detailed(request.source_pdf, registry)
         return DocumentFallbackOutput(
             results=outcome.results,
             unmatched_indicators=outcome.unmatched_indicators,
             warnings=outcome.warnings,
             layouts=outcome.layouts,
+            resolved_profile=outcome.resolved_profile,
+            profile_text=outcome.profile_text,
         )

@@ -129,9 +129,10 @@ database value is zero.
 The evaluator uses decimal arithmetic. It separately reports exact matches, accepted tolerance
 matches, numeric mismatches, missing extractions, unexpected extractions, status mismatches, and
 unit mismatches. `MND`, `MNR`, `INA`, `AGG`, and missing statuses are compared without converting
-them to zero. Numeric mismatches remain comparable PDF/database inconsistencies: they reduce the
-agreement rate and are never rewritten, but they do not count as extraction errors. Reports expose
-both pipeline cell success and PDF/database agreement. When a mismatched PDF value agrees with a
+them to zero. Numeric mismatches are unverified differences: they reduce automated agreement,
+and require review to distinguish extraction errors from genuine source discrepancies. They are
+not counted as successful extractions. Legacy JSON fields named `pipeline_cell_success_rate` and
+`expected_cell_accuracy` now measure agreement only, not human-verified extraction accuracy. When a mismatched PDF value agrees with a
 different database indicator for the same module, the diff is annotated as a possible indicator
 permutation without changing either mapping or number.
 
@@ -178,19 +179,27 @@ result classification, candidate count, PDF page, table, extraction orientation,
 
 The human review table includes every automated cell diff plus a record-level row for documents
 that failed before cell comparison. A reviewer can label each row as a correct extraction,
-extraction error, PDF/database discrepancy, ground-truth issue, benchmark/alignment issue, not
-comparable, or uncertain, then optionally assign a more specific error type and note. Filters and
+extraction error, ground-truth issue, benchmark/alignment issue, not comparable, or uncertain.
+A separate source-agreement judgment records agreement, confirmed discrepancy, non-comparability,
+or uncertainty. A correct extraction may also expose a confirmed source discrepancy. Reviewers
+can optionally assign a more specific error type and note. Filters and
 bulk labeling are provided for repeated error patterns.
 
 Annotations are kept separate from the raw benchmark and stored in browser `localStorage`, scoped
 to the run ID. Export review JSON regularly as the durable, importable annotation artifact; the CSV
 export is convenient for analysis. Live human-adjusted accuracy uses only reviewed expected cells
-labeled `correct_extraction` or `extraction_error`. Source discrepancies, ground-truth issues,
-benchmark issues, and non-comparable rows are reported as exclusions rather than silently counted
-as extractor failures. Unexpected extracted cells labeled as extraction errors are reported
+labeled `correct_extraction` or `extraction_error`. The separate source verdict does not exclude
+a cell from this accuracy denominator. Legacy source-only labels remain exclusions until a reviewer
+adds an extraction verdict. Ground-truth issues, benchmark issues, and non-comparable rows also
+remain exclusions. JSON/CSV exports include `source_verdict`; new JSON exports use schema version 2
+and retain compatibility with older annotations. Unexpected extracted cells labeled as extraction errors are reported
 separately as false-positive extras.
 
-The primary accuracy denominator contains expected database cells. Unexpected PDF keys are
+An indicator that was not recognized is `publication_unknown`, not proof that it is absent.
+Only explicit absence evidence allows `not_published` and exclusion from the denominator.
+Unknown publication and uncertain numeric OCR stay visible in the expected-cell denominator.
+
+The primary agreement denominator contains expected database cells. Unexpected PDF keys are
 reported separately. Reports always show both counts and denominators, including documents that
 failed conversion or ground-truth normalization.
 
@@ -219,3 +228,26 @@ conditions; never substitute HTML scraping for a restricted API.
 
 See [product context and oracle replay](PRODUCT_CONTEXT.md) for the geometry/context
 artifacts, conservative identity checks, and the `oracle-replay` diagnostic command.
+
+
+### OCR evidence and LLM diagnostics
+
+Auto profile detection is repeated after targeted OCR. Insufficient or conflicting profile evidence
+withholds profile-dependent impacts; common resource and waste indicators remain available. The
+selected profile and its evidence are retained in extraction JSON. EF 3.0 versus EF 3.1 still requires
+an explicit choice when the PDF supplies no distinguishing evidence.
+
+Rotated product headers are read from their own physical columns. Incomplete strength-class labels
+are ineligible for alignment. Repeated full identities can link complementary result pages; columns
+are never linked solely because two tables have equal widths. Numeric OCR with low recognition
+confidence or suspicious leading zeros is reread from PDF crops at two resolutions. Agreeing
+high-confidence rereads can correct the value; disagreement yields `uncertain_ocr`. Original text,
+recognition scores, rereads, and the decision remain in `ocr_verification` and diff CSV exports.
+Recognition scores are heuristics, not calibrated probabilities of correctness.
+
+Product alignment records an adjudication outcome even when no LLM call is needed or possible:
+`not_needed`, `disabled`, `no_eligible_candidates`, `selected`, `abstained`, `timeout`,
+`invalid_response`, or `request_failed`. Calls also retain model, prompt version, elapsed time, and
+cache status. Failed requests are audited and can be retried. The LLM receives identity text and
+provenance, not PDF pixels or environmental values. A deterministic decision therefore does not
+measure LLM performance; assess its decisions separately on cases it actually adjudicates.

@@ -134,7 +134,7 @@ def test_reports_missing_expected_cells():
     assert "unexpected_extraction" in statuses
 
 
-def test_reports_indicator_absent_from_scanned_pdf_as_not_published():
+def test_unrecognized_indicator_publication_remains_unknown():
     extraction = _extraction("1", 1, module="A1")
     extraction.published_indicator_codes = ["GWP-total"]
     expected = _expected("2", module="A2").model_copy(
@@ -148,7 +148,7 @@ def test_reports_indicator_absent_from_scanned_pdf_as_not_published():
     evaluation = compare_extraction(_record(), [expected], extraction, ToleranceConfig())
 
     expected_diff = next(diff for diff in evaluation.diffs if diff.expected_status is not None)
-    assert expected_diff.status == "not_published"
+    assert expected_diff.status == "publication_unknown"
     assert evaluation.error_count == 0
 
 
@@ -452,3 +452,31 @@ def test_llm_cannot_override_contradictory_dimensions():
     )
     assert evaluation.status == "alignment_failed"
     assert not calls
+
+
+def test_explicit_absence_is_distinct_from_unknown_publication():
+    extraction = _extraction("1", 1)
+    extraction.explicitly_absent_indicator_codes = ["HTP-c"]
+    expected = _expected("2").model_copy(
+        update={"indicator_code": "HTP-c", "indicator_uuid": "htp-c"}
+    )
+    evaluation = compare_extraction(_record(), [expected], extraction, ToleranceConfig())
+    diff = next(d for d in evaluation.diffs if d.expected_status is not None)
+    assert diff.status == "not_published"
+
+
+def test_uncertain_numeric_ocr_is_never_reported_as_source_difference():
+    from epd_extractor.models import OcrVerification
+
+    extraction = _extraction("063", 63)
+    extraction.results[0].values[0].ocr_verification = OcrVerification(
+        original_text="063",
+        original_confidence=0.98,
+        readings=[],
+        status="uncertain",
+        selected_text=None,
+        reason="Conflicting pixel rereads",
+    )
+    evaluation = compare_extraction(_record(), [_expected("0.93")], extraction, ToleranceConfig())
+    assert evaluation.diffs[0].status == "uncertain_ocr"
+    assert evaluation.diffs[0].ocr_verification.original_text == "063"

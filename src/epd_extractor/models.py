@@ -62,6 +62,8 @@ class ProductContext(BaseModel):
     source_cell_ids: list[str] = Field(default_factory=list)
     slot_ids: list[str] = Field(default_factory=list)
     method: Literal["rule", "oracle"] = "rule"
+    page_numbers: list[int] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
 
 
 class ExtractionOptions(BaseModel):
@@ -85,6 +87,21 @@ class IndicatorDefinition(BaseModel):
     profile: str
 
 
+class OcrReading(BaseModel):
+    text: str
+    confidence: float | None = None
+    render_scale: float
+
+
+class OcrVerification(BaseModel):
+    original_text: str
+    original_confidence: float | None = None
+    readings: list[OcrReading] = Field(default_factory=list)
+    status: Literal["verified", "corrected", "uncertain"]
+    selected_text: str | None = None
+    reason: str
+
+
 class ModuleValue(BaseModel):
     """One indicator value associated with a lifecycle module."""
 
@@ -98,6 +115,7 @@ class ModuleValue(BaseModel):
     value: float | None = None
     status: ValueStatus = "value"
     raw_value: str | None = None
+    ocr_verification: OcrVerification | None = None
 
 
 class IndicatorResult(BaseModel):
@@ -171,8 +189,11 @@ class DocumentExtraction(BaseModel):
     requested_profile: str
     detected_profile: str | None
     catalog_profile: str
+    profile_evidence: list[str] = Field(default_factory=list)
     results: list[IndicatorResult] = Field(default_factory=list)
     published_indicator_codes: list[str] | None = None
+    # Absence cannot be inferred from the set of positively recognized labels.
+    explicitly_absent_indicator_codes: list[str] = Field(default_factory=list)
     unmatched_indicators: list[UnmatchedIndicator] = Field(default_factory=list)
     diagnostics: ExtractionDiagnostics = Field(default_factory=ExtractionDiagnostics)
     warnings: list[str] = Field(default_factory=list)

@@ -70,3 +70,62 @@ def test_ollama_adjudicator_sends_value_free_candidates_and_caches(monkeypatch, 
 def test_ollama_adjudicator_rejects_non_local_endpoint():
     with pytest.raises(ValueError, match="local HTTP URL"):
         OllamaProductAdjudicator(endpoint="https://example.test/api/chat")
+
+
+@pytest.mark.parametrize(
+    "content,status",
+    [
+        ('{"selected_context_id":null}', "abstained"),
+        ('{"selected_context_id":"not-a-candidate"}', "invalid_response"),
+        ('{"selected_context_id":[]}', "invalid_response"),
+        ("{}", "invalid_response"),
+        ("broken", "invalid_response"),
+    ],
+)
+def test_adjudicator_records_response_outcomes(monkeypatch, tmp_path, content, status):
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self):
+            return json.dumps({"message": {"content": content}}).encode()
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: Response())
+    result = OllamaProductAdjudicator(cache_dir=tmp_path).adjudicate(_record(), _candidates())
+    assert result.status == status
+    assert result.selected_context_id is None
+    assert result.model == "qwen3.5:4b"
+    assert result.elapsed_seconds >= 0
+    assert list(tmp_path.glob("*.json"))
+
+
+def test_adjudicator_timeout_is_audited_and_retried(monkeypatch, tmp_path):
+    calls = []
+
+    def timeout(*args, **kwargs):
+        calls.append(1)
+        raise TimeoutError()
+
+    monkeypatch.setattr("urllib.request.urlopen", timeout)
+    adjudicator = OllamaProductAdjudicator(cache_dir=tmp_path)
+    for _ in range(2):
+        assert adjudicator.adjudicate(_record(), _candidates()).status == "timeout"
+    assert len(calls) == 2
+    assert list(tmp_path.glob("*.attempt.json"))
+    assert adjudicator.adjudicate(_record(), ()).status == "no_eligible_candidates"
+
+
+@pytest.mark.parametrize("cached", ["broken", "[]", '{"attempt":{"status":"selected"}}'])
+def test_corrupt_cache_does_not_prevent_new_attempt(monkeypatch, tmp_path, cached):
+    adjudicator = OllamaProductAdjudicator(cache_dir=tmp_path)
+    cache = adjudicator._cache_path(adjudicator._request_data(_record(), _candidates()))
+    cache.write_text(cached)
+
+    def timeout(*args, **kwargs):
+        raise TimeoutError()
+
+    monkeypatch.setattr("urllib.request.urlopen", timeout)
+    assert adjudicator.adjudicate(_record(), _candidates()).status == "timeout"

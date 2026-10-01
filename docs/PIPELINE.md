@@ -40,7 +40,9 @@ PDF aliases are separate so tolerant matching never changes the authoritative ca
 
 Auto detection distinguishes A1 from A2 through signatures such as `GWP` versus `GWP-total`,
 `GWP-fossil`, and `EP-marine`. A PDF usually lacks method UUIDs, so it cannot reliably distinguish
-EF 3.0 from EF 3.1. Auto selects EF 3.0 and emits a warning; use `--profile` when known.
+EF 3.0 from EF 3.1. Auto selects EF 3.0 for A2 and emits a warning; use `--profile` when known.
+Auto detection runs again after targeted OCR. Insufficient or conflicting evidence leaves the
+profile unresolved and withholds profile-dependent impact mappings.
 
 ## Table extraction
 
@@ -57,7 +59,9 @@ and unit evidence is retained. Merged scenario headings are attached to subseque
 ## Values and output
 
 Decimal commas, scientific notation, and Unicode minus signs are normalized. `MND`, `MNR`,
-`INA`, `AGG`, and missing values are preserved as statuses. Each value retains `raw_value`.
+`INA`, `AGG`, and missing values are preserved as statuses. Each value retains `raw_value`. Suspicious targeted-OCR values receive two pixel rereads at
+different resolutions; `ocr_verification` retains the original text, scores, alternatives, and
+verified/corrected/uncertain decision. The database is never consulted to correct a PDF number.
 
 The top-level `DocumentExtraction` contains source/profile metadata, results, unmatched labels,
 quality diagnostics, and warnings. Catalog names are normalized with and without their conventional
@@ -102,6 +106,10 @@ incomplete profiles and likely OCR-corrupted labels are retained in diagnostics.
 are merged only when they add a previously uncovered indicator/module/scenario/product key; a
 fallback cannot replace an existing deterministic cell. `--debug-dir` exports page Markdown and
 the final JSON.
+
+The targeted OCR parser uses RapidOCR with ONNX Runtime, which is installed as a project
+dependency. RapidOCR resolves and caches the matching detection, classification, and
+recognition models; the parser does not require manually installed Torch model files.
 
 All extraction fallbacks are document-only. Their request contract contains the local PDF, Docling
 page Markdown, the local indicator catalog, current document-derived results, unmatched labels,

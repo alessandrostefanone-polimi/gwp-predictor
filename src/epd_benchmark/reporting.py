@@ -23,7 +23,7 @@ REVIEW_VERDICTS = (
     ("", "Unreviewed"),
     ("correct_extraction", "Correct extraction"),
     ("extraction_error", "Extraction error"),
-    ("source_discrepancy", "PDF/database discrepancy"),
+    ("source_discrepancy", "Legacy source-only judgment"),
     ("ground_truth_issue", "Ground-truth issue"),
     ("benchmark_issue", "Benchmark/alignment issue"),
     ("not_comparable", "Not comparable"),
@@ -59,9 +59,7 @@ def _cell_summary(evaluated: list[RecordEvaluation]) -> dict:
     all_diffs = [diff for record in evaluated for diff in record.diffs]
     status_counts = Counter(diff.status for diff in all_diffs)
     accepted = sum(diff.status in PASS_STATUSES for diff in expected_diffs)
-    pipeline_successes = sum(
-        diff.status in PASS_STATUSES | INCONSISTENCY_STATUSES for diff in expected_diffs
-    )
+    pipeline_successes = accepted  # Legacy field: agreement only, not verified accuracy.
     expected_count = len(expected_diffs)
     errors = sum(diff.status in ERROR_STATUSES for diff in all_diffs)
     inconsistencies = sum(diff.status in INCONSISTENCY_STATUSES for diff in all_diffs)
@@ -76,14 +74,36 @@ def _cell_summary(evaluated: list[RecordEvaluation]) -> dict:
         "reported_error_diffs": errors,
         "reported_inconsistency_diffs": inconsistencies,
         "numeric_inconsistencies": status_counts.get("numeric_mismatch", 0),
+        "numeric_differences_unverified": status_counts.get("numeric_mismatch", 0),
+        "publication_unknown_cells": status_counts.get("publication_unknown", 0),
+        "uncertain_ocr_cells": status_counts.get("uncertain_ocr", 0),
+        "metric_interpretation": "Automated PDF/database agreement; extraction accuracy requires human review.",
         "unexpected_pdf_cells": status_counts.get("unexpected_extraction", 0),
         "not_published_expected_cells": status_counts.get("not_published", 0),
         "rounding_ambiguous_cells": status_counts.get("rounding_ambiguous", 0),
-        "cells_represented_by_aggregate": status_counts.get(
-            "represented_by_aggregate", 0
-        ),
+        "cells_represented_by_aggregate": status_counts.get("represented_by_aggregate", 0),
         "status_counts": dict(sorted(status_counts.items())),
     }
+
+
+def _ocr_audit_html(diff) -> str:
+    verification = diff.ocr_verification if diff is not None else None
+    if verification is None:
+        return ""
+    evidence = "; ".join(
+        f"{r.render_scale:g}x: {r.text!r} (score {r.confidence})" for r in verification.readings
+    )
+    return (
+        "<details><summary>OCR evidence: "
+        + html.escape(verification.status)
+        + "</summary><p>Original: "
+        + html.escape(verification.original_text)
+        + "; rereads: "
+        + html.escape(evidence)
+        + ". "
+        + html.escape(verification.reason)
+        + "</p></details>"
+    )
 
 
 def _record_error_count(record: RecordEvaluation) -> int:
@@ -146,8 +166,7 @@ def summarize(run: EvaluationRun) -> dict:
                     _record_error_count(record) > 0 for record in evaluated_records
                 ),
                 "records_with_inconsistencies": sum(
-                    _record_inconsistency_count(record) > 0
-                    for record in evaluated_records
+                    _record_inconsistency_count(record) > 0 for record in evaluated_records
                 ),
                 "has_alignment_failure": bool(statuses.get("alignment_failed")),
                 "has_revision_mismatch": any(
@@ -166,12 +185,8 @@ def summarize(run: EvaluationRun) -> dict:
         "pdfs_total": len(pdf_rows),
         "pdfs_evaluated": sum(bool(row["records_evaluated"]) for row in pdf_rows),
         "pdfs_fully_evaluated": sum(row["status"] == "evaluated" for row in pdf_rows),
-        "pdfs_with_alignment_failures": sum(
-            row["has_alignment_failure"] for row in pdf_rows
-        ),
-        "pdfs_with_revision_mismatches": sum(
-            row["has_revision_mismatch"] for row in pdf_rows
-        ),
+        "pdfs_with_alignment_failures": sum(row["has_alignment_failure"] for row in pdf_rows),
+        "pdfs_with_revision_mismatches": sum(row["has_revision_mismatch"] for row in pdf_rows),
         "pdfs_with_errors": sum(row["records_with_errors"] > 0 for row in pdf_rows),
         "pdfs_with_inconsistencies": sum(
             row["records_with_inconsistencies"] > 0 for row in pdf_rows
@@ -204,6 +219,13 @@ def summarize(run: EvaluationRun) -> dict:
         **cells,
     }
     return {
+        "adjudication_outcomes": dict(
+            Counter(
+                r.product_alignment.adjudication.status
+                for r in run.records
+                if r.product_alignment and r.product_alignment.adjudication
+            )
+        ),
         "run_id": run.run_id,
         "evaluation_mode": run.evaluation_mode,
         "source": evaluated[0].record.source if evaluated else None,
@@ -225,9 +247,7 @@ def summarize(run: EvaluationRun) -> dict:
         ),
         "records_with_errors": record_level["records_with_errors"],
         "records_with_inconsistencies": record_level["records_with_inconsistencies"],
-        "records_with_revision_mismatches": record_level[
-            "records_with_revision_mismatches"
-        ],
+        "records_with_revision_mismatches": record_level["records_with_revision_mismatches"],
         "records_with_ambiguities": record_level["records_with_ambiguities"],
         **cells,
         # Backward-compatible name; these are informational PDF cells, not errors.
@@ -285,7 +305,8 @@ def _record_html(record: RecordEvaluation) -> str:
                 ),
                 extracted=html.escape(
                     _display(_value_or_status(diff.extracted_value, diff.extracted_status))
-                ),
+                )
+                + _ocr_audit_html(diff),
                 delta=html.escape(_display(diff.absolute_error)),
                 percentage=html.escape(_percentage(diff.relative_error)),
                 ambiguous=(
@@ -321,11 +342,18 @@ def _record_html(record: RecordEvaluation) -> str:
             )
             for candidate in alignment.candidates
         )
+        attempt_details = (
+            "<p>LLM adjudication: <code>"
+            + html.escape(alignment.adjudication.model_dump_json())
+            + "</code></p>"
+            if alignment.adjudication
+            else ""
+        )
         alignment_details = (
             "<details><summary>Product alignment: "
             f"{html.escape(alignment.method)} — "
             f"{html.escape(alignment.selected_product or 'abstained')}</summary>"
-            f"<p>{html.escape(alignment.reason or '')}</p><ul>{candidate_rows}</ul></details>"
+            f"<p>{html.escape(alignment.reason or '')}</p>{attempt_details}<ul>{candidate_rows}</ul></details>"
         )
     status_options = "".join(
         f"<option>{html.escape(status)}</option>"
@@ -342,9 +370,9 @@ def _record_html(record: RecordEvaluation) -> str:
 <strong>Revision match:</strong> {html.escape(_display(record.record.revision_match))} ·
 <strong>Profile:</strong> {html.escape(record.record.profile)}</p>
 <p><a href="{source_link}">Digital source record</a>
-{f' · <a href="{pdf_link}">Official source PDF</a>' if pdf_link else ''}</p>
+{f' · <a href="{pdf_link}">Official source PDF</a>' if pdf_link else ""}</p>
 <p><strong>Extraction errors:</strong> {_record_error_count(record)} ·
-<strong>PDF/database inconsistencies:</strong> {_record_inconsistency_count(record)} ·
+<strong>unverified PDF/database differences:</strong> {_record_inconsistency_count(record)} ·
 <strong>Ambiguous alignments:</strong> {record.ambiguous_count} ·
 <strong>Expected cells:</strong> {record.expected_count}</p>
 {warning_details}
@@ -357,7 +385,7 @@ def _record_html(record: RecordEvaluation) -> str:
 <th>Database</th><th>Extracted</th><th>|Δ|</th>
 <th title="|PDF − database| / |database| × 100">Percentage error</th>
 <th>Result</th><th>Location</th>
-<th>Basis</th><th>Explanation</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<th>Basis</th><th>Explanation</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <script>
 const statusFilter = document.getElementById('status-filter');
 const search = document.getElementById('search');
@@ -412,12 +440,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 module = diff.module
                 scenario = _display(diff.scenario)
                 product = _display(diff.product)
-                expected = _display(
-                    _value_or_status(diff.expected_value, diff.expected_status)
-                )
-                extracted = _display(
-                    _value_or_status(diff.extracted_value, diff.extracted_status)
-                )
+                expected = _display(_value_or_status(diff.expected_value, diff.expected_status))
+                extracted = _display(_value_or_status(diff.extracted_value, diff.extracted_status))
                 absolute_error = _display(diff.absolute_error)
                 percentage_error = _percentage(diff.relative_error)
                 status = diff.status
@@ -492,12 +516,13 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 f"<td>{record_links}</td><td>{html.escape(indicator or '—')}</td>"
                 f"<td>{html.escape(module or '—')}</td>"
                 f"<td>{html.escape(scenario)}<br><small>{html.escape(product)}</small></td>"
-                f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}</td>"
+                f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}{_ocr_audit_html(diff)}</td>"
                 f"<td>{html.escape(absolute_error)}</td>"
                 f"<td>{html.escape(percentage_error)}</td>"
                 f"<td><code>{html.escape(status)}</code><br><small>{html.escape(message)}</small></td>"
                 f"<td>{html.escape(location)}</td>"
-                "<td><select class='review-verdict' aria-label='Human verdict'></select></td>"
+                "<td><select class='review-verdict' aria-label='Extraction verdict'></select></td>"
+                "<td><select class='review-source' aria-label='Source agreement verdict'></select></td>"
                 "<td><select class='review-reason' aria-label='Error type'></select></td>"
                 "<td><input class='review-note' type='text' aria-label='Review note' "
                 "placeholder='Optional note'></td></tr>"
@@ -521,7 +546,8 @@ def _human_review_html(run: EvaluationRun) -> str:
 <h2>Human review and adjudicated metrics</h2>
 <p>Labels are stored in this browser for this run. Export the review JSON regularly; importing it
 restores labels on another browser or regenerated copy of the same run. Raw benchmark results are
-never modified by these annotations.</p>
+never modified by these annotations. Judge extraction and source agreement separately: a correct
+extraction can reveal a confirmed database discrepancy.</p>
 <div id="review-metrics" class="review-metrics">
   <div class="metric"><strong id="metric-reviewed">0</strong><br>reviewed rows</div>
   <div class="metric"><strong id="metric-remaining">0</strong><br>unreviewed rows</div>
@@ -532,6 +558,7 @@ never modified by these annotations.</p>
   <div class="metric"><strong id="metric-false-positive">0</strong><br>false-positive extras</div>
   <div class="metric"><strong id="metric-excluded">0</strong><br>excluded/non-comparable</div>
   <div class="metric"><strong id="metric-uncertain">0</strong><br>uncertain rows</div>
+  <div class="metric"><strong id="metric-source-discrepancies">0</strong><br>confirmed source discrepancies</div>
 </div>
 <div class="review-toolbar">
   <label>Reviewer <input id="reviewer-name" type="text" placeholder="Name or initials"></label>
@@ -562,7 +589,7 @@ never modified by these annotations.</p>
 <th>Database</th><th>Extracted</th><th>|Δ|</th>
 <th title="|PDF − database| / |database| × 100">Percentage error</th>
 <th>Automated result</th><th>Location</th>
-<th>Human verdict</th><th>Error type</th><th>Note</th>
+<th>Extraction verdict</th><th>Source agreement</th><th>Error type</th><th>Note</th>
 </tr></thead><tbody>__REVIEW_ROWS__</tbody></table></div>
 </section>
 <script>
@@ -570,12 +597,13 @@ never modified by these annotations.</p>
   const RUN_ID = __RUN_ID__;
   const STORAGE_KEY = `epd-human-review:${RUN_ID}:v1`;
   const VERDICTS = __VERDICTS__;
+  const SOURCE_VERDICTS = [['', 'Not assessed'], ['agrees', 'PDF/database agree'], ['confirmed_discrepancy', 'Confirmed PDF/database discrepancy'], ['not_comparable', 'Sources not comparable'], ['uncertain', 'Uncertain']];
   const REASONS = __REASONS__;
   const rows = Array.from(document.querySelectorAll('#review-table .review-row'));
   const exclusionVerdicts = new Set([
     'source_discrepancy', 'ground_truth_issue', 'benchmark_issue', 'not_comparable'
   ]);
-  let state = {schema_version: '1', run_id: RUN_ID, reviewer: '', annotations: {}};
+  let state = {schema_version: '2', run_id: RUN_ID, reviewer: '', annotations: {}};
 
   function addOptions(select, options, leading) {
     select.replaceChildren();
@@ -590,12 +618,14 @@ never modified by these annotations.</p>
   }
   function persist() {
     state.reviewer = document.getElementById('reviewer-name').value.trim();
+    state.schema_version = '2';
     state.updated_at = new Date().toISOString();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
   function applyAnnotation(row) {
     const annotation = state.annotations[row.dataset.reviewKey] || {};
     row.querySelector('.review-verdict').value = annotation.verdict || '';
+    row.querySelector('.review-source').value = annotation.source_verdict || '';
     row.querySelector('.review-reason').value = annotation.reason || '';
     row.querySelector('.review-note').value = annotation.note || '';
     row.dataset.verdict = annotation.verdict || '';
@@ -604,11 +634,12 @@ never modified by these annotations.</p>
   function updateAnnotation(row, refresh = true) {
     const annotation = {
       verdict: row.querySelector('.review-verdict').value,
+      source_verdict: row.querySelector('.review-source').value,
       reason: row.querySelector('.review-reason').value,
       note: row.querySelector('.review-note').value.trim(),
       reviewed_at: new Date().toISOString()
     };
-    if (annotation.verdict || annotation.reason || annotation.note) {
+    if (annotation.verdict || annotation.source_verdict || annotation.reason || annotation.note) {
       state.annotations[row.dataset.reviewKey] = annotation;
     } else {
       delete state.annotations[row.dataset.reviewKey];
@@ -623,7 +654,11 @@ never modified by these annotations.</p>
   function calculateMetrics() {
     let reviewed = 0, comparable = 0, correct = 0, errors = 0;
     let falsePositive = 0, excluded = 0, uncertain = 0;
+    let sourceReviewed = 0, sourceDiscrepancies = 0;
     for (const row of rows) {
+      const source = (state.annotations[row.dataset.reviewKey] || {}).source_verdict;
+      if (source) sourceReviewed += 1;
+      if (source === 'confirmed_discrepancy') sourceDiscrepancies += 1;
       const verdict = row.dataset.verdict || '';
       if (!verdict) continue;
       reviewed += 1;
@@ -641,7 +676,8 @@ never modified by these annotations.</p>
     return {
       reviewed, remaining: rows.length - reviewed, comparable, correct, errors,
       accuracy: comparable ? correct / comparable : null,
-      false_positive_extras: falsePositive, excluded, uncertain
+      false_positive_extras: falsePositive, excluded, uncertain,
+      source_reviewed: sourceReviewed, confirmed_source_discrepancies: sourceDiscrepancies
     };
   }
   function updateMetrics() {
@@ -656,6 +692,7 @@ never modified by these annotations.</p>
     document.getElementById('metric-false-positive').textContent = metrics.false_positive_extras;
     document.getElementById('metric-excluded').textContent = metrics.excluded;
     document.getElementById('metric-uncertain').textContent = metrics.uncertain;
+    document.getElementById('metric-source-discrepancies').textContent = metrics.confirmed_source_discrepancies;
   }
   function filterRows() {
     const record = document.getElementById('review-record-filter').value;
@@ -701,6 +738,7 @@ never modified by these annotations.</p>
       has_extraction: row.dataset.hasExtraction === '1',
       reviewer: state.reviewer || '',
       verdict: annotation.verdict || '',
+      source_verdict: annotation.source_verdict || '',
       reason: annotation.reason || '',
       note: annotation.note || '',
       reviewed_at: annotation.reviewed_at || ''
@@ -714,9 +752,9 @@ never modified by these annotations.</p>
   }
   function exportJson() {
     persist();
-    const reviewedCells = rows.map(cellData).filter(cell => cell.verdict || cell.reason || cell.note);
+    const reviewedCells = rows.map(cellData).filter(cell => cell.verdict || cell.source_verdict || cell.reason || cell.note);
     const payload = {
-      schema_version: '1', run_id: RUN_ID, reviewer: state.reviewer || '',
+      schema_version: '2', run_id: RUN_ID, reviewer: state.reviewer || '',
       exported_at: new Date().toISOString(), metrics: calculateMetrics(),
       annotations: state.annotations, reviewed_cells: reviewedCells
     };
@@ -724,11 +762,11 @@ never modified by these annotations.</p>
   }
   function csvValue(value) { return `"${String(value ?? '').replaceAll('"', '""')}"`; }
   function exportCsv() {
-    const cells = rows.map(cellData).filter(cell => cell.verdict || cell.reason || cell.note);
+    const cells = rows.map(cellData).filter(cell => cell.verdict || cell.source_verdict || cell.reason || cell.note);
     const fields = [
       'review_key','record_id','record_name','indicator','module','scenario','product',
       'automated_status','expected','extracted','absolute_error','percentage_error','location',
-      'reviewer','verdict','reason','note','reviewed_at'
+      'reviewer','verdict','source_verdict','reason','note','reviewed_at'
     ];
     const lines = [fields.map(csvValue).join(',')];
     for (const cell of cells) lines.push(fields.map(field => csvValue(cell[field])).join(','));
@@ -739,6 +777,7 @@ never modified by these annotations.</p>
   document.getElementById('reviewer-name').value = state.reviewer || '';
   for (const row of rows) {
     addOptions(row.querySelector('.review-verdict'), VERDICTS);
+    addOptions(row.querySelector('.review-source'), SOURCE_VERDICTS);
     addOptions(row.querySelector('.review-reason'), REASONS);
     applyAnnotation(row);
     row.querySelectorAll('select,input').forEach(control => {
@@ -792,7 +831,7 @@ never modified by these annotations.</p>
   });
   document.getElementById('clear-review').addEventListener('click', () => {
     if (!confirm(`Clear all human labels for ${RUN_ID}? Export first if needed.`)) return;
-    state = {schema_version: '1', run_id: RUN_ID, reviewer: '', annotations: {}};
+    state = {schema_version: '2', run_id: RUN_ID, reviewer: '', annotations: {}};
     localStorage.removeItem(STORAGE_KEY);
     document.getElementById('reviewer-name').value = '';
     rows.forEach(applyAnnotation); filterRows(); updateMetrics();
@@ -873,6 +912,8 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
         "slot_id",
         "source_cell_ids",
         "comparison_basis",
+        "verification_state",
+        "ocr_verification",
         "inconsistency_kind",
         "related_indicator",
         "message",
@@ -906,6 +947,10 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
                         "slot_id": diff.slot_id,
                         "source_cell_ids": json.dumps(diff.source_cell_ids),
                         "comparison_basis": diff.comparison_basis,
+                        "verification_state": diff.verification_state,
+                        "ocr_verification": diff.ocr_verification.model_dump_json()
+                        if diff.ocr_verification
+                        else "",
                         "inconsistency_kind": diff.inconsistency_kind,
                         "related_indicator": diff.related_indicator_code,
                         "message": diff.message,
@@ -938,7 +983,9 @@ def generate_report(run: EvaluationRun, run_dir: Path) -> dict:
         css = (
             "error"
             if current_error_count or record.status != "evaluated"
-            else "inconsistency" if current_inconsistency_count else "pass"
+            else "inconsistency"
+            if current_inconsistency_count
+            else "pass"
         )
         record_rows.append(
             f"<tr class='{css}'><td><a href='records/{html.escape(detail_name)}'>"
@@ -981,39 +1028,41 @@ def generate_report(run: EvaluationRun, run_dir: Path) -> dict:
     pipeline_rate = summary["pipeline_cell_success_rate"]
     pipeline_rate_text = f"{pipeline_rate:.2%}" if pipeline_rate is not None else "—"
     pdf_macro_accuracy = summary["unique_pdf_level"]["macro_expected_cell_accuracy"]
-    pdf_macro_accuracy_text = (
-        f"{pdf_macro_accuracy:.2%}" if pdf_macro_accuracy is not None else "—"
-    )
+    pdf_macro_accuracy_text = f"{pdf_macro_accuracy:.2%}" if pdf_macro_accuracy is not None else "—"
     human_review = _human_review_html(run)
     body = f"""
 <h1>EPD extraction benchmark — {html.escape(run.run_id)}</h1>
 <p>Extractor {html.escape(run.extractor_version)} ·
 profile mode {html.escape(run.profile_mode)} · OCR {html.escape(run.ocr)}</p>
-<div class="metric"><strong>{summary['records_evaluated']}</strong><br>records evaluated</div>
-<div class="metric"><strong>{summary['documents_evaluated']}</strong><br>unique PDFs evaluated</div>
-<div class="metric"><strong>{summary['records_with_errors']}</strong><br>records with extraction errors</div>
-<div class="metric"><strong>{summary['records_with_inconsistencies']}</strong><br>records with PDF/database inconsistencies</div>
-<div class="metric"><strong>{summary['numeric_inconsistencies']}</strong><br>numeric inconsistencies</div>
-<div class="metric"><strong>{summary['records_with_revision_mismatches']}</strong><br>record/PDF revision mismatches</div>
-<div class="metric"><strong>{summary['expected_cells']}</strong><br>expected cells</div>
-<div class="metric"><strong>{pipeline_rate_text}</strong><br>pipeline cell success</div>
+<div class="metric"><strong>{summary["records_evaluated"]}</strong><br>records evaluated</div>
+<div class="metric"><strong>{summary["documents_evaluated"]}</strong><br>unique PDFs evaluated</div>
+<div class="metric"><strong>{summary["records_with_errors"]}</strong><br>records with extraction errors</div>
+<div class="metric"><strong>{summary["records_with_inconsistencies"]}</strong><br>records with unverified PDF/database differences</div>
+<div class="metric"><strong>{summary["numeric_inconsistencies"]}</strong><br>unverified numeric differences</div>
+<div class="metric"><strong>{summary["records_with_revision_mismatches"]}</strong><br>record/PDF revision mismatches</div>
+<div class="metric"><strong>{summary["expected_cells"]}</strong><br>expected cells</div>
+<div class="metric"><strong>{pipeline_rate_text}</strong><br>automated cell agreement</div>
 <div class="metric"><strong>{accuracy_text}</strong><br>PDF/database agreement</div>
-<div class="metric"><strong>{pdf_macro_accuracy_text}</strong><br>unique-PDF macro accuracy</div>
-<div class="metric"><strong>{summary['unexpected_pdf_cells']}</strong><br>informational PDF-only cells</div>
+<div class="metric"><strong>{pdf_macro_accuracy_text}</strong><br>unique-PDF macro agreement</div>
+<div class="metric"><strong>{summary["publication_unknown_cells"]}</strong><br>cells with unknown publication</div>
+<div class="metric"><strong>{summary["uncertain_ocr_cells"]}</strong><br>cells with uncertain OCR</div>
+<p>LLM adjudication outcomes: {html.escape(json.dumps(summary["adjudication_outcomes"]))}</p>
+<div class="metric"><strong>{summary["unexpected_pdf_cells"]}</strong><br>informational PDF-only cells</div>
 <p>Tolerance: absolute {html.escape(str(run.tolerance.absolute))},
 relative {html.escape(str(run.tolerance.relative))} ({html.escape(_percentage(run.tolerance.relative))}),
 PDF rounding {run.tolerance.use_pdf_rounding}.</p>
 <p><a href="summary.json">Summary JSON</a> ·
 <a href="diffs.csv">All diffs CSV</a> ·
 <a href="report.md">Markdown report</a></p>
+<p>Numeric differences are unverified: they may reflect extraction errors, source discrepancies, or revision differences. Agreement is not verified extraction accuracy. Assess extraction and source agreement independently below.</p>
 <h2>Records</h2><table><thead><tr><th>Record</th><th>Status</th>
-<th>Expected cells</th><th>Extraction errors</th><th>Inconsistencies</th><th>Ambiguous</th><th>Failure</th></tr></thead>
-<tbody>{''.join(record_rows)}</tbody></table>
+<th>Expected cells</th><th>Extraction errors</th><th>Unverified differences</th><th>Ambiguous</th><th>Failure</th></tr></thead>
+<tbody>{"".join(record_rows)}</tbody></table>
 <h2>Unique PDFs</h2><table><thead><tr><th>PDF</th><th>Status</th><th>Records</th>
-<th>Evaluated</th><th>Expected cells</th><th>Accepted</th><th>Accuracy</th>
-<th>Extraction errors</th><th>Inconsistencies</th><th>PDF-only cells</th></tr></thead><tbody>{unique_pdf_rows}</tbody></table>
+<th>Evaluated</th><th>Expected cells</th><th>Accepted</th><th>Agreement</th>
+<th>Extraction errors</th><th>Unverified differences</th><th>PDF-only cells</th></tr></thead><tbody>{unique_pdf_rows}</tbody></table>
 <h2>Indicators</h2><table><thead><tr><th>Indicator</th><th>Diffs</th>
-<th>Accepted</th><th>Extraction errors</th><th>Inconsistencies</th></tr></thead><tbody>{indicator_rows}</tbody></table>
+<th>Accepted</th><th>Extraction errors</th><th>Unverified differences</th></tr></thead><tbody>{indicator_rows}</tbody></table>
 {human_review}
 """
     (reports_dir / "report.html").write_text(
@@ -1038,31 +1087,34 @@ PDF rounding {run.tolerance.use_pdf_rounding}.</p>
     )
     markdown = f"""# EPD extraction benchmark: {run.run_id}
 
-- Records evaluated: {summary['records_evaluated']} / {summary['records_total']}
-- Unique PDFs evaluated: {summary['documents_evaluated']} / {summary['documents_total']}
-- Record alignment failures: {summary['records_alignment_failed']}
-- Unique PDFs with alignment failures: {summary['documents_alignment_failed']}
-- Records with extraction errors: {summary['records_with_errors']} / {summary['records_evaluated']}
-- Records with PDF/database inconsistencies: {summary['records_with_inconsistencies']} / {summary['records_evaluated']}
-- Numeric inconsistencies: {summary['numeric_inconsistencies']}
-- Record/PDF revision mismatches: {summary['records_with_revision_mismatches']}
-- Records with ambiguous alignments: {summary['records_with_ambiguities']}
-- Detailed cells represented by aggregate comparisons: {summary['cells_represented_by_aggregate']}
-- Expected cells not published in PDFs: {summary['not_published_expected_cells']}
-- PDF-rounding ambiguous cells: {summary['rounding_ambiguous_cells']}
-- Informational PDF-only cells: {summary['unexpected_pdf_cells']}
-- Accepted expected cells: {summary['accepted_expected_cells']} / {summary['expected_cells']}
-- Pipeline-successful expected cells: {summary['pipeline_successful_expected_cells']} / {summary['expected_cells']}
-- Pipeline cell success rate: {pipeline_rate_text}
+- Records evaluated: {summary["records_evaluated"]} / {summary["records_total"]}
+- Unique PDFs evaluated: {summary["documents_evaluated"]} / {summary["documents_total"]}
+- Record alignment failures: {summary["records_alignment_failed"]}
+- Unique PDFs with alignment failures: {summary["documents_alignment_failed"]}
+- Records with extraction errors: {summary["records_with_errors"]} / {summary["records_evaluated"]}
+- Records with unverified PDF/database differences: {summary["records_with_inconsistencies"]} / {summary["records_evaluated"]}
+- Unverified numeric differences: {summary["numeric_inconsistencies"]}
+- Record/PDF revision mismatches: {summary["records_with_revision_mismatches"]}
+- Records with ambiguous alignments: {summary["records_with_ambiguities"]}
+- Detailed cells represented by aggregate comparisons: {summary["cells_represented_by_aggregate"]}
+- Expected cells with unknown publication: {summary["publication_unknown_cells"]}
+- Cells with uncertain OCR: {summary["uncertain_ocr_cells"]}
+- LLM adjudication outcomes: `{summary["adjudication_outcomes"]}`
+- Expected cells explicitly not published in PDFs: {summary["not_published_expected_cells"]}
+- PDF-rounding ambiguous cells: {summary["rounding_ambiguous_cells"]}
+- Informational PDF-only cells: {summary["unexpected_pdf_cells"]}
+- Accepted expected cells: {summary["accepted_expected_cells"]} / {summary["expected_cells"]}
+- Automatically agreeing expected cells: {summary["pipeline_successful_expected_cells"]} / {summary["expected_cells"]}
+- Automated cell agreement rate: {pipeline_rate_text}
 - Record-weighted PDF/database agreement: {accuracy_text}
-- Unique-PDF macro expected-cell accuracy: {pdf_macro_accuracy_text}
+- Unique-PDF macro expected-cell agreement: {pdf_macro_accuracy_text}
 - Absolute tolerance: `{run.tolerance.absolute}`
 - Relative tolerance: `{run.tolerance.relative}`
 - PDF rounding tolerance enabled: `{run.tolerance.use_pdf_rounding}`
 
 ## Unique PDFs
 
-| PDF | Status | Records | Evaluated | Accuracy | Extraction errors | Inconsistencies | PDF-only cells |
+| PDF | Status | Records | Evaluated | Agreement | Extraction errors | Unverified differences | PDF-only cells |
 |---|---:|---:|---:|---:|---:|---:|---:|
 {pdf_markdown_rows}
 
@@ -1070,12 +1122,17 @@ See [the interactive HTML report](report.html) and [all cell diffs](diffs.csv).
 """
     (reports_dir / "report.md").write_text(markdown, encoding="utf-8")
     if run.evaluation_mode == "oracle_header_map":
-        banner = ("<div class='warning'><strong>ORACLE DIAGNOSTIC</strong>: "
-                  "manually supplied product identity; not automated performance.</div>")
+        banner = (
+            "<div class='warning'><strong>ORACLE DIAGNOSTIC</strong>: "
+            "manually supplied product identity; not automated performance.</div>"
+        )
         for path in [reports_dir / "report.html", *records_dir.glob("*.html")]:
             content = path.read_text(encoding="utf-8")
             path.write_text(content.replace("<body>", "<body>" + banner, 1), encoding="utf-8")
         markdown = reports_dir / "report.md"
-        markdown.write_text("# ORACLE DIAGNOSTIC — not automated performance\n\n" +
-                            markdown.read_text(encoding="utf-8"), encoding="utf-8")
+        markdown.write_text(
+            "# ORACLE DIAGNOSTIC — not automated performance\n\n"
+            + markdown.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
     return summary

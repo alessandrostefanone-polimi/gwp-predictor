@@ -9,6 +9,7 @@ from typing import Callable
 from urllib.parse import unquote, urlparse
 
 from epd_benchmark.models import (
+    AdjudicationAttempt,
     CellDiff,
     ExpectedValue,
     ExtractedCell,
@@ -20,7 +21,11 @@ from epd_benchmark.models import (
 )
 from epd_extractor.models import DocumentExtraction
 from epd_extractor.normalization import normalize_text, normalized_key, units_compatible
-from epd_extractor.product_context import classify_context
+from epd_extractor.product_context import (
+    classify_context,
+    clean_product_label,
+    complete_product_label,
+)
 
 ProductAdjudicator = Callable[[SourceRecord, tuple[ProductAlignmentCandidate, ...]], str | None]
 
@@ -109,9 +114,23 @@ def flatten_extraction(extraction: DocumentExtraction) -> list[ExtractedCell]:
                     slot_id=item.slot_id,
                     source_cell_ids=item.source_cell_ids,
                     unit=result.raw_unit or result.indicator.unit,
-                    value=_decimal_from_raw(item.raw_value, item.value),
+                    value=(
+                        None
+                        if item.ocr_verification and item.ocr_verification.status == "uncertain"
+                        else _decimal_from_raw(
+                            item.ocr_verification.selected_text
+                            if item.ocr_verification
+                            else item.raw_value,
+                            item.value,
+                        )
+                    ),
                     status=item.status,
-                    raw_value=item.raw_value,
+                    raw_value=(
+                        item.ocr_verification.selected_text
+                        if item.ocr_verification and item.ocr_verification.selected_text
+                        else item.raw_value
+                    ),
+                    ocr_verification=item.ocr_verification,
                     page_no=result.page_no,
                     table_index=result.table_index,
                     orientation=result.orientation,
@@ -144,11 +163,10 @@ def _compare_cell(
     *,
     publication_known: bool = False,
     published_indicator_codes: set[str] | None = None,
+    explicitly_absent_indicator_codes: set[str] | None = None,
 ) -> CellDiff:
     if not candidates:
-        if publication_known and expected.indicator_code not in (
-            published_indicator_codes or set()
-        ):
+        if expected.indicator_code in (explicitly_absent_indicator_codes or set()):
             return CellDiff(
                 indicator_code=expected.indicator_code,
                 module=expected.module,
@@ -158,19 +176,23 @@ def _compare_cell(
                 expected_status=expected.status,
                 expected_raw=expected.raw_value,
                 message=(
-                    "The digital dataset contains this cell, but the indicator was not "
-                    "found in the PDF's published indicator set."
+                    "Explicit document evidence establishes that this indicator is not published."
                 ),
             )
         return CellDiff(
             indicator_code=expected.indicator_code,
             module=expected.module,
             scenario=expected.scenario,
-            status="missing_extraction",
+            status=(
+                "publication_unknown"
+                if publication_known
+                and expected.indicator_code not in (published_indicator_codes or set())
+                else "missing_extraction"
+            ),
             expected_value=expected.value,
             expected_status=expected.status,
             expected_raw=expected.raw_value,
-            message="The digital dataset contains this cell, but no PDF value was extracted.",
+            message="No PDF value was extracted. Lack of recognition does not establish absence from the PDF.",
         )
 
     selected = min(candidates, key=lambda candidate: _candidate_key(expected, candidate))
@@ -195,10 +217,13 @@ def _compare_cell(
         "slot_id": selected.slot_id,
         "source_cell_ids": selected.source_cell_ids,
         "confidence": selected.confidence,
+        "ocr_verification": selected.ocr_verification,
         "comparison_basis": (
             f"sum({', '.join(selected.derived_from)})" if selected.derived_from else "direct"
         ),
     }
+    if selected.ocr_verification and selected.ocr_verification.status == "uncertain":
+        return CellDiff(**base, status="uncertain_ocr", message=selected.ocr_verification.reason)
     if expected.unit and selected.unit and not units_compatible(selected.unit, expected.unit):
         return CellDiff(
             **base,
@@ -244,6 +269,7 @@ def _compare_cell(
     return CellDiff(
         **base,
         status=status,
+        verification_state="unverified" if status == "numeric_mismatch" else None,
         absolute_error=absolute_error,
         relative_error=relative_error,
         applied_tolerance=applied_tolerance,
@@ -251,8 +277,8 @@ def _compare_cell(
             "The PDF's displayed precision cannot distinguish this value from zero."
             if status == "rounding_ambiguous"
             else (
-                "The PDF and digital database publish different numeric values beyond "
-                "tolerance; review source revisions and OCR before assigning a cause."
+                "Unverified numeric difference: extracted and digital values differ beyond "
+                "tolerance. Verify transcription, identity, and revisions before assigning a cause."
                 if status == "numeric_mismatch"
                 else None
             )
@@ -297,6 +323,9 @@ def _variant_signatures(value: str) -> set[str]:
 def _product_similarity(record_name: str, product: str) -> float:
     """Score two product labels without consulting any environmental values."""
 
+    product = clean_product_label(product)
+    if not complete_product_label(product):
+        return 0.0
     record_key = normalized_key(record_name)
     product_key = normalized_key(product)
     if product_key and (product_key in record_key or record_key in product_key):
@@ -447,9 +476,18 @@ def _align_product(
                 [],
                 None,
                 f"Could not safely segment product contexts for record {record.name!r}.",
-                ProductAlignment(method="failed", reason=reason),
+                ProductAlignment(
+                    method="failed",
+                    reason=reason,
+                    adjudication=AdjudicationAttempt(status="no_eligible_candidates"),
+                ),
             )
-        return cells, None, None, ProductAlignment(method="none")
+        return (
+            cells,
+            None,
+            None,
+            ProductAlignment(method="none", adjudication=AdjudicationAttempt(status="not_needed")),
+        )
 
     ranked = _rank_product_contexts(record, contexts)
     eligible = tuple(
@@ -467,8 +505,22 @@ def _align_product(
         and (len(pool) == 1 or margin >= 0.06)
         else None
     )
+    attempt = AdjudicationAttempt(status="not_needed")
+    if selected is None:
+        attempt = AdjudicationAttempt(
+            status="no_eligible_candidates" if not eligible else "disabled"
+        )
     if selected is None and adjudicator is not None:
-        selected_id = adjudicator(record, eligible) if eligible else None
+        if eligible and hasattr(adjudicator, "adjudicate"):
+            attempt = adjudicator.adjudicate(record, eligible)
+            selected_id = attempt.selected_context_id
+        elif eligible:
+            selected_id = adjudicator(record, eligible)
+            attempt = AdjudicationAttempt(
+                status="selected" if selected_id else "abstained", selected_context_id=selected_id
+            )
+        else:
+            selected_id = None
         selected = next((item for item in eligible if item.context_id == selected_id), None)
         method = "adjudicated"
     if selected is None:
@@ -487,6 +539,7 @@ def _align_product(
                 margin=margin,
                 candidates=ranked,
                 reason=reason,
+                adjudication=attempt,
             ),
         )
     return (
@@ -500,6 +553,7 @@ def _align_product(
             score=selected.score,
             margin=margin,
             candidates=ranked,
+            adjudication=attempt,
             reason=(
                 "Selected from non-numeric record and PDF identity evidence."
                 if method in {"single", "deterministic"}
@@ -793,6 +847,7 @@ def compare_extraction(
                 tolerance,
                 publication_known=publication_known,
                 published_indicator_codes=published_indicator_codes,
+                explicitly_absent_indicator_codes=set(extraction.explicitly_absent_indicator_codes),
             )
         )
 

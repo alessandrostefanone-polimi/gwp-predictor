@@ -137,7 +137,7 @@ def test_split_ocr_results_reference_original_boxes(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "pypdfium2", NS(PdfDocument=lambda path: Pdf()))
     monkeypatch.setattr(split_table_ocr, "_candidate_pages", lambda pdf: [0])
-    monkeypatch.setattr(split_table_ocr, "_ocr_engine", lambda: lambda image: output)
+    monkeypatch.setattr(split_table_ocr, "_ocr_engine", lambda: lambda image, **kwargs: output)
     outcome = split_table_ocr.extract_split_table_ocr_detailed(
         Path("fixture.pdf"), IndicatorRegistry("en15804-a2-ef30")
     )
@@ -178,3 +178,55 @@ def test_pipeline_exports_geometry_hashes_and_ids(monkeypatch, tmp_path):
         for r in output.results
         for v in r.values
     )
+
+
+def test_complementary_result_pages_share_verified_product_identity():
+    from epd_extractor.models import IndicatorResult, ModuleValue
+
+    registry = IndicatorRegistry("en15804-a2-ef30")
+    rows = [
+        IndicatorResult(
+            indicator=registry.match(code),
+            raw_label=code,
+            page_no=page,
+            product="PC Strand",
+            orientation="row",
+            source="table",
+            confidence=0.9,
+            values=[ModuleValue(module="A1-A3", value=1, status="value")],
+        )
+        for page, code in [(18, "GWP-total"), (21, "PERE")]
+    ]
+    contexts = attach_context_ids(rows, [])
+    assert rows[0].product_context_id == rows[1].product_context_id
+    assert contexts[0].page_numbers == [18, 21]
+    # A repeated result key is not evidence of a continuation.
+    rows[1].indicator = registry.match("GWP-total")
+    contexts = attach_context_ids(rows, [])
+    assert rows[0].product_context_id != rows[1].product_context_id
+
+
+def test_continuation_inherits_identity_only_with_complementary_structure():
+    from epd_extractor.models import IndicatorResult, ModuleValue
+    from epd_extractor.pipeline import _attach_page_products
+
+    registry = IndicatorRegistry("en15804-a2-ef30")
+
+    def row(page, code):
+        return IndicatorResult(
+            indicator=registry.match(code),
+            raw_label=code,
+            page_no=page,
+            orientation="row",
+            source="table",
+            confidence=0.9,
+            values=[ModuleValue(module=m, value=1, status="value") for m in ("A1-A3", "C1")],
+        )
+
+    rows = [row(1, "GWP-total"), row(2, "PERE")]
+    pages = {1: "## Environmental performance - ALPHA42", 2: "| PERE | MJ | A1-A3 | C1 |"}
+    _attach_page_products(rows, pages)
+    assert rows[1].product == "ALPHA42"
+    rows = [row(1, "GWP-total"), row(2, "GWP-total")]
+    _attach_page_products(rows, pages)
+    assert rows[1].product is None

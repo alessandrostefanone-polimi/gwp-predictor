@@ -190,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Report: {run_dir / 'reports' / 'report.html'}")
             print(
                 f"Records with extraction errors: {summary['records_with_errors']}/"
-                f"{summary['records_evaluated']}; PDF/database inconsistencies: "
+                f"{summary['records_evaluated']}; Unverified PDF/database differences: "
                 f"{summary['records_with_inconsistencies']} records, "
                 f"{summary['numeric_inconsistencies']} cells"
             )

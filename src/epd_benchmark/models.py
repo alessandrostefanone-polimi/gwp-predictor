@@ -7,7 +7,12 @@ from urllib.parse import parse_qs, urlparse
 
 from pydantic import BaseModel, Field, model_validator
 
-from epd_extractor.models import ContextKind, DocumentExtraction, ValueStatus
+from epd_extractor.models import (
+    ContextKind,
+    DocumentExtraction,
+    OcrVerification,
+    ValueStatus,
+)
 
 ComparisonStatus = Literal[
     "match_exact",
@@ -16,6 +21,8 @@ ComparisonStatus = Literal[
     "numeric_mismatch",
     "missing_extraction",
     "not_published",
+    "publication_unknown",
+    "uncertain_ocr",
     "rounding_ambiguous",
     "unexpected_extraction",
     "status_mismatch",
@@ -125,6 +132,7 @@ class ExtractedCell(BaseModel):
     orientation: str
     confidence: float
     derived_from: list[str] = Field(default_factory=list)
+    ocr_verification: OcrVerification | None = None
 
 
 class CellDiff(BaseModel):
@@ -158,6 +166,8 @@ class CellDiff(BaseModel):
     inconsistency_kind: str | None = None
     related_indicator_code: str | None = None
     message: str | None = None
+    verification_state: Literal["unverified"] | None = None
+    ocr_verification: OcrVerification | None = None
 
 
 class ProductAlignmentCandidate(BaseModel):
@@ -175,6 +185,25 @@ class ProductAlignmentCandidate(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class AdjudicationAttempt(BaseModel):
+    status: Literal[
+        "selected",
+        "abstained",
+        "timeout",
+        "invalid_response",
+        "request_failed",
+        "no_eligible_candidates",
+        "disabled",
+        "not_needed",
+    ]
+    selected_context_id: str | None = None
+    model: str | None = None
+    prompt_version: str | None = None
+    elapsed_seconds: float = 0
+    cached: bool = False
+    error: str | None = None
+
+
 class ProductAlignment(BaseModel):
     """Auditable product-context selection, including abstentions."""
 
@@ -185,6 +214,7 @@ class ProductAlignment(BaseModel):
     margin: float | None = None
     candidates: list[ProductAlignmentCandidate] = Field(default_factory=list)
     reason: str | None = None
+    adjudication: AdjudicationAttempt | None = None
 
 
 class RecordEvaluation(BaseModel):

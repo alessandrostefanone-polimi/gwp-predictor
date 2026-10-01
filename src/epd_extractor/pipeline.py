@@ -15,7 +15,12 @@ from .models import (
     UnmatchedIndicator,
 )
 from .normalization import normalize_text, normalized_key, units_compatible
-from .product_context import attach_context_ids, classify_context
+from .product_context import (
+    attach_context_ids,
+    classify_context,
+    clean_product_label,
+    complete_product_label,
+)
 from .quality import assess_extraction_quality, build_diagnostics
 from .table_extractor import (
     extract_indicators_from_document,
@@ -272,7 +277,8 @@ def _product_candidate(value: str, *, is_heading: bool) -> tuple[int, str] | Non
         + int(mostly_uppercase)
         + int(label != normalized)
     )
-    return score, label
+    label = clean_product_label(label)
+    return (score, label) if complete_product_label(label) else None
 
 
 def _legacy_page_product_context(markdown: str) -> str | None:
@@ -337,6 +343,37 @@ def _attach_page_products(
     results: list[IndicatorResult], pages: dict[int, str]
 ) -> list[IndicatorResult]:
     contexts = {page_no: _page_product_context(text) for page_no, text in pages.items()}
+    by_page: dict[int, list[IndicatorResult]] = {}
+    for result in results:
+        by_page.setdefault(result.page_no, []).append(result)
+    for page_no in sorted(by_page):
+        if contexts.get(page_no) or not contexts.get(page_no - 1):
+            continue
+        current, prior = by_page[page_no], by_page.get(page_no - 1, [])
+        # No inheritance across ambiguous/new headings, product columns, or repeated
+        # indicators. Matching module/scenario structure supplies continuation evidence.
+        text = pages.get(page_no, "")
+        competing_heading = any(
+            _product_candidate(
+                re.sub(r"^#{1,6}\s*", "", line.strip()), is_heading=line.startswith("#")
+            )
+            for line in text.splitlines()
+            if line.strip() and not line.lstrip().startswith(("|", "<!--"))
+        )
+        if competing_heading or any(v.product for r in current + prior for v in r.values):
+            continue
+        current_codes = {r.indicator.code for r in current}
+        prior_codes = {r.indicator.code for r in prior}
+        current_modules = {(v.module, v.scenario) for r in current for v in r.values}
+        prior_modules = {(v.module, v.scenario) for r in prior for v in r.values}
+        if (
+            prior
+            and not current_codes & prior_codes
+            and len(current_modules) > 1
+            and current_modules == prior_modules
+            and "|" in text
+        ):
+            contexts[page_no] = contexts[page_no - 1]
     for result in results:
         if result.product is None and not any(value.product for value in result.values):
             result.product = contexts.get(result.page_no)
@@ -392,17 +429,17 @@ def extract_epd(
 
     warnings: list[str] = []
     detected_catalog, detection_warnings = detect_profile(all_text)
-    detected_profile = (
-        detected_catalog.rsplit("-ef", 1)[0] if "-ef" in detected_catalog else detected_catalog
-    )
+    detected_profile = detected_catalog.rsplit("-ef", 1)[0] if detected_catalog else None
+    profile_evidence = ["Initial PDF text"] if detected_catalog else []
     if options.profile == "auto":
-        catalog_profile = detected_catalog
+        # A provisional catalog is only a recognition vocabulary, not a profile claim.
+        catalog_profile = detected_catalog or "en15804-a2-ef30"
         warnings.extend(detection_warnings)
     else:
         catalog_profile = options.profile
         requested_family = "a2" if "-a2-" in catalog_profile else "a1"
-        detected_family = "a2" if "-a2-" in detected_catalog else "a1"
-        if requested_family != detected_family:
+        detected_family = "a2" if detected_catalog and "-a2-" in detected_catalog else "a1"
+        if detected_catalog and requested_family != detected_family:
             warnings.append(
                 f"Requested {catalog_profile}, but PDF labels look like {detected_catalog}."
             )
@@ -442,14 +479,31 @@ def extract_epd(
                 current_results=tuple(results),
                 unmatched_indicators=tuple(unmatched),
                 missing_indicator_codes=initial_quality.missing_impact_indicators,
+                auto_profile=options.profile == "auto",
             ),
             registry,
         )
         layouts.extend(fallback_output.layouts)
+        if options.profile == "auto":
+            detected_catalog = fallback_output.resolved_profile
+            detected_profile = detected_catalog.rsplit("-ef", 1)[0] if detected_catalog else None
+            if detected_catalog:
+                catalog_profile = detected_catalog
+                registry = IndicatorRegistry(catalog_profile)
+                profile_evidence.append(
+                    "Profile re-evaluated using PDF text and OCR indicator labels"
+                )
+        all_text += "\n" + fallback_output.profile_text
+        if options.profile == "auto":
+            warnings = [w for w in warnings if w not in detection_warnings]
         warnings.extend(fallback_output.warnings)
         unmatched.extend(fallback_output.unmatched_indicators)
         results, added = _merge_novel_results(results, fallback_output.results)
         fallback_added_results += added
+    if options.profile == "auto" and detected_profile is None:
+        common = {d.code for d in registry.common_definitions}
+        results = [r for r in results if r.indicator.code in common]
+        warnings.append("Impact mapping withheld because the EN 15804 profile remains unresolved.")
     unmatched = _deduplicate_unmatched(unmatched, results)
     final_quality = assess_extraction_quality(results, registry, unmatched)
     diagnostics = build_diagnostics(
@@ -471,6 +525,7 @@ def extract_epd(
         requested_profile=options.profile,
         detected_profile=detected_profile,
         catalog_profile=catalog_profile,
+        profile_evidence=profile_evidence,
         results=results,
         published_indicator_codes=_published_indicator_codes(
             all_text, registry, results, unmatched
