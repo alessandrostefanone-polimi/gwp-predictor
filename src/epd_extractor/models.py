@@ -31,7 +31,9 @@ class LayoutCell(BaseModel):
     coord_origin: str | None = None
     column_header: bool = False
     row_header: bool = False
-    source: Literal["docling", "ocr"] = "docling"
+    source: Literal["docling", "ocr", "native_pdf_text"] = "docling"
+    native_char_indices: list[int] = Field(default_factory=list)
+    raw_text: str | None = None
 
 
 class AxisSlot(BaseModel):
@@ -49,6 +51,33 @@ class TableLayout(BaseModel):
     page_no: int
     cells: list[LayoutCell] = Field(default_factory=list)
     slots: list[AxisSlot] = Field(default_factory=list)
+
+
+class SchemaColumn(BaseModel):
+    module: str
+    group: str | None = None
+    product: str | None = None
+    x: float
+    header_cell_ids: list[str] = Field(default_factory=list)
+
+
+class TableSchema(BaseModel):
+    """Resolved reading-order columns; geometry and headers remain document-derived."""
+
+    table_id: str
+    columns: list[SchemaColumn] = Field(default_factory=list)
+    product: str | None = None
+    product_source_table_id: str | None = None
+    header_source_table_id: str | None = None
+
+
+class TableLink(BaseModel):
+    link_id: str
+    source_table_id: str
+    target_table_id: str
+    relationship: Literal["continues_table", "same_product_section"]
+    column_mapping: dict[int, int] = Field(default_factory=dict)
+    evidence: list[str] = Field(default_factory=list)
 
 
 class ProductContext(BaseModel):
@@ -72,6 +101,8 @@ class ExtractionOptions(BaseModel):
     profile: ProfileName = "auto"
     ocr: Literal["auto", "on", "off"] = "auto"
     include_fallback: bool = True
+    table_continuation: bool = True
+    native_boundary_recovery: bool = True
     debug_dir: Path | None = None
 
 
@@ -112,6 +143,8 @@ class ModuleValue(BaseModel):
     product_context_id: str | None = None
     slot_id: str | None = None
     source_cell_ids: list[str] = Field(default_factory=list)
+    inherited_header_cell_ids: list[str] = Field(default_factory=list)
+    table_link_ids: list[str] = Field(default_factory=list)
     value: float | None = None
     status: ValueStatus = "value"
     raw_value: str | None = None
@@ -130,7 +163,7 @@ class IndicatorResult(BaseModel):
     page_no: int
     table_index: int | None = None
     orientation: Literal["row", "column", "page_text", "split_table_ocr"]
-    source: Literal["table", "page_text"]
+    source: Literal["table", "page_text", "native_pdf_text"]
     confidence: float = Field(ge=0, le=1)
     alignment_repaired: bool = False
 
@@ -198,7 +231,11 @@ class DocumentExtraction(BaseModel):
     diagnostics: ExtractionDiagnostics = Field(default_factory=ExtractionDiagnostics)
     warnings: list[str] = Field(default_factory=list)
     layouts: list[TableLayout] = Field(default_factory=list)
+    table_schemas: list[TableSchema] = Field(default_factory=list)
+    table_links: list[TableLink] = Field(default_factory=list)
+    table_link_diagnostics: list[str] = Field(default_factory=list)
     layout_fingerprint: str | None = None
     pdf_sha256: str | None = None
     product_contexts: list[ProductContext] = Field(default_factory=list)
     evaluation_mode: Literal["automated", "oracle_header_map"] = "automated"
+    extraction_features: dict[str, bool] = Field(default_factory=dict)

@@ -57,7 +57,8 @@ def classify_context(label: str | None, *, product_position: bool = False) -> Co
         return "unknown"
     if normalize_module(text) or re.fullmatch(
         r"(?:product(?:ion)?stage|constructionstage|endoflifestage|usestage|"
-        r"fasediproduzione|transport|disposal|wasteprocessing)",
+        r"fasediproduzione|transport|disposal|wasteprocessing|"
+        r"deconstructiondemolition|reuserecoveryrecyclingpotential)",
         key,
     ):
         return "lifecycle_stage"
@@ -71,6 +72,8 @@ def classify_context(label: str | None, *, product_position: bool = False) -> Co
         "prestazioniambientali",
         "results",
         "risultati",
+        "risultatiperunitadichiarata",
+        "resultsperdeclaredunit",
         "resourceuse",
         "wastecategories",
     }:
@@ -93,7 +96,7 @@ def context_id(scope_id: str, label: str) -> str:
 
 
 def attach_context_ids(
-    results: list[IndicatorResult], layouts: list[TableLayout]
+    results: list[IndicatorResult], layouts: list[TableLayout], *, link_pages: bool = True
 ) -> list[ProductContext]:
     """Scope labels by physical evidence. Equal names in unrelated tables stay distinct."""
     slots = {s.slot_id: s for layout in layouts for s in layout.slots}
@@ -133,7 +136,7 @@ def attach_context_ids(
             slot = slots.get(value.slot_id)
             evidence = [
                 cid
-                for cid in (slot.header_cell_ids if slot else [])
+                for cid in ((slot.header_cell_ids if slot else []) + value.inherited_header_cell_ids)
                 if normalized_key(cells[cid].text) == normalized_key(value.product)
             ]
             # A shared spanning header is one identity across its module columns.
@@ -171,7 +174,7 @@ def attach_context_ids(
     ordered = sorted(contexts.values(), key=lambda c: (c.page_no, c.context_id))
     for current in ordered:
         current.page_numbers = [current.page_no]
-        if current.kind != "product" or not complete_product_label(current.label):
+        if not link_pages or current.kind != "product" or not complete_product_label(current.label):
             continue
         earlier_pages = [
             c.page_no for c in ordered if c.page_no < current.page_no and c.kind == "product"

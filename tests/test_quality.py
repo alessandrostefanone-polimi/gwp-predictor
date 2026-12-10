@@ -157,7 +157,7 @@ def test_partial_structured_results_trigger_safe_incomplete_table_recovery(monke
     )
     monkeypatch.setattr(
         "epd_extractor.pipeline._extract_document_results",
-        lambda document, pages, registry, include_fallback: initial,
+        lambda document, pages, registry, include_fallback, resolution=None: initial,
     )
     monkeypatch.setattr(
         "epd_extractor.pipeline.find_unmatched_indicators_in_document",
@@ -206,7 +206,7 @@ def test_empty_results_trigger_document_only_targeted_ocr(monkeypatch, tmp_path)
     )
     monkeypatch.setattr(
         "epd_extractor.pipeline._extract_document_results",
-        lambda document, pages, registry, include_fallback: [],
+        lambda document, pages, registry, include_fallback, resolution=None: [],
     )
     monkeypatch.setattr(
         "epd_extractor.pipeline.find_unmatched_indicators_in_document",

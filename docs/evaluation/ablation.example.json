@@ -1,0 +1,46 @@
+{
+  "schema_version": "1",
+  "profile_mode": "auto",
+  "ocr": "auto",
+  "tolerance": {
+    "absolute": "0.000001",
+    "relative": "0.001",
+    "use_pdf_rounding": true
+  },
+  "conditions": [
+    {
+      "name": "table_independent",
+      "description": "Shared parser/OCR/catalogs; table continuation, cross-page identity linking and native recovery disabled.",
+      "features": {
+        "include_fallback": true,
+        "table_continuation": false,
+        "native_boundary_recovery": false
+      }
+    },
+    {
+      "name": "continuation",
+      "description": "Enable schema continuation and cross-page product linking.",
+      "features": {
+        "include_fallback": true,
+        "table_continuation": true,
+        "native_boundary_recovery": false
+      }
+    },
+    {
+      "name": "continuation_native",
+      "description": "Enable continuation and native-text orphan-row recovery.",
+      "features": {
+        "include_fallback": true,
+        "table_continuation": true,
+        "native_boundary_recovery": true
+      }
+    },
+    {
+      "name": "independent",
+      "description": "Import separately generated normalized outputs from an independent extractor.",
+      "enabled": false,
+      "backend": "external_json",
+      "external_extractions_dir": "../../benchmark-data/external-baseline"
+    }
+  ]
+}

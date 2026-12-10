@@ -1,5 +1,8 @@
 # Benchmarking PDF extraction
 
+For configurable paired ablations (table-independent parsing, continuation, native recovery, and
+an imported independent baseline), see [Modular experiments](evaluation/MODULAR_EXPERIMENTS.md).
+
 `epd-benchmark` evaluates `epd-extractor` against official machine-readable EPD data. The first
 implemented source is the public EPD Italy soda4LCA node explored in
 `notebooks/gwp_retrieval.ipynb`. It uses only the official read-only JSON endpoint and official
@@ -225,6 +228,10 @@ normalization, attribution, and terms URLs. Add a source only after confirming i
 conditions; never substitute HTML scraping for a restricted API.
 
 ## Product-context diagnostics
+
+See [modular extraction experiments](evaluation/MODULAR_EXPERIMENTS.md) for a configurable
+component-ablation matrix, separate per-condition caches, frozen inputs, interruption recovery,
+and an import interface for independent extractor outputs.
 
 See [product context and oracle replay](PRODUCT_CONTEXT.md) for the geometry/context
 artifacts, conservative identity checks, and the `oracle-replay` diagnostic command.

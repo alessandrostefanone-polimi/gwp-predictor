@@ -16,6 +16,9 @@ from epd_extractor.table_extractor import extract_indicators_from_table
     "text,kind",
     [
         ("Product stage", "lifecycle_stage"),
+        ("De-construction demolition", "lifecycle_stage"),
+        ("Reuse-Recovery-Recycling potential", "lifecycle_stage"),
+        ("Risultati per Unità Dichiarata", "section_title"),
         ("ROBILANTE(CN)", "plant"),
         ("PERFORMANCEAMBIENTALI-DETTAGLIOPRODOTTI", "section_title"),
         ("Product column 7", "unknown"),
@@ -200,6 +203,9 @@ def test_complementary_result_pages_share_verified_product_identity():
     contexts = attach_context_ids(rows, [])
     assert rows[0].product_context_id == rows[1].product_context_id
     assert contexts[0].page_numbers == [18, 21]
+    contexts = attach_context_ids(rows, [], link_pages=False)
+    assert rows[0].product_context_id != rows[1].product_context_id
+    assert all(len(context.page_numbers) == 1 for context in contexts)
     # A repeated result key is not evidence of a continuation.
     rows[1].indicator = registry.match("GWP-total")
     contexts = attach_context_ids(rows, [])

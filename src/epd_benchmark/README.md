@@ -154,6 +154,11 @@ Important options are `--workers` (default `1`, because Docling is memory intens
 
 ## Run artifacts
 
+For controlled component comparisons, see the [modular experiment guide](../../docs/evaluation/MODULAR_EXPERIMENTS.md)
+and its [example configuration](../../docs/evaluation/ablation.example.json). The `experiment`
+command runs named conditions on one manifest, isolates caches, freezes inputs, and supports
+resuming an interrupted matrix.
+
 ```text
 benchmark-data/
   manifest.json
@@ -161,7 +166,8 @@ benchmark-data/
   pdf-cache/<url-hash>.pdf
   runs/<run-id>/
     run.json
-    extractions/<pdf-sha256>.json
+    run-config.json
+    extractions/<pdf-sha256>-<settings-hash>.json
     records/<record-id>/
       expected.json
       extraction.json
@@ -189,7 +195,9 @@ benchmark ground truth.
 
 ## Code map
 
-- `cli.py`: `fetch`, `evaluate`, `report`, and combined `run` commands.
+- `cli.py`: `fetch`, `evaluate`, `report`, `experiment`, and combined `run` commands.
+- `experiments.py`: configurable paired matrices and external normalized-output import.
+- `reproducibility.py`: input/source/runtime hashes and immutable configuration stamps.
 - `ingest.py`: source acquisition, caching, hashing, and manifest creation.
 - `adapters/`: source-specific API, PDF, metadata, and ground-truth normalization logic.
 - `runner.py`: per-entry orchestration, extraction caching, parallel evaluation, and run metadata.

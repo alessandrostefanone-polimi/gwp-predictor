@@ -99,6 +99,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="Evaluate EPD PDF extraction against official digital EPD records.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    experiment = commands.add_parser("experiment", help="Run a frozen matrix of extraction conditions")
+    experiment.add_argument("--workspace", type=Path, default=Path("benchmark-data"))
+    experiment.add_argument("--config", type=Path, required=True)
+    experiment.add_argument("--experiment-id", required=True)
+    experiment.add_argument("--conditions", nargs="+", help="Run only the named conditions")
+    experiment.add_argument("--workers", type=_positive_int, default=1)
+    experiment.add_argument("--dry-run", action="store_true", help="Validate and print the plan without extracting")
     oracle = commands.add_parser(
         "oracle-replay", help="Replay a manual identity map as an oracle diagnostic"
     )
@@ -147,6 +154,23 @@ def _tolerance(args) -> ToleranceConfig:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "experiment":
+            import json
+
+            from epd_benchmark.experiments import load_experiment_config, run_experiment
+
+            result = run_experiment(
+                args.workspace, load_experiment_config(args.config),
+                experiment_id=args.experiment_id, workers=args.workers,
+                conditions=args.conditions, dry_run=args.dry_run,
+            )
+            if args.dry_run:
+                print(json.dumps(result, indent=2))
+            else:
+                print(f"Experiment report: {Path(result['directory']) / 'report.md'}")
+                for name, summary in result["summary"]["conditions"].items():
+                    print(f"{name}: {summary['records_evaluated']}/{summary['records_total']} records evaluated")
+            return 0
         if args.command == "oracle-replay":
             from epd_benchmark.oracle import replay_oracle
 

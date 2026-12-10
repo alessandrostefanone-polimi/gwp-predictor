@@ -107,7 +107,7 @@ class _UnitSignature:
 
 _EPD_VALUE_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9_])(?:MND|MNR|INA|AGG|N/A|NA|ND|--|"
-    r"[-+]?\d[\d.,]*(?:[eE][-+]?\d+)?|-)(?![A-Za-z0-9_])",
+    r"[-+]?\d[\d.,]*(?:[eE]\s*[-+]?\s*\d+)?|-)(?![A-Za-z0-9_])",
     re.IGNORECASE,
 )
 

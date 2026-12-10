@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Literal
 from urllib.parse import parse_qs, urlparse
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from epd_extractor.models import (
     ContextKind,
@@ -111,6 +111,20 @@ class ToleranceConfig(BaseModel):
     use_pdf_rounding: bool = True
 
 
+class ExtractionFeatures(BaseModel):
+    """Explicit effective switches for controlled extraction comparisons."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    include_fallback: bool = True
+    table_continuation: bool = True
+    native_boundary_recovery: bool = True
+
+    @model_validator(mode="after")
+    def validate_dependencies(self):
+        if self.native_boundary_recovery and not (self.table_continuation and self.include_fallback):
+            raise ValueError("Native recovery requires table_continuation and include_fallback.")
+        return self
+
+
 class ExtractedCell(BaseModel):
     """A flattened value from an extractor result with provenance."""
 
@@ -123,6 +137,8 @@ class ExtractedCell(BaseModel):
     context_kind: ContextKind = "unknown"
     slot_id: str | None = None
     source_cell_ids: list[str] = Field(default_factory=list)
+    inherited_header_cell_ids: list[str] = Field(default_factory=list)
+    table_link_ids: list[str] = Field(default_factory=list)
     unit: str | None = None
     value: Decimal | None = None
     status: ValueStatus
@@ -161,6 +177,8 @@ class CellDiff(BaseModel):
     product_context_id: str | None = None
     slot_id: str | None = None
     source_cell_ids: list[str] = Field(default_factory=list)
+    inherited_header_cell_ids: list[str] = Field(default_factory=list)
+    table_link_ids: list[str] = Field(default_factory=list)
     confidence: float | None = None
     comparison_basis: str | None = None
     inconsistency_kind: str | None = None
@@ -260,3 +278,5 @@ class EvaluationRun(BaseModel):
     product_adjudicator_model: str | None = None
     tolerance: ToleranceConfig
     records: list[RecordEvaluation] = Field(default_factory=list)
+    extraction_features: dict[str, bool] = Field(default_factory=dict)
+    extraction_backend: str = "pipeline"

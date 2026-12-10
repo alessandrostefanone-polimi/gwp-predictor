@@ -106,6 +106,20 @@ def _ocr_audit_html(diff) -> str:
     )
 
 
+def _table_audit_html(diff) -> str:
+    if diff is None or not (diff.inherited_header_cell_ids or diff.table_link_ids):
+        return ""
+    evidence = []
+    if diff.inherited_header_cell_ids:
+        evidence.append("Headers inherited from: " + ", ".join(diff.inherited_header_cell_ids))
+    if diff.table_link_ids:
+        evidence.append("Table links: " + ", ".join(diff.table_link_ids))
+    return (
+        "<details><summary>Table continuation evidence</summary><p>"
+        + html.escape("; ".join(evidence)) + "</p></details>"
+    )
+
+
 def _record_error_count(record: RecordEvaluation) -> int:
     """Recompute errors under current policy, including for legacy run artifacts."""
 
@@ -227,6 +241,8 @@ def summarize(run: EvaluationRun) -> dict:
             )
         ),
         "run_id": run.run_id,
+        "extraction_backend": run.extraction_backend,
+        "extraction_features": run.extraction_features,
         "evaluation_mode": run.evaluation_mode,
         "source": evaluated[0].record.source if evaluated else None,
         "records_total": record_level["records_total"],
@@ -306,7 +322,7 @@ def _record_html(record: RecordEvaluation) -> str:
                 extracted=html.escape(
                     _display(_value_or_status(diff.extracted_value, diff.extracted_status))
                 )
-                + _ocr_audit_html(diff),
+                + _ocr_audit_html(diff) + _table_audit_html(diff),
                 delta=html.escape(_display(diff.absolute_error)),
                 percentage=html.escape(_percentage(diff.relative_error)),
                 ambiguous=(
@@ -516,7 +532,8 @@ def _review_rows(run: EvaluationRun) -> tuple[str, list[tuple[str, str]], list[s
                 f"<td>{record_links}</td><td>{html.escape(indicator or '—')}</td>"
                 f"<td>{html.escape(module or '—')}</td>"
                 f"<td>{html.escape(scenario)}<br><small>{html.escape(product)}</small></td>"
-                f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}{_ocr_audit_html(diff)}</td>"
+                f"<td>{html.escape(expected)}</td><td>{html.escape(extracted)}"
+                f"{_ocr_audit_html(diff)}{_table_audit_html(diff)}</td>"
                 f"<td>{html.escape(absolute_error)}</td>"
                 f"<td>{html.escape(percentage_error)}</td>"
                 f"<td><code>{html.escape(status)}</code><br><small>{html.escape(message)}</small></td>"
@@ -911,6 +928,8 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
         "product_context_id",
         "slot_id",
         "source_cell_ids",
+        "inherited_header_cell_ids",
+        "table_link_ids",
         "comparison_basis",
         "verification_state",
         "ocr_verification",
@@ -946,6 +965,8 @@ def _write_diffs_csv(path: Path, run: EvaluationRun) -> None:
                         "product_context_id": diff.product_context_id,
                         "slot_id": diff.slot_id,
                         "source_cell_ids": json.dumps(diff.source_cell_ids),
+                        "inherited_header_cell_ids": json.dumps(diff.inherited_header_cell_ids),
+                        "table_link_ids": json.dumps(diff.table_link_ids),
                         "comparison_basis": diff.comparison_basis,
                         "verification_state": diff.verification_state,
                         "ocr_verification": diff.ocr_verification.model_dump_json()

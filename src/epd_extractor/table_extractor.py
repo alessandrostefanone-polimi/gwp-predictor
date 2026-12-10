@@ -9,6 +9,8 @@ from .models import (
     IndicatorDefinition,
     IndicatorResult,
     ModuleValue,
+    TableLayout,
+    TableSchema,
     UnmatchedIndicator,
 )
 from .normalization import (
@@ -402,10 +404,13 @@ def _result_key(result: IndicatorResult) -> tuple:
 
 
 def extract_indicators_from_table(
-    table: object, table_index: int, registry: IndicatorRegistry
+    table: object, table_index: int, registry: IndicatorRegistry,
+    resolved_schema: TableSchema | None = None,
 ) -> list[IndicatorResult]:
     """Extract every catalog indicator from one table in either orientation."""
 
+    if resolved_schema is not None:
+        return _extract_with_schema(table, table_index, registry, resolved_schema)
     grid = table_to_grid(table)
     if not grid:
         return []
@@ -433,15 +438,82 @@ def extract_indicators_from_table(
     return list(deduplicated.values())
 
 
+def _extract_with_schema(
+    table: object, table_index: int, registry: IndicatorRegistry, schema: TableSchema
+) -> list[IndicatorResult]:
+    from .layout import build_table_layout
+
+    layout = build_table_layout(table, table_index)
+    results = extract_indicators_from_layout(layout, table_index, registry, schema)
+    if schema.header_source_table_id is None:
+        # Keep the existing parser's treatment of explicit-table unit aliases and
+        # footnotes. Require complete, identical module order; never reintroduce
+        # the shifted partial rows that geometry reconstruction rejected.
+        represented = {(r.indicator.code, r.raw_label) for r in results}
+        for original in extract_indicators_from_table(table, table_index, registry):
+            if (original.indicator.code, original.raw_label) in represented:
+                continue
+            if [v.module for v in original.values] != [c.module for c in schema.columns]:
+                continue
+            original.product = schema.product or original.product
+            results.append(original)
+    return results
+
+
+def extract_indicators_from_layout(
+    layout: TableLayout, table_index: int, registry: IndicatorRegistry, schema: TableSchema
+) -> list[IndicatorResult]:
+    """Interpret a physical layout without manufacturing a Docling table object."""
+    from .table_continuation import physical_rows, value_row
+
+    results = []
+    for row in physical_rows(layout):
+        found = value_row(row, registry)
+        if found is None:
+            continue
+        definition, cells, parts, raw_unit = found
+        tokens = [(cell, token) for cell, group in zip(cells, parts) for token in group]
+        if len(tokens) != len(schema.columns):
+            # Do not emit a shifted subset when a fragment has missing/merged values.
+            continue
+        values = []
+        for column, (cell, token) in zip(schema.columns, tokens):
+            parsed = parse_epd_value(token)
+            values.append(ModuleValue(
+                module=column.module, group=column.group, product=column.product,
+                slot_id=slot_id(layout.page_no, table_index, "column", cell.col_start),
+                source_cell_ids=[cell.cell_id],
+                inherited_header_cell_ids=(
+                    column.header_cell_ids if schema.header_source_table_id else []
+                ),
+                value=parsed.value, status=parsed.status, raw_value=parsed.raw,
+            ))
+        results.append(IndicatorResult(
+            indicator=definition, raw_label=row[0].text, raw_unit=raw_unit,
+            product=schema.product, values=values, page_no=layout.page_no,
+            table_index=table_index, orientation="row",
+            source="native_pdf_text" if row[0].source == "native_pdf_text" else "table",
+            confidence=_confidence(len(values), True) - (0.08 if schema.header_source_table_id else 0),
+            alignment_repaired=True,
+        ))
+    return results
+
+
 def extract_indicators_from_document(
-    document: object, registry: IndicatorRegistry
+    document: object, registry: IndicatorRegistry,
+    schemas: dict[str, TableSchema] | None = None,
 ) -> list[IndicatorResult]:
     """Extract catalog indicators from all structured document tables."""
 
     return [
         result
         for table_index, table in enumerate(getattr(document, "tables", []) or [])
-        for result in extract_indicators_from_table(table, table_index, registry)
+        for result in extract_indicators_from_table(
+            table, table_index, registry,
+            (schemas or {}).get(
+                f"page{next((p.page_no for p in getattr(table, 'prov', []) or []), 0)}:table{table_index}"
+            ),
+        )
     ]
 
 

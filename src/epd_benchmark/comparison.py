@@ -113,6 +113,8 @@ def flatten_extraction(extraction: DocumentExtraction) -> list[ExtractedCell]:
                     ),
                     slot_id=item.slot_id,
                     source_cell_ids=item.source_cell_ids,
+                    inherited_header_cell_ids=item.inherited_header_cell_ids,
+                    table_link_ids=item.table_link_ids,
                     unit=result.raw_unit or result.indicator.unit,
                     value=(
                         None
@@ -216,6 +218,8 @@ def _compare_cell(
         "product_context_id": selected.product_context_id,
         "slot_id": selected.slot_id,
         "source_cell_ids": selected.source_cell_ids,
+        "inherited_header_cell_ids": selected.inherited_header_cell_ids,
+        "table_link_ids": selected.table_link_ids,
         "confidence": selected.confidence,
         "ocr_verification": selected.ocr_verification,
         "comparison_basis": (
@@ -764,6 +768,10 @@ def _reconcile_extracted_aggregates(
                 product_context_id=selected[0].product_context_id,
                 context_kind=selected[0].context_kind,
                 source_cell_ids=sorted({cid for cell in selected for cid in cell.source_cell_ids}),
+                inherited_header_cell_ids=sorted({
+                    cid for cell in selected for cid in cell.inherited_header_cell_ids
+                }),
+                table_link_ids=sorted({lid for cell in selected for lid in cell.table_link_ids}),
                 unit=selected[0].unit,
                 value=total,
                 status="value",
@@ -883,6 +891,8 @@ def compare_extraction(
                 product_context_id=selected.product_context_id,
                 slot_id=selected.slot_id,
                 source_cell_ids=selected.source_cell_ids,
+                inherited_header_cell_ids=selected.inherited_header_cell_ids,
+                table_link_ids=selected.table_link_ids,
                 confidence=selected.confidence,
                 comparison_basis=(
                     f"sum({', '.join(selected.derived_from)})"

@@ -13,6 +13,12 @@ def test_number_and_status_parsing():
     assert parse_epd_value("MND").status == "MND"
 
 
+def test_wrapped_scientific_exponent_stays_one_value():
+    assert parse_epd_value("7.94E- 10").value == 7.94e-10
+    assert parse_epd_value("-2.17E-\n02").value == -0.0217
+    assert parse_epd_value("7.94E- 10 3.63E-05").status == "missing"
+
+
 def test_scalar_parser_rejects_multiple_merged_numbers():
     parsed = parse_epd_value("1,59E-01 4,95E-02")
 

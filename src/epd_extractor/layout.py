@@ -77,5 +77,14 @@ def build_table_layout(table: object, table_index: int) -> TableLayout:
 
 def layout_fingerprint(layouts: list[TableLayout]) -> str:
     """Bind overrides to the exact cached geometry/text, not just the source PDF."""
-    payload = json.dumps([x.model_dump(mode="json") for x in layouts], sort_keys=True)
+    serialized = [x.model_dump(mode="json") for x in layouts]
+    for layout in serialized:
+        for cell in layout["cells"]:
+            # Optional native provenance must not invalidate legacy geometry maps
+            # when the original Docling/OCR cells have no such evidence.
+            if not cell["native_char_indices"]:
+                cell.pop("native_char_indices")
+            if cell["raw_text"] is None:
+                cell.pop("raw_text")
+    payload = json.dumps(serialized, sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()

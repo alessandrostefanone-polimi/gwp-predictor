@@ -11,6 +11,9 @@ PDF path
   -> Docling conversion
   -> per-page Markdown + raw table cells
   -> EN 15804 profile selection
+  -> preliminary physical table schemas
+  -> native-text recovery of orphan rows at page boundaries
+  -> verified table continuation links
   -> indicator label matching
   -> row- and column-oriented extraction
   -> page-text fallback for uncovered pages
@@ -25,6 +28,8 @@ PDF path
 - `indicators.py`: catalog loading and canonical label mapping.
 - `normalization.py`: OCR text, module, unit, number, and status normalization.
 - `table_extractor.py`: both table orientations plus scenarios and raw header groups.
+- `table_continuation.py`: physical column schemas, header inheritance, and product-section links.
+- `native_boundary.py`: orphan result rows reconstructed from native PDF characters and coordinates.
 - `text_fallback.py`: flattened `Parameter / Unit / module` blocks.
 - `quality.py`: document-local completeness checks and fallback routing diagnostics.
 - `fallbacks.py`: the document-only contract used by targeted OCR and future model fallbacks.
@@ -55,6 +60,48 @@ Candidates require module-labelled values. Column candidates also require a comp
 which rejects percentage contribution tables. The candidate with the strongest module coverage
 and unit evidence is retained. Merged scenario headings are attached to subsequent `C1-C4` and
 `D` values so repeated modules remain distinct.
+
+## Table continuations
+
+Before row extraction, result tables with usable geometry receive a document-derived schema.
+Headerless fragments can inherit module/product columns from the preceding result fragment when
+their physical value positions agree and the fragments meet at a page boundary or a nearby split
+on the same page. Complete explicit headers remain authoritative. Rows with missing or ambiguous
+value counts are withheld instead of emitting shifted subsets. Explicit tables retain the existing
+parser's support for unit abbreviations when it recovers the complete schema's module order.
+
+Product-section links are separate: a new table with its own compatible module headers may inherit
+the preceding table's product identity without inheriting its headers. Definition/acronym tables
+do not supply numeric schemas. Conflicting products, plant/scenario headings, incompatible geometry,
+and ambiguous header schemas prevent inheritance. The normal pipeline disables the older page-only
+inheritance heuristic so that it cannot bypass a rejected geometry link. Scenario tables and tables
+without a usable schema continue through the existing row/column parser.
+
+`table_schemas`, `table_links`, and `table_link_diagnostics` are persisted in extraction JSON.
+`source_cell_ids` always refer to the value's own physical cells; inherited headers are recorded
+separately in `inherited_header_cell_ids`. Values also retain `table_link_ids`. These fields survive
+benchmark comparison and CSV export, and HTML reports display continuation evidence. Original
+layouts and their fingerprints are unchanged. None of these decisions uses database values.
+
+This first implementation requires compatible physical positions and adjacent result pages; it
+does not guess links across distant sections, changed column order/width, or unavailable geometry.
+It does not reconstruct headerless column-oriented tables or extend the targeted OCR parser.
+
+When `include_fallback` is enabled (the default), a native-text pass also examines the top 22% of
+the next page after a structured result table reaches the bottom 30% of its page. It runs per
+table/product context, regardless of whether the indicator was extracted for another product.
+The preceding table must supply an unambiguous schema and product identity. Candidate rows must
+be outside detected table bounds, have a recognized label and compatible unit, and supply exactly
+one numeric/status token at each expected physical column. Wrapped exponents can continue within
+the same column. Repeated indicators, competing headings, missing values, extra tokens, and shifted
+geometry prevent recovery; recognized rejected rows are recorded in `table_link_diagnostics`.
+
+Recovered fragments enter the normal continuation resolver before their values are interpreted.
+`source="native_pdf_text"`, `raw_text`, original PDF `native_char_indices`, and top-left bounding
+boxes distinguish them from Docling/OCR cells. Existing layouts are not edited; native fragments
+extend the layout collection. Native metadata is omitted from fingerprints when absent, preserving
+legacy geometry-map fingerprints. Exact duplicate page-text observations are suppressed in favor
+of the native geometry. This recovery does not require OCR, use database values, or recover scans.
 
 ## Values and output
 

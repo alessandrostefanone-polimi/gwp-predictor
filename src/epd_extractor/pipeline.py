@@ -14,6 +14,7 @@ from .models import (
     IndicatorResult,
     UnmatchedIndicator,
 )
+from .native_boundary import recover_orphan_rows
 from .normalization import normalize_text, normalized_key, units_compatible
 from .product_context import (
     attach_context_ids,
@@ -22,8 +23,10 @@ from .product_context import (
     complete_product_label,
 )
 from .quality import assess_extraction_quality, build_diagnostics
+from .table_continuation import TableResolution, resolve_table_continuations
 from .table_extractor import (
     extract_indicators_from_document,
+    extract_indicators_from_layout,
     find_unmatched_indicators_in_document,
 )
 from .text_fallback import extract_indicators_from_page_text
@@ -158,6 +161,7 @@ def _recover_incomplete_tables(
     registry: IndicatorRegistry,
     unmatched: list[UnmatchedIndicator],
     missing_codes: tuple[str, ...],
+    resolution: TableResolution | None = None,
 ) -> list[IndicatorResult]:
     """Re-read structured tables with safe aliases suggested by the same document."""
 
@@ -168,10 +172,12 @@ def _recover_incomplete_tables(
     target_codes = set(aliases.values())
     recovered = [
         result
-        for result in extract_indicators_from_document(document, recovery_registry)
+        for result in extract_indicators_from_document(
+            document, recovery_registry, resolution.schemas if resolution else None
+        )
         if result.indicator.code in target_codes
     ]
-    return _attach_page_products(recovered, pages)
+    return _attach_page_products(recovered, pages, inherit=resolution is None)
 
 
 def _published_indicator_codes(
@@ -340,13 +346,15 @@ def _page_product_context(markdown: str) -> str | None:
 
 
 def _attach_page_products(
-    results: list[IndicatorResult], pages: dict[int, str]
+    results: list[IndicatorResult], pages: dict[int, str], *, inherit: bool = True
 ) -> list[IndicatorResult]:
     contexts = {page_no: _page_product_context(text) for page_no, text in pages.items()}
     by_page: dict[int, list[IndicatorResult]] = {}
     for result in results:
         by_page.setdefault(result.page_no, []).append(result)
     for page_no in sorted(by_page):
+        if not inherit:
+            break
         if contexts.get(page_no) or not contexts.get(page_no - 1):
             continue
         current, prior = by_page[page_no], by_page.get(page_no - 1, [])
@@ -385,11 +393,30 @@ def _extract_document_results(
     pages: dict[int, str],
     registry: IndicatorRegistry,
     include_fallback: bool,
+    resolution: TableResolution | None = None,
 ) -> list[IndicatorResult]:
-    structured = extract_indicators_from_document(document, registry)
+    structured = extract_indicators_from_document(
+        document, registry, resolution.schemas if resolution else None
+    )
+    if resolution:
+        structured.extend(
+            result for layout in resolution.native_layouts
+            if layout.table_id in resolution.schemas
+            for result in extract_indicators_from_layout(
+                layout, int(layout.table_id.rsplit("table", 1)[1]), registry,
+                resolution.schemas[layout.table_id],
+            )
+        )
     fallback: list[IndicatorResult] = []
     if include_fallback:
         structured_signatures = {_value_signature(result) for result in structured}
+        # The same orphan row may also survive as an unlabeled page-text block.
+        # Suppress exact duplicate observations, retaining native cell geometry;
+        # this does not choose a product using benchmark values.
+        native_signatures = {
+            _value_signature(result.model_copy(update={"product": None}))
+            for result in structured if result.source == "native_pdf_text"
+        }
         fallback_candidates = [
             result
             for page_no, markdown in pages.items()
@@ -399,8 +426,58 @@ def _extract_document_results(
             result
             for result in fallback_candidates
             if _value_signature(result) not in structured_signatures
+            and not (result.product is None and _value_signature(result) in native_signatures)
         ]
-    return _deduplicate(_attach_page_products(structured + fallback, pages))
+    results = _deduplicate(_attach_page_products(
+        structured + fallback, pages, inherit=resolution is None
+    ))
+    _attach_table_links(results, resolution)
+    return results
+
+
+def _attach_table_links(results: list[IndicatorResult], resolution: TableResolution | None) -> None:
+    if resolution is None:
+        return
+    for result in results:
+        identity = f"page{result.page_no}:table{result.table_index}"
+        schema = resolution.schemas.get(identity)
+        if schema and schema.product and not result.product and not any(v.product for v in result.values):
+            result.product = schema.product
+        links = [link.link_id for link in resolution.links if link.target_table_id == identity]
+        for value in result.values:
+            value.table_link_ids = list(dict.fromkeys(value.table_link_ids + links))
+
+
+def _resolve_document_tables(document, pages, registry, layouts) -> TableResolution:
+    products = {page: _page_product_context(text) for page, text in pages.items()}
+    blocked = set()
+    for page, text in pages.items():
+        lines = [line.strip().lstrip("# ") for line in text.splitlines()
+                 if line.strip() and not line.lstrip().startswith(("|", "<!--"))]
+        # Unknown competing product headings, plant changes, and scenario sections
+        # must not be crossed merely because their numeric columns look alike.
+        if any(classify_context(line) == "plant" or re.search(r"\bscenario\b", line, re.I)
+               for line in lines):
+            blocked.add(page)
+        if products[page] is None and any(
+            _product_candidate(line, is_heading=True) for line in lines
+        ):
+            blocked.add(page)
+    heights = {
+        page: float(info.size.height)
+        for page, info in (getattr(document, "pages", {}) or {}).items()
+        if getattr(getattr(info, "size", None), "height", None)
+    }
+    return resolve_table_continuations(
+        layouts, registry, page_products=products, blocked_pages=blocked, page_heights=heights
+    )
+
+
+def _native_heading_conflicts(text: str, product: str | None) -> bool:
+    if classify_context(text) == "plant" or re.search(r"\bscenario\b", text, re.I):
+        return True
+    candidate = _product_candidate(text, is_heading=True)
+    return bool(candidate and normalized_key(candidate[1]) != normalized_key(product))
 
 
 def _write_debug(debug_dir: Path, pages: dict[int, str], extraction: DocumentExtraction) -> None:
@@ -449,11 +526,28 @@ def extract_epd(
         build_table_layout(table, index)
         for index, table in enumerate(getattr(document, "tables", []) or [])
     ]
-    results = _extract_document_results(document, pages, registry, options.include_fallback)
+    resolution = (
+        _resolve_document_tables(document, pages, registry, layouts)
+        if options.table_continuation else TableResolution()
+    )
+    if options.native_boundary_recovery and options.include_fallback and resolution.schemas:
+        native = recover_orphan_rows(
+            source, layouts, resolution.schemas, registry,
+            {page: float(info.size.height)
+             for page, info in (getattr(document, "pages", {}) or {}).items()
+             if getattr(getattr(info, "size", None), "height", None)},
+            heading_conflicts=_native_heading_conflicts,
+        )
+        if native.layouts:
+            layouts.extend(native.layouts)
+            resolution = _resolve_document_tables(document, pages, registry, layouts)
+            resolution.native_layouts = native.layouts
+        resolution.diagnostics.extend(native.diagnostics)
+    results = _extract_document_results(document, pages, registry, options.include_fallback, resolution)
     unmatched = find_unmatched_indicators_in_document(document, registry)
     initial_quality = assess_extraction_quality(results, registry, unmatched)
-    fallback_names: list[str] = []
-    fallback_added_results = 0
+    fallback_names: list[str] = ["native_boundary_recovery"] if resolution.native_layouts else []
+    fallback_added_results = sum(result.source == "native_pdf_text" for result in results)
     if options.ocr == "auto" and results and initial_quality.fallback_reasons:
         fallback_names.append("suggested_table_recovery")
         recovered = _recover_incomplete_tables(
@@ -462,6 +556,7 @@ def extract_epd(
             registry,
             unmatched,
             initial_quality.missing_catalog_indicators,
+            resolution,
         )
         results, added = _merge_novel_results(results, recovered)
         fallback_added_results += added
@@ -515,13 +610,34 @@ def extract_epd(
     if not results:
         warnings.append("No ILCD+EPD indicators were extracted.")
 
-    product_contexts = attach_context_ids(results, layouts)
+    _attach_table_links(results, resolution)
+    product_contexts = attach_context_ids(results, layouts, link_pages=options.table_continuation)
+    links = {link.link_id: link for link in resolution.links}
+    for context in product_contexts:
+        associated = {
+            link_id for result in results for value in result.values
+            if (value.product_context_id or result.product_context_id) == context.context_id
+            for link_id in value.table_link_ids
+        }
+        context.evidence.extend(
+            f"{link_id}: {' '.join(links[link_id].evidence)}" for link_id in sorted(associated)
+        )
     extraction = DocumentExtraction(
         layouts=layouts,
+        table_schemas=list(resolution.schemas.values()),
+        table_links=resolution.links,
+        table_link_diagnostics=resolution.diagnostics,
         layout_fingerprint=layout_fingerprint(layouts),
         pdf_sha256=hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else None,
         product_contexts=product_contexts,
         source_pdf=str(source),
+        extraction_features={
+            "include_fallback": options.include_fallback,
+            "table_continuation": options.table_continuation,
+            "native_boundary_recovery": (
+                options.native_boundary_recovery and options.table_continuation and options.include_fallback
+            ),
+        },
         requested_profile=options.profile,
         detected_profile=detected_profile,
         catalog_profile=catalog_profile,
