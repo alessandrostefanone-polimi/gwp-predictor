@@ -146,6 +146,32 @@ conversion/backend failure, and `4` when conversion succeeds without results. `-
 disables the page-text pass; `--profile`, `--ocr`, and `--debug-dir` control the other main runtime
 choices.
 
+## Test on the six calibration PDFs
+
+With the project's Python environment active, run this from the repository root in PowerShell
+if you already have the `benchmark-data/samples/calibration-six-20260930` workspace locally:
+
+```powershell
+python -m epd_benchmark experiment `
+  --workspace benchmark-data/samples/calibration-six-20260930 `
+  --config docs/evaluation/ablation.example.json `
+  --experiment-id calibration-current-v1 `
+  --conditions continuation_native `
+  --workers 1
+```
+
+This condition uses automatic profile detection and OCR, table continuation, native text row
+recovery, and deterministic product alignment. Add `--dry-run` to check the plan first. If
+interrupted, repeat the same command to resume. Use a new experiment ID when changing the
+code, configuration, or sample. The experiment report is written under
+`<workspace>/experiments/calibration-current-v1/report.md` and links to the HTML cell comparisons.
+
+If the calibration workspace is unavailable, see [Benchmark setup](docs/BENCHMARKING.md) to create
+a local workspace. See the [experiment guide](docs/evaluation/MODULAR_EXPERIMENTS.md) for paired
+comparisons, including optional LLM adjudication. Automated comparisons measure PDF/database
+agreement. For extraction accuracy, start with the independent PDF transcription described in the
+[reviewer protocol](docs/FIRST_EVALUATION.md).
+
 ## Scope and repository layout
 
 - `src/epd_extractor/` contains the production extraction pipeline.
